@@ -8,12 +8,13 @@ from urllib.parse import urlencode, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from cryptography.fernet import Fernet, InvalidToken
-from fastapi import APIRouter, Depends, HTTPException, Query, Request as WebRequest, Response
+from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel, Field
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.adapters import require_marketing_write
+from app.config import get_settings
 from app.database import get_db
 from app.publish_jobs import active_owner
 
@@ -131,7 +132,16 @@ def _credentials(platform: str):
         config_id = ""
     if not client_id or not client_secret or not redirect_uri or (platform == "facebook" and not config_id):
         raise HTTPException(503, "Meta authorization is not configured.")
-    return client_id, client_secret, redirect_uri, config_id
+    try:
+        parsed = urlsplit(redirect_uri)
+        origin = f"{parsed.scheme}://{parsed.netloc}"
+        if (parsed.scheme == "https" and parsed.hostname and not parsed.username and not parsed.password
+                and parsed.path == "/workspace/channels/oauth/" and not parsed.query and not parsed.fragment
+                and origin in get_settings().allowed_origins):
+            return client_id, client_secret, redirect_uri, config_id
+    except ValueError:
+        pass
+    raise HTTPException(503, "Meta authorization redirect is not configured.")
 
 
 def _state_row(db: Session, state: str, workspace: str, user: str, platform: str, *, pending=False):
@@ -168,12 +178,10 @@ def _workspace_platform_lock(db: Session, workspace: str, platform: str):
 
 def _secure_redirect(platform: str) -> bool:
     try:
-        _, _, redirect_uri, _ = _credentials(platform)
+        _credentials(platform)
     except HTTPException:
         return False
-    parsed = urlsplit(redirect_uri)
-    return (parsed.scheme == "https" and bool(parsed.hostname) and not parsed.username and not parsed.password
-            and parsed.path == "/workspace/channels/oauth/" and not parsed.query and not parsed.fragment)
+    return True
 
 
 def _encryption_configured() -> bool:
@@ -187,12 +195,12 @@ def _encryption_configured() -> bool:
 class OAuthCompletion(BaseModel):
     platform: str = Field(pattern="^(facebook|instagram)$")
     code: str = Field(min_length=1, max_length=4096)
-    state: str = Field(min_length=32, max_length=256)
+    state: str = Field(pattern=r"^[A-Za-z0-9_-]{43}$")
 
 
 class PageSelection(BaseModel):
-    state: str = Field(min_length=32, max_length=256)
-    page_id: str = Field(min_length=1, max_length=255)
+    state: str = Field(pattern=r"^[A-Za-z0-9_-]{43}$")
+    page_id: str = Field(pattern=r"^[0-9]{1,64}$")
 
 
 @router.get("/workspace/meta/connections")
@@ -218,11 +226,12 @@ def list_connections(response: Response, identity=Depends(require_marketing_writ
 
 
 @router.post("/workspace/meta/connections/{platform}/start")
-def start_oauth(platform: str, request: WebRequest, response: Response, identity=Depends(require_marketing_write), db: Session = Depends(get_db)):
+def start_oauth(platform: str, response: Response, identity=Depends(require_marketing_write), db: Session = Depends(get_db)):
     if platform not in ("facebook", "instagram"):
         raise HTTPException(404, "Unknown platform.")
     _require_active_owner(db, identity)
     client_id, _, redirect_uri, config_id = _credentials(platform)
+    _cipher()
     now = datetime.now(timezone.utc)
     state = secrets.token_urlsafe(32)
     scopes = FB_SCOPES if platform == "facebook" else IG_SCOPES
@@ -247,6 +256,7 @@ def start_oauth(platform: str, request: WebRequest, response: Response, identity
 @router.post("/workspace/meta/connections/oauth")
 def complete_oauth(payload: OAuthCompletion, response: Response, identity=Depends(require_marketing_write), db: Session = Depends(get_db)):
     _, secret, redirect_uri, _ = _credentials(payload.platform)
+    _cipher()
     _require_active_owner(db, identity)
     state = _state_row(db, payload.state, identity.organization_id, identity.user_id, payload.platform)
     db.execute(text("UPDATE meta_oauth_states SET consumed_at=now() WHERE state_digest=:digest"), {"digest": state["state_digest"]})
@@ -297,7 +307,6 @@ def complete_oauth(payload: OAuthCompletion, response: Response, identity=Depend
     expires = datetime.now(timezone.utc) + timedelta(seconds=int(long.get("expires_in", 5184000)))
     _require_active_owner(db, identity)
     _lock_current_state(db, state["state_digest"], identity.organization_id, identity.user_id, payload.platform)
-    _workspace_platform_lock(db, identity.organization_id, payload.platform)
     return _save_connection(db, response, identity.organization_id, "instagram", str(user["user_id"]), user.get("username", "Instagram"), access, list(IG_SCOPES), expires, state["state_digest"])
 
 

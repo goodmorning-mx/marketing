@@ -75,6 +75,8 @@ def test_base_migrations_run_without_auth_and_runtime_auth_migrations_apply_late
             "marketing:workspace-brand-asset-extensions:1", "marketing:workspace-campaigns:1",
             "marketing:workspace-content-media:1",
             "marketing:dev-enrollment-slot:1",
+            "marketing:workspace-platform-connections:1",
+            "marketing:workspace-publish-jobs:1",
         }
         assert {"gm_auth_users", "gm_auth_organizations", "goodmarketing_invitations", "goodmarketing_workspace_profiles",
                 "goodmarketing_email_verifications", "goodmarketing_account_limits",
@@ -182,7 +184,10 @@ def test_existing_adapters_schema_keeps_rows_and_gains_missing_fields(monkeypatc
                 migrated_foreign_keys = _foreign_keys(connection)
                 assert set(foreign_keys) <= set(migrated_foreign_keys)
                 assert set(migrated_foreign_keys) - set(foreign_keys) == {
-                    ("campaigns", "FOREIGN KEY (workspace_id) REFERENCES gm_auth_organizations(id) ON DELETE CASCADE")
+                    ("campaigns", "FOREIGN KEY (workspace_id) REFERENCES gm_auth_organizations(id) ON DELETE CASCADE"),
+                    ("platform_connections", "FOREIGN KEY (workspace_id) REFERENCES gm_auth_organizations(id) ON DELETE CASCADE"),
+                    ("publish_jobs", "FOREIGN KEY (workspace_id) REFERENCES gm_auth_organizations(id) ON DELETE CASCADE"),
+                    ("publish_jobs", "FOREIGN KEY (connection_id) REFERENCES platform_connections(id)")
                 }
                 for table in LEGACY_TABLES:
                     old_columns = before[table][0].keys()
@@ -208,6 +213,8 @@ def test_existing_adapters_schema_keeps_rows_and_gains_missing_fields(monkeypatc
                     "marketing:workspace-campaigns:1",
                     "marketing:workspace-content-media:1",
                     "marketing:dev-enrollment-slot:1",
+                    "marketing:workspace-platform-connections:1",
+                    "marketing:workspace-publish-jobs:1",
                 }
                 if ledger is not None:
                     assert current_ledger == ledger

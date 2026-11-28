@@ -95,11 +95,27 @@
           const invalid = new Option(es() ? "Campaña no disponible" : "Campaign unavailable", id); invalid.selected = true; filter.add(invalid);
         }
       }
-      const update = () => {
+      let selectionVersion = 0;
+      const update = async () => {
+        const version = ++selectionVersion;
         const selected = campaignsCache.find((campaign) => String(campaign.id) === filter.value);
         const demo = document.querySelector(".calendar-page-panel"), empty = document.querySelector("#campaign-calendar-empty");
         const notice = document.querySelector("#calendar-demo-notice");
-        if (selected) { demo.hidden = true; notice.hidden = true; empty.hidden = false; empty.innerHTML = `<h2>${esc(selected.name)}</h2><p>${es() ? "No hay eventos programados para esta campaña." : "No scheduled events for this campaign."}</p>`; }
+        if (selected || (!filter.value && !campaignsLoadFailed)) {
+          demo.hidden = true; notice.hidden = true; empty.hidden = false;
+          empty.innerHTML = `<h2>${esc(selected?.name || (es() ? "Publicaciones programadas" : "Campaign deliveries"))}</h2>`;
+          const detail = document.createElement("div");
+          empty.append(detail);
+          detail.textContent = es() ? "Cargando publicaciones…" : "Loading deliveries…";
+          try {
+            const result = await window.GMDelivery.load(selected?.id);
+            if (version !== selectionVersion) return;
+            if (result.deliveries.length) detail.replaceChildren(window.GMDelivery.rows(result.deliveries, update));
+            else detail.textContent = es() ? "No hay eventos programados para esta campaña." : "No scheduled events for this campaign.";
+          } catch {
+            if (version === selectionVersion) detail.textContent = es() ? "Estado de publicación no disponible." : "Delivery status is unavailable.";
+          }
+        }
         else if (filter.value || campaignsLoadFailed && new URLSearchParams(location.search).has("campaign_id")) { demo.hidden = true; notice.hidden = true; empty.hidden = false; empty.textContent = es() ? "Esta campaña no está disponible." : "This campaign is unavailable."; }
         else { demo.hidden = false; notice.hidden = false; empty.hidden = true; }
       };

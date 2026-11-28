@@ -60,6 +60,8 @@ class MetaInsights:
                 err = body.get("error", {}) if isinstance(body, dict) else {}
             except (ValueError, OSError):
                 err = {}
+            finally:
+                exc.close()
             retry = None
             try:
                 retry = max(0, min(3600, int(exc.headers.get("Retry-After"))))
@@ -68,6 +70,8 @@ class MetaInsights:
             code = err.get("code") if isinstance(err, dict) else None
             message = err.get("message", "") if isinstance(err, dict) else ""
             if code == 10 and isinstance(message, str) and "not enough viewers" in message.lower():
+                raise AnalyticsError("threshold") from None
+            if isinstance(message, str) and "100 or more likes" in message.lower():
                 raise AnalyticsError("threshold") from None
             if exc.code == 429 or code in {4, 17, 32, 341, 613, 80002, 80004, 9007}:
                 raise AnalyticsError("throttled", retry) from None
@@ -90,7 +94,8 @@ class MetaInsights:
         host = HOSTS[platform]
         path = f"{_id(remote_id)}/insights"
         rows, cursor = [], None
-        for _ in range(MAX_PAGES):
+        seen_cursors = set()
+        for page in range(MAX_PAGES):
             query = dict(params)
             query["metric"] = ",".join(metrics)
             if cursor:
@@ -101,17 +106,21 @@ class MetaInsights:
                 raise AnalyticsError("provider_rejected")
             rows.extend(row for row in data if isinstance(row, dict))
             paging = result.get("paging")
+            has_more = False
             next_cursor = None
             if isinstance(paging, dict):
+                next_link = paging.get("next")
+                has_more = isinstance(next_link, str) and bool(next_link.strip())
                 cursors = paging.get("cursors")
                 candidate = cursors.get("after") if isinstance(cursors, dict) else None
-                if isinstance(candidate, str) and 1 <= len(candidate) <= 512 and re.fullmatch(r"[A-Za-z0-9._~-]+", candidate):
+                if isinstance(candidate, str) and 1 <= len(candidate) <= 512 and re.fullmatch(r"[A-Za-z0-9._~=-]+", candidate):
                     next_cursor = candidate
-            if not next_cursor or next_cursor == cursor:
+            if not has_more:
                 break
+            if not next_cursor or next_cursor in seen_cursors or page == MAX_PAGES - 1:
+                raise AnalyticsError("retryable")
+            seen_cursors.add(next_cursor)
             cursor = next_cursor
-        else:
-            raise AnalyticsError("retryable")
         return rows
 
     @staticmethod
@@ -137,7 +146,7 @@ class MetaInsights:
                 period_name = "week" if period == "7d" else "days_28"
                 names = ["page_media_view", "page_total_media_view_unique"]
                 rows = self._data(platform, token, remote_id, names, {"period": period_name})
-                vals, starts, ends = {}, [], []
+                vals, candidates_by_metric = {}, {}
                 for name in names:
                     candidates = []
                     for row in rows:
@@ -149,13 +158,11 @@ class MetaInsights:
                             end = self._date(item.get("end_time"))
                             if end and end <= as_of:
                                 candidates.append((end, _integer(item.get("value"))))
-                    if candidates:
-                        end, value = max(candidates, key=lambda item: item[0])
-                        vals[name] = value
-                        ends.append(end)
-                    else:
-                        vals[name] = None
-                end = min(ends) if len(ends) == len(names) else None
+                    candidates_by_metric[name] = candidates
+                all_ends = [end for candidates in candidates_by_metric.values() for end, _ in candidates]
+                end = max(all_ends) if all_ends else None
+                for name, candidates in candidates_by_metric.items():
+                    vals[name] = next((value for sample_end, value in candidates if sample_end == end), None)
                 start = end - timedelta(days=7 if period == "7d" else 28) if end else None
                 coverage = "reported" if all(v is not None for v in vals.values()) else ("delayed_or_unavailable" if any(v is not None for v in vals.values()) else "unavailable")
                 return {"values": vals, "coverage": f"{coverage}; paid_and_organic", "period_start": start, "period_end": end}

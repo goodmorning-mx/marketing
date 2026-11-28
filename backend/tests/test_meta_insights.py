@@ -38,6 +38,20 @@ def test_facebook_account_selects_latest_report_and_never_sums_unique_days():
     assert parse_qs(urlsplit(request.full_url).query)["period"] == ["week"]
 
 
+def test_facebook_metrics_must_share_newest_provider_window():
+    http = GraphHTTP({"data": [
+        {"name": "page_media_view", "period": "week", "values": [
+            {"value": 30, "end_time": "2026-11-27T08:00:00+00:00"}]},
+        {"name": "page_total_media_view_unique", "period": "week", "values": [
+            {"value": 8, "end_time": "2026-11-20T08:00:00+00:00"}]},
+    ]})
+    result = MetaInsights(http).collect("facebook", "secret", "123", "account", "7d",
+                                        datetime.fromisoformat("2026-11-28T00:00:00+00:00"))
+    assert result["values"] == {"page_media_view": 30, "page_total_media_view_unique": None}
+    assert result["period_end"].isoformat() == "2026-11-27T08:00:00+00:00"
+    assert result["coverage"] == "delayed_or_unavailable; paid_and_organic"
+
+
 def test_instagram_account_zero_and_missing_are_distinct_and_uses_bounded_cursor():
     http = GraphHTTP(
         {"data": [{"name": "reach", "total_value": {"value": 0}}],
@@ -52,6 +66,33 @@ def test_instagram_account_zero_and_missing_are_distinct_and_uses_bounded_cursor
     assert all(urlsplit(req.full_url).hostname == "graph.instagram.com" for req in http.requests)
     assert parse_qs(urlsplit(http.requests[1].full_url).query)["after"] == ["trusted_cursor"]
     assert all("evil.example" not in req.full_url and "secret" not in req.full_url for req in http.requests)
+
+
+def test_cursor_without_provider_next_is_last_page():
+    http = GraphHTTP({"data": [], "paging": {"cursors": {"after": "cursor-that-is-not-next"}}})
+    MetaInsights(http).collect("instagram", "secret", "9988", "account", "7d",
+                               datetime.fromisoformat("2026-11-28T00:00:00+00:00"))
+    assert len(http.requests) == 1
+
+
+def test_has_more_without_valid_cursor_is_retryable():
+    http = GraphHTTP({"data": [], "paging": {"next": "https://graph.instagram.com/arbitrary"}})
+    with pytest.raises(AnalyticsError) as raised:
+        MetaInsights(http).collect("instagram", "secret", "9988", "account", "7d",
+                                  datetime.fromisoformat("2026-11-28T00:00:00+00:00"))
+    assert raised.value.code == "retryable"
+    assert len(http.requests) == 1
+
+
+def test_fourth_page_with_more_results_is_retryable():
+    pages = [{"data": [], "paging": {"next": "marker", "cursors": {"after": f"cursor{i}"}}}
+             for i in range(4)]
+    http = GraphHTTP(*pages)
+    with pytest.raises(AnalyticsError) as raised:
+        MetaInsights(http).collect("instagram", "secret", "9988", "account", "7d",
+                                  datetime.fromisoformat("2026-11-28T00:00:00+00:00"))
+    assert raised.value.code == "retryable"
+    assert len(http.requests) == 4
 
 
 def test_instagram_media_empty_metrics_are_null_not_zero():
@@ -76,7 +117,8 @@ def test_facebook_content_sums_reaction_breakdown_only_when_returned():
 @pytest.mark.parametrize("code,message,expected", [(190, "bad token", "reconnect_required"),
                                                         (200, "missing scope", "permission_required"),
                                                         (4, "throttle", "throttled"),
-                                                        (10, "Not enough viewers for the media to show insights", "threshold")])
+                                                        (10, "Not enough viewers for the media to show insights", "threshold"),
+                                                        (10, "Insights data is only available for Pages with 100 or more likes", "threshold")])
 def test_provider_errors_are_classified(code, message, expected):
     class Failure:
         headers = {}

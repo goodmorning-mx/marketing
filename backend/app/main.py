@@ -28,6 +28,7 @@ from app.brand_assets import MAX_OUTPUT_BYTES, decode_logo
 from app.brand_fonts import validate_font
 from app.brand_palette import MAX_PALETTE_BYTES, parse_gpl
 from app.database import get_db
+from app.analytics_routes import router as analytics_router
 from app.meta_connections import router as meta_connections_router
 from app.models import Base, Brand, Campaign, ContentItem, ContentMedia
 from app.publish_routes import router as publish_router
@@ -55,6 +56,7 @@ app.add_middleware(
 )
 app.include_router(adapters_router)
 app.include_router(meta_connections_router)
+app.include_router(analytics_router)
 app.include_router(publish_router)
 
 
@@ -271,6 +273,7 @@ def startup_database():
                     ("marketing:dev-enrollment-slot:1", "013_dev_enrollment_slot.sql"),
                     ("marketing:workspace-platform-connections:1", "014_workspace_platform_connections.sql"),
                     ("marketing:workspace-publish-jobs:1", "015_workspace_publish_jobs.sql"),
+                    ("marketing:workspace-analytics:1", "016_workspace_analytics.sql"),
                 ))
             for version, migration in migrations:
                 found = connection.execute("SELECT 1 FROM goodmarketing_schema_migrations WHERE version = %s", (version,)).fetchone()

@@ -356,11 +356,19 @@ class Worker:
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--once", action="store_true", help="Process at most one ready queue step.")
+    parser.add_argument("--analytics", action="store_true", help="Collect analytics without running the publishing queue.")
     args = parser.parse_args()
-    origin = media_origin()
-    if not publishing_configured():
-        parser.exit(2, "Configure and explicitly enable Marketing Meta publishing before running the worker.\n")
-    worker = Worker(origin)
+    if args.analytics:
+        from app.analytics import AnalyticsWorker, analytics_configured
+
+        if not analytics_configured():
+            parser.exit(2, "Configure and explicitly enable Marketing Meta analytics before running collection.\n")
+        worker = AnalyticsWorker()
+    else:
+        origin = media_origin()
+        if not publishing_configured():
+            parser.exit(2, "Configure and explicitly enable Marketing Meta publishing before running the worker.\n")
+        worker = Worker(origin)
     try:
         while True:
             processed = worker.run_one()

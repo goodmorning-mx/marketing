@@ -14,6 +14,7 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.adapters import require_marketing_write
+from app.analytics import analytics_configured
 from app.config import get_settings
 from app.database import get_db
 from app.publish_jobs import active_owner
@@ -21,6 +22,7 @@ from app.publish_jobs import active_owner
 router = APIRouter()
 GRAPH_VERSION = "v27.0"
 FB_SCOPES = ("pages_show_list", "pages_manage_posts", "pages_read_engagement")
+FB_INSIGHTS_SCOPE = "read_insights"
 IG_SCOPES = ("instagram_business_basic", "instagram_business_content_publish", "instagram_business_manage_insights")
 MAX_PROVIDER_RESPONSE = 256 * 1024
 
@@ -235,6 +237,8 @@ def start_oauth(platform: str, response: Response, identity=Depends(require_mark
     now = datetime.now(timezone.utc)
     state = secrets.token_urlsafe(32)
     scopes = FB_SCOPES if platform == "facebook" else IG_SCOPES
+    if platform == "facebook" and analytics_configured():
+        scopes = (*scopes, FB_INSIGHTS_SCOPE)
     db.execute(text("DELETE FROM meta_oauth_states WHERE expires_at < :now"), {"now": now})
     db.execute(text("""INSERT INTO meta_oauth_states(state_digest, workspace_id, owner_user_id, platform, expires_at)
       VALUES (:digest,:workspace,:user,:platform,:expires)"""), {"digest": hashlib.sha256(state.encode()).hexdigest(),
@@ -285,7 +289,7 @@ def complete_oauth(payload: OAuthCompletion, response: Response, identity=Depend
             raise HTTPException(400, "No eligible Page with content publishing consent was found.")
         _require_active_owner(db, identity)
         _lock_current_state(db, state["state_digest"], identity.organization_id, identity.user_id, payload.platform)
-        db.execute(text("UPDATE meta_oauth_states SET pending_ciphertext=:pending WHERE state_digest=:digest AND consumed_at IS NOT NULL AND invalidated_at IS NULL"), {"pending": _seal({"pages": pages}), "digest": state["state_digest"]})
+        db.execute(text("UPDATE meta_oauth_states SET pending_ciphertext=:pending WHERE state_digest=:digest AND consumed_at IS NOT NULL AND invalidated_at IS NULL"), {"pending": _seal({"pages": pages, "read_insights": FB_INSIGHTS_SCOPE in granted}), "digest": state["state_digest"]})
         db.commit()
         response.headers["Cache-Control"] = "private, no-store"
         return {"platform": "facebook", "pages": [{"id": str(p["id"]), "name": p["name"][:255]} for p in pages], "state": payload.state}
@@ -316,21 +320,28 @@ def select_page(payload: PageSelection, response: Response, identity=Depends(req
     row = _state_row(db, payload.state, identity.organization_id, identity.user_id, "facebook", pending=True)
     if not row["pending_ciphertext"]:
         raise HTTPException(409, "Complete OAuth before selecting a Page.")
-    pages = _open(row["pending_ciphertext"]).get("pages", [])
+    consent = _open(row["pending_ciphertext"])
+    pages = consent.get("pages", [])
     page = next((p for p in pages if secrets.compare_digest(str(p.get("id", "")), payload.page_id)), None)
     if page is None:
         raise HTTPException(400, "Selected Page was not consented for this workspace.")
-    return _save_connection(db, response, identity.organization_id, "facebook", page["id"], page.get("name", "Facebook Page"), page["access_token"], list(FB_SCOPES), None, row["state_digest"])
+    scopes = list(FB_SCOPES)
+    if consent.get("read_insights"):
+        scopes.append(FB_INSIGHTS_SCOPE)
+    return _save_connection(db, response, identity.organization_id, "facebook", page["id"],
+                            page.get("name", "Facebook Page"), page["access_token"], scopes, None,
+                            row["state_digest"], page_can_analyze="ANALYZE" in page.get("tasks", []))
 
 
-def _save_connection(db, response, workspace, platform, remote_id, name, token, scopes, expires, digest):
+def _save_connection(db, response, workspace, platform, remote_id, name, token, scopes, expires, digest, *, page_can_analyze=False):
     _workspace_platform_lock(db, workspace, platform)
-    db.execute(text("""INSERT INTO platform_connections(workspace_id, platform, remote_account_id, name, status, token_ciphertext, scopes, token_expires_at)
-      VALUES (:workspace,:platform,:remote,:name,'connected',:ciphertext,:scopes,:expires)
+    db.execute(text("""INSERT INTO platform_connections(workspace_id, platform, remote_account_id, name, status, token_ciphertext, scopes, token_expires_at, page_can_analyze)
+      VALUES (:workspace,:platform,:remote,:name,'connected',:ciphertext,:scopes,:expires,:analyze)
       ON CONFLICT(workspace_id,platform) WHERE workspace_id IS NOT NULL DO UPDATE SET remote_account_id=EXCLUDED.remote_account_id,name=EXCLUDED.name,
       status='connected',token_ciphertext=EXCLUDED.token_ciphertext,scopes=EXCLUDED.scopes,token_expires_at=EXCLUDED.token_expires_at,
+      page_can_analyze=EXCLUDED.page_can_analyze,analytics_retry_after=NULL,
       generation=platform_connections.generation+1,updated_at=now()"""), {"workspace": workspace, "platform": platform, "remote": str(remote_id), "name": name,
-      "ciphertext": _seal({"access_token": token}), "scopes": scopes, "expires": expires})
+      "ciphertext": _seal({"access_token": token}), "scopes": scopes, "expires": expires, "analyze": page_can_analyze})
     db.execute(text("UPDATE meta_oauth_states SET consumed_at=now(),pending_ciphertext=NULL WHERE state_digest=:digest"), {"digest": digest})
     db.commit()
     response.headers["Cache-Control"] = "private, no-store"

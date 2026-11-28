@@ -1,3 +1,4 @@
+// Illustrative demo fixture retained for its tests. The customer overview uses provider snapshots.
 (() => {
   const platforms = ["facebook", "instagram", "whatsapp"];
   const ranges = {

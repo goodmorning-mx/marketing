@@ -28,7 +28,9 @@ from app.brand_assets import MAX_OUTPUT_BYTES, decode_logo
 from app.brand_fonts import validate_font
 from app.brand_palette import MAX_PALETTE_BYTES, parse_gpl
 from app.database import get_db
+from app.meta_connections import router as meta_connections_router
 from app.models import Base, Brand, Campaign, ContentItem, ContentMedia
+from app.publish_routes import router as publish_router
 from app.content_media import MAX_PHOTO_BYTES, MAX_REEL_BYTES, MAX_WORKSPACE_BYTES, InvalidMedia, safe_filename, validate_jpeg, validate_mp4
 from app.adapters import router as adapters_router
 from sqlalchemy import and_, create_engine, delete, func, or_, select, text, update
@@ -52,6 +54,8 @@ app.add_middleware(
     expose_headers=["ETag", "Content-Range", "Accept-Ranges", "Content-Length", "Content-Disposition", "X-Content-Type-Options"],
 )
 app.include_router(adapters_router)
+app.include_router(meta_connections_router)
+app.include_router(publish_router)
 
 
 @app.middleware("http")
@@ -111,7 +115,7 @@ app.include_router(create_auth_router(_LazyAuthService()))
 
 @app.exception_handler(RequestValidationError)
 async def redact_auth_validation(request: Request, exc: RequestValidationError):
-    if request.url.path.startswith("/auth/"):
+    if request.url.path.startswith(("/auth/", "/workspace/meta/connections")):
         return JSONResponse(status_code=422, content={"detail": "Invalid account request."},
                             headers={"Cache-Control": "no-store"})
     return await request_validation_exception_handler(request, exc)
@@ -265,6 +269,8 @@ def startup_database():
                     ("marketing:workspace-campaigns:1", "010_workspace_campaigns.sql"),
                     ("marketing:workspace-content-media:1", "011_workspace_content_media.sql"),
                     ("marketing:dev-enrollment-slot:1", "013_dev_enrollment_slot.sql"),
+                    ("marketing:workspace-platform-connections:1", "014_workspace_platform_connections.sql"),
+                    ("marketing:workspace-publish-jobs:1", "015_workspace_publish_jobs.sql"),
                 ))
             for version, migration in migrations:
                 found = connection.execute("SELECT 1 FROM goodmarketing_schema_migrations WHERE version = %s", (version,)).fetchone()

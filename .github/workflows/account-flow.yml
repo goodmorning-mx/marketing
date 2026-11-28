@@ -45,6 +45,12 @@ jobs:
         run: node --test frontend/tests/account-dev-enrollment.test.cjs
       - name: Check Brand Brief scripts
         run: node --check frontend/workspace/brand-brief-flow.js && node --check frontend/workspace/workspace.js
+      - name: Check scheduling and connection scripts
+        run: |
+          node --check frontend/workspace/deliveries.js
+          node --check frontend/workspace/meta-channels.js
+          node --check frontend/workspace/campaign-content.js
+          node --check frontend/workspace/campaigns.js
       - name: Check backend syntax
         run: python -m compileall -q backend/app backend/tests
       - name: Build clean backend image
@@ -67,4 +73,5 @@ jobs:
           curl --fail --silent http://127.0.0.1:8080/verify-email/ | grep -q 'id="verify-form"'
           curl --fail --silent http://127.0.0.1:8080/forgot-password/ | grep -q 'id="forgot-form"'
           curl --fail --silent http://127.0.0.1:8080/reset-password/ | grep -q 'id="reset-form"'
+          curl --fail --silent http://127.0.0.1:8080/workspace/channels/oauth/ | grep -q 'id="meta-oauth-callback"'
           docker rm --force goodmarketing-frontend-ci

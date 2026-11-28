@@ -135,6 +135,9 @@
         actions.append(field(copy.chooseFile(), input));
       }
       card.append(actions);
+      if (saved && window.GMDelivery) {
+        card.append(window.GMDelivery.mount(item, { campaignId, editable }));
+      }
       const message = make("p", "campaign-content-status", item.notice ? (copy[item.notice]?.() || "") : "");
       message.dataset.contentStatus = ""; message.setAttribute("role", "status"); message.setAttribute("aria-live", "polite"); card.append(message);
       host.append(card);
@@ -147,6 +150,16 @@
       : items.length + " saved: " + items.filter((item) => item.status === "draft").length + " draft, " + items.filter((item) => item.status === "review").length + " in review, " + items.filter((item) => item.status === "approved").length + " approved.";
     const reviewLink = document.querySelector("#campaign-review-link");
     if (reviewLink) { reviewLink.href = campaignId ? "/workspace/campaigns/detail/?id=" + encodeURIComponent(campaignId) : "/workspace/campaigns/"; reviewLink.textContent = es() ? "Abrir y revisar contenido guardado" : "Open and review saved content"; }
+    const deliveriesHost = document.querySelector("#campaign-review-deliveries");
+    if (deliveriesHost && campaignId && window.GMDelivery) {
+      const refresh = async () => {
+        try {
+          const result = await window.GMDelivery.load(campaignId);
+          deliveriesHost.replaceChildren(window.GMDelivery.rows(result.deliveries, refresh));
+        } catch { deliveriesHost.textContent = es() ? "Estado de publicación no disponible." : "Delivery status is unavailable."; }
+      };
+      refresh();
+    }
     document.dispatchEvent(new CustomEvent("goodmarketing:content-count-change", { detail: { count: items.length } }));
   }
   function newDraft(kind, file) {

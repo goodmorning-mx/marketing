@@ -1,0 +1,177 @@
+import os
+from urllib.parse import parse_qs, urlsplit
+from uuid import uuid4
+
+import pytest
+from sqlalchemy import text
+from cryptography.fernet import Fernet
+
+from app import meta_connections as meta
+from test_postgres_self_service import (
+    ORIGIN_HEADERS, PASSWORD, account_stack, client, register,
+)
+
+
+pytestmark = pytest.mark.skipif(not os.getenv("TEST_DATABASE_URL"), reason="requires PostgreSQL")
+
+
+@pytest.fixture
+def meta_stack(account_stack, monkeypatch):
+    engine, mailbox = account_stack
+    monkeypatch.setenv("META_CLIENT_ID", "ci-facebook-app")
+    monkeypatch.setenv("META_CLIENT_SECRET", "ci-facebook-secret")
+    monkeypatch.setenv("META_REDIRECT_URI", "https://dev.marketing.goodmorning.mx/workspace/channels/oauth/")
+    monkeypatch.setenv("META_FB_LOGIN_CONFIG_ID", "ci-login-config")
+    monkeypatch.setenv("META_IG_CLIENT_ID", "ci-instagram-app")
+    monkeypatch.setenv("META_IG_CLIENT_SECRET", "ci-instagram-secret")
+    monkeypatch.setenv("META_IG_REDIRECT_URI", "https://dev.marketing.goodmorning.mx/workspace/channels/oauth/")
+    monkeypatch.setenv("META_TOKEN_ENCRYPTION_KEY", Fernet.generate_key().decode())
+    browsers = []
+    workspaces = []
+    for n in range(2):
+        email = f"meta-oauth-{uuid4().hex[:8]}-{n}@example.net"
+        register(mailbox, email)
+        browser = client()
+        assert browser.post("/auth/session/login", headers=ORIGIN_HEADERS,
+                            json={"email": email, "password": PASSWORD}).status_code == 200
+        browsers.append(browser)
+        workspaces.append(browser.get("/auth/session/me").json()["organization_id"])
+    try:
+        yield engine, browsers[0], browsers[1], workspaces[0], workspaces[1]
+    finally:
+        for browser in browsers:
+            browser.close()
+
+
+def started(browser, platform="facebook"):
+    response = browser.post(f"/workspace/meta/connections/{platform}/start", headers=ORIGIN_HEADERS, json={})
+    assert response.status_code == 200, response.text
+    result = response.json()
+    query = parse_qs(urlsplit(result["authorization_url"]).query)
+    assert query["config_id"] == ["ci-login-config"] if platform == "facebook" else True
+    return result["state"]
+
+
+def facebook_provider(url, data=None):
+    if "/oauth/access_token" in url:
+        return {"access_token": "short-fb" if "grant_type" not in url else "long-fb"}
+    if "/me/permissions?" in url:
+        return {"data": [{"permission": scope, "status": "granted"} for scope in meta.FB_SCOPES]}
+    if "/me/accounts?" in url:
+        return {"data": [{"id": "801", "name": "Pilot Page", "access_token": "page-token",
+                          "tasks": ["CREATE_CONTENT"]}]}
+    raise AssertionError("unexpected provider request")
+
+
+def test_facebook_code_and_page_selection_are_single_use_and_workspace_bound(meta_stack, monkeypatch):
+    engine, owner, other, workspace, _ = meta_stack
+    monkeypatch.setattr(meta, "_provider_json", facebook_provider)
+    state = started(owner)
+    body = {"platform": "facebook", "state": state, "code": "synthetic-code"}
+    wrong_workspace = other.post("/workspace/meta/connections/oauth", headers=ORIGIN_HEADERS, json=body)
+    assert wrong_workspace.status_code == 400
+    exchanged = owner.post("/workspace/meta/connections/oauth", headers=ORIGIN_HEADERS, json=body)
+    assert exchanged.status_code == 200, exchanged.text
+    assert exchanged.json()["pages"] == [{"id": "801", "name": "Pilot Page"}]
+    assert owner.post("/workspace/meta/connections/oauth", headers=ORIGIN_HEADERS, json=body).status_code == 400
+
+    selection = {"state": state, "page_id": "801"}
+    assert other.post("/workspace/meta/connections/facebook/pages", headers=ORIGIN_HEADERS, json=selection).status_code == 400
+    connected = owner.post("/workspace/meta/connections/facebook/pages", headers=ORIGIN_HEADERS, json=selection)
+    assert connected.status_code == 200, connected.text
+    assert owner.post("/workspace/meta/connections/facebook/pages", headers=ORIGIN_HEADERS, json=selection).status_code == 400
+    with engine.begin() as db:
+        row = db.execute(text("SELECT workspace_id, brand_id, platform, token_ciphertext, status FROM platform_connections WHERE workspace_id=:workspace"),
+                         {"workspace": workspace}).mappings().one()
+    assert row["brand_id"] is None and row["platform"] == "facebook" and row["status"] == "connected"
+    assert "page-token" not in row["token_ciphertext"]
+    connection_id = owner.get("/workspace/meta/connections").json()["connections"][0]["id"]
+    pending = started(owner)
+    pending_body = {"platform": "facebook", "state": pending, "code": "synthetic-code-after-connect"}
+    assert owner.post("/workspace/meta/connections/oauth", headers=ORIGIN_HEADERS, json=pending_body).status_code == 200
+    assert owner.delete(f"/workspace/meta/connections/{connection_id}", headers=ORIGIN_HEADERS).status_code == 200
+    assert owner.post("/workspace/meta/connections/facebook/pages", headers=ORIGIN_HEADERS,
+                      json={"state": pending, "page_id": "801"}).status_code == 400
+    after = owner.get("/workspace/meta/connections").json()["connections"][0]
+    assert after["status"] == "disconnected"
+    with engine.begin() as db:
+        assert db.execute(text("SELECT token_ciphertext FROM platform_connections WHERE id=:id"), {"id": connection_id}).scalar_one() is None
+
+
+def test_consumed_state_expiry_and_incomplete_facebook_scopes(meta_stack, monkeypatch):
+    engine, owner, _, _, _ = meta_stack
+    monkeypatch.setattr(meta, "_provider_json", facebook_provider)
+    expired_state = started(owner)
+    with engine.begin() as db:
+        db.execute(text("UPDATE meta_oauth_states SET expires_at=now()-interval '1 second' WHERE state_digest=:digest"),
+                   {"digest": __import__("hashlib").sha256(expired_state.encode()).hexdigest()})
+    expired = owner.post("/workspace/meta/connections/oauth", headers=ORIGIN_HEADERS,
+                         json={"platform": "facebook", "state": expired_state, "code": "expired-code"})
+    assert expired.status_code == 400
+
+    state = started(owner)
+    def missing_permissions(url, data=None):
+        if "/oauth/access_token" in url:
+            return {"access_token": "synthetic"}
+        if "/me/permissions?" in url:
+            return {"data": [{"permission": "pages_show_list", "status": "granted"}]}
+        raise AssertionError("must reject before Page enumeration")
+    monkeypatch.setattr(meta, "_provider_json", missing_permissions)
+    body = {"platform": "facebook", "state": state, "code": "synthetic-code"}
+    assert owner.post("/workspace/meta/connections/oauth", headers=ORIGIN_HEADERS, json=body).status_code == 400
+    assert owner.post("/workspace/meta/connections/oauth", headers=ORIGIN_HEADERS, json=body).status_code == 400
+
+
+def test_instagram_missing_scopes_is_rejected_and_state_is_consumed(meta_stack, monkeypatch):
+    _, owner, _, _, _ = meta_stack
+    state = started(owner, "instagram")
+    monkeypatch.setattr(meta, "_provider_json", lambda url, data=None: {"data": [{"access_token": "short-ig", "user_id": "991"}]})
+    body = {"platform": "instagram", "state": state, "code": "synthetic-code"}
+    assert owner.post("/workspace/meta/connections/oauth", headers=ORIGIN_HEADERS, json=body).status_code == 400
+    assert owner.post("/workspace/meta/connections/oauth", headers=ORIGIN_HEADERS, json=body).status_code == 400
+
+
+def test_instagram_business_login_scopes_exchange_and_v27_profile_readback(meta_stack, monkeypatch):
+    engine, owner, _, workspace, _ = meta_stack
+    state = started(owner, "instagram")
+    calls = []
+    def provider(url, data=None):
+        calls.append((url, data))
+        if "api.instagram.com/oauth/access_token" in url:
+            return {"data": [{"access_token": "short-ig", "user_id": "991", "permissions": list(meta.IG_SCOPES)}]}
+        if "graph.instagram.com/access_token?" in url:
+            return {"access_token": "long-ig", "expires_in": 5184000}
+        if "graph.instagram.com/v27.0/me?" in url:
+            return {"user_id": "991", "username": "pilot_creator"}
+        raise AssertionError("unexpected provider request")
+    monkeypatch.setattr(meta, "_provider_json", provider)
+    body = {"platform": "instagram", "state": state, "code": "synthetic-code"}
+    connected = owner.post("/workspace/meta/connections/oauth", headers=ORIGIN_HEADERS, json=body)
+    assert connected.status_code == 200, connected.text
+    assert "graph.facebook.com" not in " ".join(url for url, _ in calls)
+    assert any("v27.0/me" in url for url, _ in calls)
+    assert owner.post("/workspace/meta/connections/oauth", headers=ORIGIN_HEADERS, json=body).status_code == 400
+    with engine.begin() as db:
+        row = db.execute(text("SELECT name, status, scopes, token_ciphertext, token_expires_at FROM platform_connections WHERE workspace_id=:workspace AND platform='instagram'"),
+                         {"workspace": workspace}).mappings().one()
+    assert row["name"] == "pilot_creator" and row["status"] == "connected"
+    assert set(row["scopes"]) == set(meta.IG_SCOPES)
+    assert "long-ig" not in row["token_ciphertext"] and row["token_expires_at"] is not None
+
+
+def test_owner_membership_is_rechecked_and_expired_instagram_is_reconnect_required(meta_stack):
+    engine, owner, _, workspace, _ = meta_stack
+    with engine.begin() as db:
+        db.execute(text("""INSERT INTO platform_connections (workspace_id, platform, remote_account_id, name, status,
+          token_ciphertext, scopes, token_expires_at) VALUES (:workspace, 'instagram', '992', 'Old Creator',
+          'connected', :ciphertext, :scopes, now()-interval '1 minute')"""),
+          {"workspace": workspace, "ciphertext": meta._seal({"access_token": "old-ig"}), "scopes": list(meta.IG_SCOPES)})
+    listed = owner.get("/workspace/meta/connections")
+    assert listed.status_code == 200
+    expired = next(item for item in listed.json()["connections"] if item["platform"] == "instagram")
+    assert expired["status"] == "reconnect_required"
+    user_id = owner.get("/auth/session/me").json()["user_id"]
+    with engine.begin() as db:
+        db.execute(text("UPDATE gm_auth_users SET is_active=false WHERE id=:user"), {"user": user_id})
+    listed = owner.get("/workspace/meta/connections")
+    assert listed.status_code == 403

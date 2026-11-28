@@ -51,6 +51,7 @@ jobs:
           node --check frontend/workspace/meta-channels.js
           node --check frontend/workspace/campaign-content.js
           node --check frontend/workspace/campaigns.js
+          node --check frontend/workspace/analytics.js
       - name: Check backend syntax
         run: python -m compileall -q backend/app backend/tests
       - name: Build clean backend image

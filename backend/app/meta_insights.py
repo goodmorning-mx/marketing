@@ -5,10 +5,9 @@ import re
 from datetime import datetime, timedelta, timezone
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
-from urllib.request import HTTPRedirectHandler, Request, build_opener
+from urllib.request import Request, build_opener
 
-VERSION = "v27.0"
-HOSTS = {"facebook": "graph.facebook.com", "instagram": "graph.instagram.com"}
+from app.meta_delivery import HOSTS, VERSION, DeliveryError, NoRedirect, provider_id
 MAX_PAGES = 4
 MAX_BODY = 262_144
 
@@ -20,15 +19,11 @@ class AnalyticsError(Exception):
         super().__init__(code)
 
 
-class _NoRedirect(HTTPRedirectHandler):
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
-        return None
-
-
 def _id(value):
-    if not isinstance(value, str) or not re.fullmatch(r"[0-9]{1,64}(?:_[0-9]{1,64})?", value):
-        raise AnalyticsError("provider_rejected")
-    return value
+    try:
+        return provider_id(value)
+    except DeliveryError:
+        raise AnalyticsError("provider_rejected") from None
 
 
 def _integer(value):
@@ -43,7 +38,7 @@ def _integer(value):
 
 class MetaInsights:
     def __init__(self, opener=None):
-        self.opener = opener or build_opener(_NoRedirect)
+        self.opener = opener or build_opener(NoRedirect)
 
     def _get(self, host, path, token, params):
         url = f"https://{host}/{VERSION}/{path}?{urlencode(params)}"
@@ -64,10 +59,10 @@ class MetaInsights:
                 exc.close()
             retry = None
             try:
-                retry = max(0, min(3600, int(exc.headers.get("Retry-After"))))
+                retry = max(0, min(86400, int(exc.headers.get("Retry-After"))))
             except (AttributeError, TypeError, ValueError):
                 pass
-            code = err.get("code") if isinstance(err, dict) else None
+            code = err.get("code") if isinstance(err, dict) and isinstance(err.get("code"), int) else None
             message = err.get("message", "") if isinstance(err, dict) else ""
             if code == 10 and isinstance(message, str) and "not enough viewers" in message.lower():
                 raise AnalyticsError("threshold") from None

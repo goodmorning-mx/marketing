@@ -175,3 +175,37 @@ def test_owner_membership_is_rechecked_and_expired_instagram_is_reconnect_requir
         db.execute(text("UPDATE gm_auth_users SET is_active=false WHERE id=:user"), {"user": user_id})
     listed = owner.get("/workspace/meta/connections")
     assert listed.status_code == 403
+
+
+def test_facebook_insights_opt_in_preserves_publishing_consent(meta_stack, monkeypatch):
+    engine, owner, _, organization, _ = meta_stack
+    url = "/workspace/meta/connections/facebook/start"
+    monkeypatch.delenv("MARKETING_META_ANALYTICS_ENABLED", raising=False)
+    response = owner.post(url, headers=ORIGIN_HEADERS, json={})
+    assert "read_insights" not in parse_qs(urlsplit(response.json()["authorization_url"]).query)["scope"][0]
+    monkeypatch.setenv("MARKETING_META_ANALYTICS_ENABLED", "true")
+    response = owner.post(url, headers=ORIGIN_HEADERS, json={})
+    assert "read_insights" in parse_qs(urlsplit(response.json()["authorization_url"]).query)["scope"][0]
+    state = response.json()["state"]
+
+    def provider(url, data=None):
+        result = facebook_provider(url, data)
+        if "/me/permissions?" in url:
+            result["data"].append({"permission": "read_insights", "status": "granted"})
+        if "/me/accounts?" in url:
+            result["data"][0]["tasks"].append("ANALYZE")
+        return result
+
+    monkeypatch.setattr(meta, "_provider_json", provider)
+    result = owner.post("/workspace/meta/connections/oauth", headers=ORIGIN_HEADERS,
+                        json={"platform": "facebook", "state": state, "code": "synthetic-analytics-consent"})
+    assert result.status_code == 200
+    result = owner.post("/workspace/meta/connections/facebook/pages", headers=ORIGIN_HEADERS,
+                        json={"state": state, "page_id": "801"})
+    assert result.status_code == 200
+    with engine.begin() as db:
+        row = db.execute(text("""
+            SELECT scopes,page_can_analyze FROM platform_connections WHERE workspace_id=:workspace
+        """), {"workspace": organization}).one()
+    assert set(meta.FB_SCOPES).issubset(row.scopes)
+    assert "read_insights" in row.scopes and row.page_can_analyze

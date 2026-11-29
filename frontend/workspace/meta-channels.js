@@ -15,6 +15,13 @@
     element.textContent = label;
     return element;
   };
+  const guideLink = () => {
+    const link = document.createElement("a");
+    link.className = "connect-button";
+    link.href = "/workspace/connections-guide/";
+    link.textContent = t("Setup guide", "Guía de configuración");
+    return link;
+  };
   const commonStatus = () => t("Could not complete the connection. Return to Channels to try again.",
                                 "No se pudo completar la conexión. Vuelve a Canales para intentarlo de nuevo.");
 
@@ -96,7 +103,7 @@
       const owner = auth.identity.roles.includes("owner") && auth.identity.permissions.includes("marketing:write");
       host.replaceChildren(...Object.entries(providers).map(([platform, provider]) => {
         const connection = result.connections.find((item) => item.platform === platform);
-        const configured = result.configured?.[platform] !== false;
+        const configured = result.configured?.[platform] === true;
         const card = document.createElement("article");
         card.className = "account-row";
         const copy = document.createElement("div");
@@ -109,9 +116,20 @@
           (configured ? t("Disconnected", "Sin conexión") : t("Unavailable in this environment", "No disponible en este entorno"));
         copy.append(name, description);
         card.append(copy);
-        if (!owner) return card;
+        if (!owner) {
+          const note = document.createElement("small");
+          note.textContent = t("Ask the workspace owner to manage this connection.", "Pide al propietario del espacio que administre esta conexión.");
+          card.append(note);
+          return card;
+        }
+        if (!configured && !active) {
+          const note = document.createElement("small");
+          note.textContent = t("Ask your workspace support contact when this connection will be available.", "Consulta con la persona de soporte de tu espacio cuándo estará disponible esta conexión.");
+          copy.append(note);
+          card.append(guideLink());
+          return card;
+        }
         const action = button(active ? t("Disconnect", "Desconectar") : reconnect ? t("Reconnect", "Reconectar") : t("Connect", "Conectar"));
-        action.disabled = !active && !configured;
         action.addEventListener("click", async () => {
           action.disabled = true;
           try {
@@ -138,7 +156,7 @@
         return card;
       }));
     } catch {
-      feedback.textContent = t("Connection status is unavailable.", "El estado de conexión no está disponible.");
+      feedback.replaceChildren(document.createTextNode(t("Connection status is unavailable. ", "El estado de conexión no está disponible. ")), guideLink());
     }
   }
   document.addEventListener("goodmarketing:account-ready", render);

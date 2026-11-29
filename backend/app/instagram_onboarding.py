@@ -66,9 +66,9 @@ def _expiry(debug, field):
     return expiry
 
 
-def _inspect(fetch, access, client, secret, expected, *, token_types):
+def _inspect(fetch, access, client, secret, expected):
     debug = graph(fetch, "debug_token", input_token=access, access_token=f"{client}|{secret}").get("data")
-    if not isinstance(debug, dict) or debug.get("is_valid") is not True or str(debug.get("app_id")) != client or debug.get("type") not in token_types:
+    if not isinstance(debug, dict) or debug.get("is_valid") is not True or str(debug.get("app_id")) != client:
         raise HTTPException(400, "Meta did not return authorization for this configuration.")
     scopes = debug.get("scopes")
     if not isinstance(scopes, list) or any(not isinstance(scope, str) for scope in scopes) or not expected.issubset(scopes):
@@ -78,7 +78,18 @@ def _inspect(fetch, access, client, secret, expected, *, token_types):
                       "instagram_manage_events", "instagram_shopping_tag_products", "business_management"}:
         raise HTTPException(400, "The Instagram configuration requested an unsupported permission.")
     expiries = [x for field in ("expires_at", "data_access_expires_at") if (x := _expiry(debug, field))]
-    return sorted(expected), min(expiries, default=None)
+    restrictions = {}
+    granular = debug.get("granular_scopes") or []
+    if not isinstance(granular, list):
+        raise HTTPException(502, "Meta returned invalid Instagram permission targets.")
+    for item in granular:
+        if not isinstance(item, dict) or item.get("scope") not in expected or "target_ids" not in item:
+            continue
+        targets = item["target_ids"]
+        if not isinstance(targets, list) or any(identifier(target) is None for target in targets):
+            raise HTTPException(502, "Meta returned invalid Instagram permission targets.")
+        restrictions.setdefault(item["scope"], set()).update(map(str, targets))
+    return sorted(expected), min(expiries, default=None), restrictions
 
 
 def discover(fetch, method, client, secret, config, redirect, code):
@@ -88,8 +99,7 @@ def discover(fetch, method, client, secret, config, redirect, code):
     if method == "facebook_page":
         access = token(graph(fetch, "oauth/access_token", grant_type="fb_exchange_token",
                              client_id=client, client_secret=secret, fb_exchange_token=access))
-    scopes, expires = _inspect(fetch, access, client, secret, expected,
-                              token_types={"SYSTEM_USER"} if method == "unified" else {"USER"})
+    scopes, expires, restrictions = _inspect(fetch, access, client, secret, expected)
     credentials = {"config_id": config}
     if method == "unified":
         business = identifier(graph(fetch, "me", access_token=access, fields="client_business_id").get("client_business_id"))
@@ -113,6 +123,10 @@ def discover(fetch, method, client, secret, config, redirect, code):
     for asset in assets:
         account_id, username = identifier(asset.get("id")), asset.get("username")
         if not account_id or not isinstance(username, str) or not username.strip():
+            continue
+        page_id = asset.get("page_id")
+        if any(not (targets & ({page_id} if scope in PAGE_SCOPES else {account_id, page_id}))
+               for scope, targets in restrictions.items()):
             continue
         if account_id in choices:
             raise HTTPException(400, "Meta returned ambiguous Instagram account access.")

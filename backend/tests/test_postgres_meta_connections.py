@@ -209,3 +209,91 @@ def test_facebook_insights_opt_in_preserves_publishing_consent(meta_stack, monke
         """), {"workspace": organization}).one()
     assert set(meta.FB_SCOPES).issubset(row.scopes)
     assert "read_insights" in row.scopes and row.page_can_analyze
+
+
+def test_instagram_graph_paths_are_isolated_and_require_disconnect_to_switch(meta_stack, monkeypatch):
+    from datetime import datetime, timezone
+
+    engine, owner, other, workspace, _ = meta_stack
+    monkeypatch.setenv("META_IG_UNIFIED_LOGIN_CONFIG_ID", "ci-unified")
+    monkeypatch.setenv("META_IG_PAGE_LOGIN_CONFIG_ID", "ci-linked-page")
+    monkeypatch.delenv("META_IG_UNIFIED_MINIMAL_SCOPES_CONFIRMED", raising=False)
+    base = "/workspace/meta/connections"
+    assert owner.get(base).json()["instagram_methods"] == {"unified": False, "facebook_page": True}
+    assert owner.post(base + "/instagram/start?method=unified", headers=ORIGIN_HEADERS).status_code == 503
+    monkeypatch.setenv("META_IG_UNIFIED_MINIMAL_SCOPES_CONFIRMED", "true")
+    now = datetime.now(timezone.utc)
+    expires = int(now.timestamp()) + 3600
+    mode = "unified"
+    def provider(url, data=None):
+        parsed = urlsplit(url)
+        assert parsed.hostname == "graph.facebook.com"
+        assert parsed.path.startswith("/v27.0/")
+        path = parsed.path.removeprefix("/v27.0/")
+        query = parse_qs(parsed.query)
+        if path == "oauth/access_token":
+            return {"access_token": "synthetic-" + mode}
+        if path == "debug_token":
+            scopes = list(meta.instagram_onboarding.INSTAGRAM_SCOPES)
+            if mode == "facebook_page":
+                scopes += list(meta.instagram_onboarding.PAGE_SCOPES)
+            return {"data": {"app_id": "ci-facebook-app", "is_valid": True, "scopes": scopes, "expires_at": expires,
+                             "type": "SYSTEM_USER" if mode == "unified" else "USER"}}
+        if path == "me" and mode == "unified":
+            assert query["fields"] == ["client_business_id"]
+            return {"client_business_id": "2001"}
+        if path == "me/assigned_instagram_accounts" and mode == "unified":
+            return {"data": [{"id": "123", "username": "synthetic_portfolio"}]}
+        if path == "me/accounts" and mode == "facebook_page":
+            return {"data": [
+                {"id": "201", "tasks": ["CREATE_CONTENT", "ANALYZE"], "access_token": "synthetic-page",
+                 "instagram_business_account": {"id": "124", "username": "synthetic_linked"}},
+                {"id": "202", "tasks": ["ANALYZE"], "access_token": "wrong-page",
+                 "instagram_business_account": {"id": "125", "username": "not_eligible"}},
+            ]}
+        raise AssertionError("unexpected provider endpoint")
+    monkeypatch.setattr(meta, "_provider_json", provider)
+
+    def authorize(method, account_id):
+        start = owner.post(base + "/instagram/start", params={"method": method}, headers=ORIGIN_HEADERS)
+        assert start.status_code == 200, start.text
+        url = urlsplit(start.json()["authorization_url"])
+        assert url.hostname == "www.facebook.com" and "instagram_manage_messages" not in url.query
+        state = start.json()["state"]
+        payload = {"platform": "instagram", "code": "synthetic", "state": state}
+        assert other.post(base + "/oauth", headers=ORIGIN_HEADERS, json=payload).status_code == 400
+        result = owner.post(base + "/oauth", headers=ORIGIN_HEADERS, json=payload)
+        assert result.status_code == 200, result.text
+        assert [row["id"] for row in result.json()["accounts"]] == [account_id]
+        assert "synthetic-page" not in result.text
+        assert owner.post(base + "/oauth", headers=ORIGIN_HEADERS, json=payload).status_code == 400
+        selected = {"state": state, "account_id": account_id}
+        assert other.post(base + "/instagram/accounts", headers=ORIGIN_HEADERS, json=selected).status_code == 400
+        assert owner.post(base + "/instagram/accounts", headers=ORIGIN_HEADERS,
+                          json={**selected, "account_id": "125"}).status_code == 400
+        return selected
+
+    first = authorize("unified", "123")
+    competing = authorize("unified", "123")
+    assert owner.post(base + "/instagram/accounts", headers=ORIGIN_HEADERS, json=first).status_code == 200
+    assert owner.post(base + "/instagram/accounts", headers=ORIGIN_HEADERS, json=first).status_code == 400
+    assert owner.post(base + "/instagram/accounts", headers=ORIGIN_HEADERS, json=competing).status_code == 409
+    assert owner.post(base + "/instagram/start?method=facebook_page", headers=ORIGIN_HEADERS).status_code == 409
+    connection_id = owner.get(base).json()["connections"][0]["id"]
+    assert other.delete(f"{base}/{connection_id}", headers=ORIGIN_HEADERS).status_code == 404
+    assert owner.delete(f"{base}/{connection_id}", headers=ORIGIN_HEADERS).status_code == 200
+    assert owner.post(base + "/instagram/accounts", headers=ORIGIN_HEADERS, json=competing).status_code == 400
+
+    mode = "facebook_page"
+    second = authorize(mode, "124")
+    assert owner.post(base + "/instagram/accounts", headers=ORIGIN_HEADERS, json=second).status_code == 200
+    with engine.begin() as db:
+        row = db.execute(text("SELECT * FROM platform_connections WHERE workspace_id=:workspace"), {"workspace": workspace}).mappings().one()
+        assert row["onboarding_method"] == mode and "synthetic-page" not in row["token_ciphertext"]
+        assert meta.open_publish_token(row, now) == "synthetic-page"
+        assert meta.open_publish_token(row, now, purpose="insights_token") == "synthetic-facebook_page"
+        assert meta.refresh_publish_token(row, now) is None
+        db.execute(text("UPDATE platform_connections SET token_expires_at=now()-interval '1 second' WHERE id=:id"), {"id": row["id"]})
+    assert owner.get(base).json()["connections"][0]["status"] == "reconnect_required"
+    third = authorize(mode, "124")
+    assert owner.post(base + "/instagram/accounts", headers=ORIGIN_HEADERS, json=third).status_code == 200

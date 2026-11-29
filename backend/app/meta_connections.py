@@ -96,9 +96,12 @@ def refresh_publish_token(connection_row, now: datetime):
         return refreshed, _seal({"access_token": refreshed}), new_expiry
     except (InvalidToken, ValueError, KeyError, TypeError, HTTPException) as exc:
         raise TokenRefreshError("Instagram token refresh failed.") from exc
-def _provider_json(url: str, data: dict | None = None) -> dict:
+def _provider_json(url: str, data: dict | None = None, *, bearer: str | None = None) -> dict:
     body = urlencode(data).encode() if data is not None else None
-    req = Request(url, data=body, headers={"Content-Type": "application/x-www-form-urlencoded"} if body else {})
+    headers = {"Content-Type": "application/x-www-form-urlencoded"} if body else {}
+    if bearer is not None:
+        headers["Authorization"] = f"Bearer {bearer}"
+    req = Request(url, data=body, headers=headers)
     try:
         with build_opener(_NoRedirect()).open(req, timeout=12) as response:
             raw = response.read(MAX_PROVIDER_RESPONSE + 1)
@@ -251,7 +254,12 @@ def start_oauth(platform: str, response: Response, identity=Depends(require_mark
     _require_active_owner(db, identity)
     client_id, _, redirect_uri, config_id = _credentials(platform, method)
     _cipher()
+    now = datetime.now(timezone.utc)
+    db.execute(text("DELETE FROM meta_oauth_states WHERE expires_at < :now"), {"now": now})
     if platform == "instagram":
+        # Serialize state creation with disconnect so an older attempt cannot
+        # appear after disconnect invalidates all pending authorizations.
+        _workspace_platform_lock(db, identity.organization_id, platform)
         existing = db.execute(text("""
             SELECT status, onboarding_method, token_expires_at FROM platform_connections
             WHERE workspace_id=:workspace AND platform='instagram'
@@ -259,15 +267,13 @@ def start_oauth(platform: str, response: Response, identity=Depends(require_mark
         if existing and existing["status"] != "disconnected" and (
             existing["onboarding_method"] != method
             or method != "legacy" and existing["status"] == "connected"
-            and (not existing["token_expires_at"] or existing["token_expires_at"] > datetime.now(timezone.utc))
+            and (not existing["token_expires_at"] or existing["token_expires_at"] > now)
         ):
             raise HTTPException(409, "Disconnect the current Instagram account before changing sign-in method.")
-    now = datetime.now(timezone.utc)
     state = secrets.token_urlsafe(32)
     scopes = FB_SCOPES if platform == "facebook" else IG_SCOPES
     if platform == "facebook" and analytics_configured():
         scopes = (*scopes, FB_INSIGHTS_SCOPE)
-    db.execute(text("DELETE FROM meta_oauth_states WHERE expires_at < :now"), {"now": now})
     db.execute(text("""INSERT INTO meta_oauth_states(state_digest, workspace_id, owner_user_id, platform, expires_at, onboarding_method)
       VALUES (:digest,:workspace,:user,:platform,:expires,:method)"""), {"digest": hashlib.sha256(state.encode()).hexdigest(),
       "workspace": identity.organization_id, "user": identity.user_id, "platform": platform, "expires": now + timedelta(minutes=10), "method": method})

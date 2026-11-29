@@ -225,7 +225,7 @@ def test_instagram_graph_paths_are_isolated_and_require_disconnect_to_switch(met
     now = datetime.now(timezone.utc)
     expires = int(now.timestamp()) + 3600
     mode = "unified"
-    def provider(url, data=None):
+    def provider(url, data=None, *, bearer=None):
         parsed = urlsplit(url)
         assert parsed.hostname == "graph.facebook.com"
         assert parsed.path.startswith("/v27.0/")
@@ -234,17 +234,20 @@ def test_instagram_graph_paths_are_isolated_and_require_disconnect_to_switch(met
         if path == "oauth/access_token":
             return {"access_token": "synthetic-" + mode}
         if path == "debug_token":
+            assert bearer == "ci-facebook-app|ci-facebook-secret" and "access_token" not in query
             scopes = list(meta.instagram_onboarding.INSTAGRAM_SCOPES)
             if mode == "facebook_page":
                 scopes += list(meta.instagram_onboarding.PAGE_SCOPES)
             return {"data": {"app_id": "ci-facebook-app", "is_valid": True, "scopes": scopes, "expires_at": expires,
                              "type": "SYSTEM_USER" if mode == "unified" else "USER"}}
         if path == "me" and mode == "unified":
+            assert bearer == "synthetic-unified" and "access_token" not in query
             assert query["fields"] == ["client_business_id"]
             return {"client_business_id": "2001"}
         if path == "me/assigned_instagram_accounts" and mode == "unified":
             return {"data": [{"id": "123", "username": "synthetic_portfolio"}]}
         if path == "me/accounts" and mode == "facebook_page":
+            assert bearer == "synthetic-facebook_page" and "access_token" not in query
             return {"data": [
                 {"id": "201", "tasks": ["CREATE_CONTENT", "ANALYZE"], "access_token": "synthetic-page",
                  "instagram_business_account": {"id": "124", "username": "synthetic_linked"}},
@@ -297,3 +300,27 @@ def test_instagram_graph_paths_are_isolated_and_require_disconnect_to_switch(met
     assert owner.get(base).json()["connections"][0]["status"] == "reconnect_required"
     third = authorize(mode, "124")
     assert owner.post(base + "/instagram/accounts", headers=ORIGIN_HEADERS, json=third).status_code == 200
+
+
+def test_instagram_start_uses_disconnect_lock(meta_stack, monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Event
+
+    engine, owner, _, workspace, _ = meta_stack
+    monkeypatch.setenv("META_IG_PAGE_LOGIN_CONFIG_ID", "ci-linked")
+    original = meta._workspace_platform_lock
+    waiting = Event()
+    def observe(*args):
+        waiting.set()
+        return original(*args)
+    monkeypatch.setattr(meta, "_workspace_platform_lock", observe)
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        with engine.begin() as connection:
+            connection.execute(text("SELECT pg_advisory_xact_lock(hashtext(:key)::bigint)"),
+                               {"key": f"meta-connection:{workspace}:instagram"})
+            attempt = pool.submit(owner.post, "/workspace/meta/connections/instagram/start?method=facebook_page",
+                                  headers=ORIGIN_HEADERS)
+            assert waiting.wait(5)
+            assert not attempt.done()
+            assert connection.scalar(text("SELECT count(*) FROM meta_oauth_states")) == 0
+        assert attempt.result(timeout=5).status_code == 200

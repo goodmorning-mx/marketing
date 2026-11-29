@@ -25,17 +25,17 @@ def token(payload):
     raise HTTPException(502, "Meta did not return a usable access token.")
 
 
-def graph(fetch, path, **query):
-    return fetch(f"{GRAPH}/{path}?" + urlencode(query))
+def graph(fetch, path, *, bearer=None, **query):
+    return fetch(f"{GRAPH}/{path}?" + urlencode(query), bearer=bearer)
 
 
 def bounded_assets(fetch, path, access, fields):
     rows, cursors, after = [], set(), None
     for _ in range(4):
-        query = {"access_token": access, "fields": fields, "limit": 25}
+        query = {"fields": fields, "limit": 25}
         if after:
             query["after"] = after
-        response = graph(fetch, path, **query)
+        response = graph(fetch, path, bearer=access, **query)
         data = response.get("data")
         if not isinstance(data, list) or len(data) > 25 or any(not isinstance(row, dict) for row in data):
             break
@@ -67,7 +67,7 @@ def _expiry(debug, field):
 
 
 def _inspect(fetch, access, client, secret, expected):
-    debug = graph(fetch, "debug_token", input_token=access, access_token=f"{client}|{secret}").get("data")
+    debug = graph(fetch, "debug_token", input_token=access, bearer=f"{client}|{secret}").get("data")
     if not isinstance(debug, dict) or debug.get("is_valid") is not True or str(debug.get("app_id")) != client:
         raise HTTPException(400, "Meta did not return authorization for this configuration.")
     scopes = debug.get("scopes")
@@ -102,7 +102,7 @@ def discover(fetch, method, client, secret, config, redirect, code):
     scopes, expires, restrictions = _inspect(fetch, access, client, secret, expected)
     credentials = {"config_id": config}
     if method == "unified":
-        business = identifier(graph(fetch, "me", access_token=access, fields="client_business_id").get("client_business_id"))
+        business = identifier(graph(fetch, "me", bearer=access, fields="client_business_id").get("client_business_id"))
         if not business:
             raise HTTPException(400, "No eligible Instagram business portfolio was shared.")
         credentials.update(access_token=access, insights_token=access, business_id=business)

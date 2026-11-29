@@ -77,3 +77,15 @@ def test_provider_failure_classification_does_not_expose_details(status, code, e
     with pytest.raises(DeliveryError, match=expected) as raised:
         provider.request("facebook", "fixture-token", "123")
     assert "fixture-token" not in str(raised.value)
+
+
+@pytest.mark.parametrize("method", ["unified", "facebook_page"])
+def test_instagram_graph_paths_publish_with_the_facebook_graph_host(method):
+    http = GraphHTTP({"id": "20"}, {"status_code": "FINISHED"}, {"id": "22"})
+    provider = MetaDelivery(http)
+    job = {"destination_id": "123", "platform": "instagram", "container_id": "20", "onboarding_method": method}
+    item = SimpleNamespace(kind="reel", copy="Caption")
+    assert provider.create_container(job, item, "fixture-token", "https://media.example.net/reel") == "20"
+    assert provider.container_status(job, "fixture-token") == "FINISHED"
+    assert provider.send_instagram(job, "fixture-token") == "22"
+    assert all(urlsplit(req[1]).hostname == "graph.facebook.com" for req in http.requests)

@@ -7,7 +7,7 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, build_opener
 
-from app.meta_delivery import HOSTS, VERSION, DeliveryError, NoRedirect, provider_id
+from app.meta_delivery import HOSTS, VERSION, DeliveryError, NoRedirect, graph_host, provider_id
 MAX_PAGES = 4
 MAX_BODY = 262_144
 
@@ -85,8 +85,8 @@ class MetaInsights:
             raise AnalyticsError("provider_rejected")
         return payload
 
-    def _data(self, platform, token, remote_id, metrics, params):
-        host = HOSTS[platform]
+    def _data(self, platform, token, remote_id, metrics, params, *, method="legacy"):
+        host = graph_host(platform, method)
         path = f"{_id(remote_id)}/insights"
         rows, cursor = [], None
         seen_cursors = set()
@@ -128,7 +128,7 @@ class MetaInsights:
         except ValueError:
             return None
 
-    def collect(self, platform, token, remote_id, subject, period, as_of):
+    def collect(self, platform, token, remote_id, subject, period, as_of, *, method="legacy"):
         if platform not in HOSTS or subject not in {"account", "content"} or period not in {"7d", "28d", "lifetime"}:
             raise AnalyticsError("provider_rejected")
         if not isinstance(token, str) or not token or not isinstance(as_of, datetime) or as_of.utcoffset() is None:
@@ -188,7 +188,7 @@ class MetaInsights:
             start = as_of - timedelta(days=delta)
             rows = self._data(platform, token, remote_id, names, {
                 "period": "day", "metric_type": "total_value", "since": int(start.timestamp()), "until": int(as_of.timestamp()),
-            })
+            }, method=method)
             vals = {name: None for name in names}
             for row in rows:
                 if row.get("name") in vals:
@@ -200,7 +200,7 @@ class MetaInsights:
         if period != "lifetime":
             raise AnalyticsError("provider_rejected")
         names = ["views", "reach", "total_interactions"]
-        rows = self._data(platform, token, remote_id, names, {"period": "lifetime"})
+        rows = self._data(platform, token, remote_id, names, {"period": "lifetime"}, method=method)
         vals = {name: None for name in names}
         for row in rows:
             if row.get("name") in vals:

@@ -274,6 +274,7 @@ def startup_database():
                     ("marketing:workspace-platform-connections:1", "014_workspace_platform_connections.sql"),
                     ("marketing:workspace-publish-jobs:1", "015_workspace_publish_jobs.sql"),
                     ("marketing:workspace-analytics:1", "016_workspace_analytics.sql"),
+                    ("marketing:instagram-onboarding-paths:1", "019_instagram_onboarding_paths.sql"),
                 ))
             for version, migration in migrations:
                 found = connection.execute("SELECT 1 FROM goodmarketing_schema_migrations WHERE version = %s", (version,)).fetchone()

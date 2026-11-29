@@ -56,13 +56,19 @@ def permalink(value, platform):
     return None
 
 
+def graph_host(platform, method="legacy"):
+    if platform == "instagram" and method in {"unified", "facebook_page"}:
+        return HOSTS["facebook"]
+    return HOSTS[platform]
+
+
 class MetaDelivery:
     def __init__(self, opener=None):
         self.opener = opener or build_opener(NoRedirect)
 
-    def request(self, platform, token, object_id, edge="", *, fields=None, payload=None):
+    def request(self, platform, token, object_id, edge="", *, fields=None, payload=None, method="legacy"):
         object_id = provider_id(object_id)
-        url = f"https://{HOSTS[platform]}/{VERSION}/{object_id}{edge}"
+        url = f"https://{graph_host(platform, method)}/{VERSION}/{object_id}{edge}"
         if fields:
             url += "?" + urlencode({"fields": fields})
         request = Request(
@@ -110,7 +116,7 @@ class MetaDelivery:
 
     def quota_available(self, job, token):
         result = self.request("instagram", token, job["destination_id"], "/content_publishing_limit",
-                              fields="config,quota_usage")
+                              fields="config,quota_usage", method=job.get("onboarding_method", "legacy"))
         try:
             data = result["data"][0]
             return int(data["quota_usage"]) < int(data["config"]["quota_total"])
@@ -121,11 +127,11 @@ class MetaDelivery:
         payload = {"caption": item.copy, "image_url": media_url}
         if item.kind == "reel":
             payload = {"caption": item.copy, "video_url": media_url, "media_type": "REELS"}
-        result = self.request("instagram", token, job["destination_id"], "/media", payload=payload)
+        result = self.request("instagram", token, job["destination_id"], "/media", payload=payload, method=job.get("onboarding_method", "legacy"))
         return provider_id(result.get("id"))
 
     def container_status(self, job, token):
-        result = self.request("instagram", token, job["container_id"], fields="status_code")
+        result = self.request("instagram", token, job["container_id"], fields="status_code", method=job.get("onboarding_method", "legacy"))
         code = result.get("status_code")
         if code not in {"FINISHED", "IN_PROGRESS", "PUBLISHED", "ERROR", "EXPIRED"}:
             raise DeliveryError("ambiguous")
@@ -133,7 +139,7 @@ class MetaDelivery:
 
     def send_instagram(self, job, token):
         result = self.request("instagram", token, job["destination_id"], "/media_publish",
-                              payload={"creation_id": job["container_id"]})
+                              payload={"creation_id": job["container_id"]}, method=job.get("onboarding_method", "legacy"))
         return provider_id(result.get("id"))
 
     def confirm(self, job, token):
@@ -141,7 +147,7 @@ class MetaDelivery:
         facebook = platform == "facebook"
         time_field, link_field = ("created_time", "permalink_url") if facebook else ("timestamp", "permalink")
         fields = f"id,{time_field},{link_field}" + (",is_published" if facebook else "")
-        result = self.request(platform, token, identifier, fields=fields)
+        result = self.request(platform, token, identifier, fields=fields, method=job.get("onboarding_method", "legacy"))
         if provider_id(result.get("id")) != identifier or (facebook and result.get("is_published") is not True):
             raise DeliveryError("ambiguous")
         published = publication_time(result.get(time_field))

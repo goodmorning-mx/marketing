@@ -136,3 +136,15 @@ def test_provider_errors_are_classified(code, message, expected):
                                             datetime.fromisoformat("2026-11-28T00:00:00+00:00"))
     assert raised.value.code == expected
     assert "secret" not in str(raised.value)
+
+
+@pytest.mark.parametrize("method", ["unified", "facebook_page"])
+def test_instagram_graph_paths_read_account_and_confirmed_media_insights(method):
+    http = GraphHTTP({"data": [{"name": "reach", "total_value": {"value": 17}}]},
+                     {"data": [{"name": "views", "values": [{"value": 29}]}]})
+    now = datetime.fromisoformat("2026-11-28T00:00:00+00:00")
+    provider = MetaInsights(http)
+    assert provider.collect("instagram", "synthetic", "123", "account", "7d", now, method=method)["values"]["reach"] == 17
+    assert provider.collect("instagram", "synthetic", "456", "content", "lifetime", now, method=method)["values"]["views"] == 29
+    assert [urlsplit(req.full_url).path for req in http.requests] == ["/v27.0/123/insights", "/v27.0/456/insights"]
+    assert all(urlsplit(req.full_url).hostname == "graph.facebook.com" for req in http.requests)

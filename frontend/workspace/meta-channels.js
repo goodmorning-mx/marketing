@@ -8,6 +8,10 @@
     facebook: { name: "Facebook Page", spanish: "Página de Facebook", host: "www.facebook.com" },
     instagram: { name: "Instagram professional account", spanish: "Cuenta profesional de Instagram", host: "www.instagram.com" },
   };
+  const instagramMethods = {
+    unified: () => t("Meta business portfolio", "Portafolio comercial de Meta"),
+    facebook_page: () => t("Linked Facebook Page", "Página de Facebook vinculada")
+  };
   const button = (label) => {
     const element = document.createElement("button");
     element.type = "button";
@@ -57,21 +61,25 @@
         }
         if (!result.ok) throw Error("oauth");
         const data = await result.json();
-        if (pending.platform === "instagram") {
+        const instagram = pending.platform === "instagram";
+        if (instagram && !pending.method && data.status === "connected") {
           location.replace(returnPath);
           return;
         }
-        const pages = data.pages;
-        if (!Array.isArray(pages) || !pages.length) throw Error("no pages");
-        status.textContent = t("Choose your authorized Facebook Page.", "Elige tu página de Facebook autorizada.");
+        const accounts = instagram ? data.accounts : data.pages;
+        if (!Array.isArray(accounts) || !accounts.length) throw Error("no accounts");
+        status.textContent = instagram
+          ? t("Choose your authorized Instagram account.", "Elige tu cuenta de Instagram autorizada.")
+          : t("Choose your authorized Facebook Page.", "Elige tu página de Facebook autorizada.");
         const host = document.querySelector("#meta-oauth-pages");
-        const choices = pages.map((page) => {
-          const action = button(page.name);
+        const choices = accounts.map((account) => {
+          const action = button(account.name);
           action.addEventListener("click", async () => {
             for (const option of choices) option.disabled = true;
             try {
-              const selected = await request(base + "/facebook/pages", "POST", {
-                state: data.selection_state || state, page_id: String(page.id || page.page_id),
+              const selected = await request(base + (instagram ? "/instagram/accounts" : "/facebook/pages"), "POST", {
+                state: data.selection_state || state,
+                [instagram ? "account_id" : "page_id"]: String(account.id || account.page_id),
               });
               if (!selected.ok) throw Error("page");
               location.replace(returnPath);
@@ -122,37 +130,83 @@
           card.append(note);
           return card;
         }
+        const actions = document.createElement("div");
+        actions.className = "meta-connection-actions";
+        card.append(actions);
+        const addAction = (label, method) => {
+          const action = button(label);
+          action.addEventListener("click", async () => {
+            action.disabled = true;
+            try {
+              if (active) {
+                const result = await auth.request(base + "/" + connection.id, { method: "DELETE" });
+                if (!result.ok) throw Error("disconnect");
+                feedback.textContent = t("Destination disconnected.", "Destino desconectado.");
+                await render();
+                return;
+              }
+              const query = method ? "?method=" + encodeURIComponent(method) : "";
+              const result = await auth.request(base + "/" + platform + "/start" + query, { method: "POST" });
+              if (!result.ok) throw Error("start");
+              const attempt = await result.json();
+              const url = new URL(attempt.authorization_url);
+              const host = method ? "www.facebook.com" : provider.host;
+              if (url.protocol !== "https:" || url.host !== host || url.username || url.password || !attempt.state) {
+                throw Error("invalid provider");
+              }
+              sessionStorage.setItem(pendingKey, JSON.stringify({ platform, state: attempt.state, method }));
+              location.assign(url.href);
+            } catch {
+              feedback.textContent = commonStatus();
+              action.disabled = false;
+            }
+          });
+          actions.append(action);
+        };
+        if (platform === "instagram" && !active) {
+          if (reconnect) {
+            const method = connection.onboarding_method;
+            if (instagramMethods[method] && result.instagram_methods?.[method] === true) {
+              addAction(t("Reconnect Instagram", "Reconectar Instagram"), method);
+            }
+            const disconnect = button(t("Disconnect to change method", "Desconectar para cambiar de método"));
+            disconnect.addEventListener("click", async () => {
+              disconnect.disabled = true;
+              try {
+                const result = await auth.request(base + "/" + connection.id, { method: "DELETE" });
+                if (!result.ok) throw Error("disconnect");
+                await render();
+              } catch {
+                feedback.textContent = commonStatus();
+                disconnect.disabled = false;
+              }
+            });
+            actions.append(disconnect, guideLink());
+            return card;
+          }
+          for (const [method, label] of Object.entries(instagramMethods)) {
+            if (result.instagram_methods?.[method] === true) {
+              addAction(t("Connect through ", "Conectar con ") + label(), method);
+            } else {
+              const unavailable = document.createElement("small");
+              unavailable.textContent = label() + " · " + t("Unavailable", "No disponible");
+              copy.append(unavailable);
+            }
+          }
+          if (!Object.values(result.instagram_methods || {}).includes(true)) {
+            description.textContent = t("Ask your workspace support contact when Instagram connection will be available.", "Consulta con la persona de soporte de tu espacio cuándo estará disponible la conexión con Instagram.");
+          }
+          actions.append(guideLink());
+          return card;
+        }
         if (!configured && !active) {
           const note = document.createElement("small");
           note.textContent = t("Ask your workspace support contact when this connection will be available.", "Consulta con la persona de soporte de tu espacio cuándo estará disponible esta conexión.");
           copy.append(note);
-          card.append(guideLink());
+          actions.append(guideLink());
           return card;
         }
-        const action = button(active ? t("Disconnect", "Desconectar") : reconnect ? t("Reconnect", "Reconectar") : t("Connect", "Conectar"));
-        action.addEventListener("click", async () => {
-          action.disabled = true;
-          try {
-            if (active) {
-              const result = await auth.request(base + "/" + connection.id, { method: "DELETE" });
-              if (!result.ok) throw Error("disconnect");
-              feedback.textContent = t("Destination disconnected.", "Destino desconectado.");
-              await render();
-              return;
-            }
-            const result = await auth.request(base + "/" + platform + "/start", { method: "POST" });
-            if (!result.ok) throw Error("start");
-            const attempt = await result.json();
-            const url = new URL(attempt.authorization_url);
-            if (url.protocol !== "https:" || url.hostname !== provider.host || !attempt.state) throw Error("invalid provider");
-            sessionStorage.setItem(pendingKey, JSON.stringify({ platform, state: attempt.state }));
-            location.assign(url.href);
-          } catch {
-            feedback.textContent = commonStatus();
-            action.disabled = false;
-          }
-        });
-        card.append(action);
+        addAction(active ? t("Disconnect", "Desconectar") : reconnect ? t("Reconnect", "Reconectar") : t("Connect", "Conectar"));
         return card;
       }));
     } catch {

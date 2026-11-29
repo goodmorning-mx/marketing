@@ -130,6 +130,9 @@
           card.append(note);
           return card;
         }
+        const actions = document.createElement("div");
+        actions.className = "meta-connection-actions";
+        card.append(actions);
         const addAction = (label, method) => {
           const action = button(label);
           action.addEventListener("click", async () => {
@@ -158,7 +161,7 @@
               action.disabled = false;
             }
           });
-          card.append(action);
+          actions.append(action);
         };
         if (platform === "instagram" && !active) {
           if (reconnect) {
@@ -178,7 +181,7 @@
                 disconnect.disabled = false;
               }
             });
-            card.append(disconnect, guideLink());
+            actions.append(disconnect, guideLink());
             return card;
           }
           for (const [method, label] of Object.entries(instagramMethods)) {
@@ -193,14 +196,14 @@
           if (!Object.values(result.instagram_methods || {}).includes(true)) {
             description.textContent = t("Ask your workspace support contact when Instagram connection will be available.", "Consulta con la persona de soporte de tu espacio cuándo estará disponible la conexión con Instagram.");
           }
-          card.append(guideLink());
+          actions.append(guideLink());
           return card;
         }
         if (!configured && !active) {
           const note = document.createElement("small");
           note.textContent = t("Ask your workspace support contact when this connection will be available.", "Consulta con la persona de soporte de tu espacio cuándo estará disponible esta conexión.");
           copy.append(note);
-          card.append(guideLink());
+          actions.append(guideLink());
           return card;
         }
         addAction(active ? t("Disconnect", "Desconectar") : reconnect ? t("Reconnect", "Reconectar") : t("Connect", "Conectar"));

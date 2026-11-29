@@ -5,6 +5,7 @@ import os
 import secrets
 from datetime import datetime, timedelta, timezone
 from urllib.parse import urlencode, urlsplit
+from typing import Literal
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from cryptography.fernet import Fernet, InvalidToken
@@ -13,6 +14,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from app import instagram_onboarding
 from app.adapters import require_marketing_write
 from app.analytics import analytics_configured
 from app.config import get_settings
@@ -50,7 +52,7 @@ def _open(value: str) -> dict:
     return json.loads(_cipher().decrypt(value.encode()))
 
 
-def open_publish_token(connection_row, now: datetime):
+def open_publish_token(connection_row, now: datetime, *, purpose="access_token"):
     """Return a valid stored token for the worker; otherwise return None."""
     get = connection_row.get if hasattr(connection_row, "get") else lambda k, d=None: getattr(connection_row, k, d)
     if get("status") != "connected" or not get("token_ciphertext"):
@@ -62,7 +64,7 @@ def open_publish_token(connection_row, now: datetime):
         if expires <= now:
             return None
     try:
-        return _open(get("token_ciphertext"))["access_token"]
+        return _open(get("token_ciphertext"))[purpose]
     except (InvalidToken, ValueError, KeyError, TypeError):
         return None
 
@@ -79,7 +81,8 @@ def refresh_publish_token(connection_row, now: datetime):
     """
     get = connection_row.get if hasattr(connection_row, "get") else lambda k, d=None: getattr(connection_row, k, d)
     expires = get("token_expires_at")
-    if get("platform") != "instagram" or get("status") != "connected" or not expires:
+    if (get("platform") != "instagram" or get("onboarding_method", "legacy") != "legacy"
+            or get("status") != "connected" or not expires):
         return None
     if expires.tzinfo is None:
         expires = expires.replace(tzinfo=timezone.utc)
@@ -124,15 +127,22 @@ def _instagram_short_data(payload: dict) -> dict:
     return rows[0]
 
 
-def _credentials(platform: str):
-    client_id = os.getenv("META_CLIENT_ID" if platform == "facebook" else "META_IG_CLIENT_ID", "")
-    client_secret = os.getenv("META_CLIENT_SECRET" if platform == "facebook" else "META_IG_CLIENT_SECRET", "")
+def _credentials(platform: str, method: str = "legacy"):
+    graph_login = platform == "facebook" or method in instagram_onboarding.METHODS
+    client_id = os.getenv("META_CLIENT_ID" if graph_login else "META_IG_CLIENT_ID", "")
+    client_secret = os.getenv("META_CLIENT_SECRET" if graph_login else "META_IG_CLIENT_SECRET", "")
     redirect_uri = os.getenv("META_REDIRECT_URI" if platform == "facebook" else "META_IG_REDIRECT_URI", "")
     if platform == "facebook":
         config_id = os.getenv("META_FB_LOGIN_CONFIG_ID", "")
+    elif method == "unified":
+        config_id = os.getenv("META_IG_UNIFIED_LOGIN_CONFIG_ID", "")
+        if os.getenv("META_IG_UNIFIED_MINIMAL_SCOPES_CONFIRMED") != "true":
+            raise HTTPException(503, "Instagram Unified Login permissions are not configured.")
+    elif method == "facebook_page":
+        config_id = os.getenv("META_IG_PAGE_LOGIN_CONFIG_ID", "")
     else:
         config_id = ""
-    if not client_id or not client_secret or not redirect_uri or (platform == "facebook" and not config_id):
+    if not client_id or not client_secret or not redirect_uri or (graph_login and not config_id):
         raise HTTPException(503, "Meta authorization is not configured.")
     try:
         parsed = urlsplit(redirect_uri)
@@ -147,7 +157,7 @@ def _credentials(platform: str):
 
 
 def _state_row(db: Session, state: str, workspace: str, user: str, platform: str, *, pending=False):
-    row = db.execute(text("""SELECT state_digest, pending_ciphertext FROM meta_oauth_states
+    row = db.execute(text("""SELECT state_digest, pending_ciphertext, onboarding_method FROM meta_oauth_states
       WHERE state_digest=:digest AND workspace_id=:workspace AND owner_user_id=:user AND platform=:platform
       AND invalidated_at IS NULL AND expires_at > now() AND ((consumed_at IS NULL AND :pending = false) OR
           (consumed_at IS NOT NULL AND :pending = true AND pending_ciphertext IS NOT NULL)) FOR UPDATE"""),
@@ -178,9 +188,9 @@ def _workspace_platform_lock(db: Session, workspace: str, platform: str):
     db.execute(text("SELECT pg_advisory_xact_lock(hashtext(:key)::bigint)"), {"key": f"meta-connection:{workspace}:{platform}"})
 
 
-def _secure_redirect(platform: str) -> bool:
+def _secure_redirect(platform: str, method: str = "legacy") -> bool:
     try:
-        _credentials(platform)
+        _credentials(platform, method)
     except HTTPException:
         return False
     return True
@@ -200,6 +210,11 @@ class OAuthCompletion(BaseModel):
     state: str = Field(pattern=r"^[A-Za-z0-9_-]{43}$")
 
 
+class InstagramSelection(BaseModel):
+    state: str = Field(pattern=r"^[A-Za-z0-9_-]{43}$")
+    account_id: str = Field(pattern=r"^[0-9]{1,64}$")
+
+
 class PageSelection(BaseModel):
     state: str = Field(pattern=r"^[A-Za-z0-9_-]{43}$")
     page_id: str = Field(pattern=r"^[0-9]{1,64}$")
@@ -209,11 +224,12 @@ class PageSelection(BaseModel):
 def list_connections(response: Response, identity=Depends(require_marketing_write), db: Session = Depends(get_db)):
     _require_active_owner(db, identity)
     response.headers["Cache-Control"] = "private, no-store"
-    rows = db.execute(text("""SELECT id, platform, remote_account_id, name, status, scopes, token_expires_at, generation
+    rows = db.execute(text("""SELECT id, platform, remote_account_id, name, status, scopes, token_expires_at, generation, onboarding_method
       FROM platform_connections WHERE workspace_id=:workspace ORDER BY platform"""), {"workspace": identity.organization_id}).mappings().all()
     encryption = _encryption_configured()
     fb = encryption and bool(os.getenv("META_FB_LOGIN_CONFIG_ID")) and _secure_redirect("facebook")
-    ig = encryption and _secure_redirect("instagram")
+    methods = {method: encryption and _secure_redirect("instagram", method) for method in instagram_onboarding.METHODS}
+    ig = any(methods.values()) or (encryption and _secure_redirect("instagram"))
     connections = []
     now = datetime.now(timezone.utc)
     for row in rows:
@@ -224,31 +240,49 @@ def list_connections(response: Response, identity=Depends(require_marketing_writ
                 and connection["status"] == "connected"):
             connection["status"] = "reconnect_required"
         connections.append(connection)
-    return {"configured": {"facebook": fb, "instagram": ig}, "connections": connections}
+    return {"configured": {"facebook": fb, "instagram": ig}, "instagram_methods": methods, "connections": connections}
 
 
 @router.post("/workspace/meta/connections/{platform}/start")
-def start_oauth(platform: str, response: Response, identity=Depends(require_marketing_write), db: Session = Depends(get_db)):
-    if platform not in ("facebook", "instagram"):
+def start_oauth(platform: str, response: Response, identity=Depends(require_marketing_write), db: Session = Depends(get_db),
+                method: Literal["legacy", "unified", "facebook_page"] = "legacy"):
+    if platform not in ("facebook", "instagram") or (platform == "facebook" and method != "legacy"):
         raise HTTPException(404, "Unknown platform.")
     _require_active_owner(db, identity)
-    client_id, _, redirect_uri, config_id = _credentials(platform)
+    client_id, _, redirect_uri, config_id = _credentials(platform, method)
     _cipher()
+    if platform == "instagram":
+        existing = db.execute(text("""
+            SELECT status, onboarding_method, token_expires_at FROM platform_connections
+            WHERE workspace_id=:workspace AND platform='instagram'
+        """), {"workspace": identity.organization_id}).mappings().first()
+        if existing and existing["status"] != "disconnected" and (
+            existing["onboarding_method"] != method
+            or method != "legacy" and existing["status"] == "connected"
+            and (not existing["token_expires_at"] or existing["token_expires_at"] > datetime.now(timezone.utc))
+        ):
+            raise HTTPException(409, "Disconnect the current Instagram account before changing sign-in method.")
     now = datetime.now(timezone.utc)
     state = secrets.token_urlsafe(32)
     scopes = FB_SCOPES if platform == "facebook" else IG_SCOPES
     if platform == "facebook" and analytics_configured():
         scopes = (*scopes, FB_INSIGHTS_SCOPE)
     db.execute(text("DELETE FROM meta_oauth_states WHERE expires_at < :now"), {"now": now})
-    db.execute(text("""INSERT INTO meta_oauth_states(state_digest, workspace_id, owner_user_id, platform, expires_at)
-      VALUES (:digest,:workspace,:user,:platform,:expires)"""), {"digest": hashlib.sha256(state.encode()).hexdigest(),
-      "workspace": identity.organization_id, "user": identity.user_id, "platform": platform, "expires": now + timedelta(minutes=10)})
+    db.execute(text("""INSERT INTO meta_oauth_states(state_digest, workspace_id, owner_user_id, platform, expires_at, onboarding_method)
+      VALUES (:digest,:workspace,:user,:platform,:expires,:method)"""), {"digest": hashlib.sha256(state.encode()).hexdigest(),
+      "workspace": identity.organization_id, "user": identity.user_id, "platform": platform, "expires": now + timedelta(minutes=10), "method": method})
     db.commit()
     if platform == "facebook":
         url = "https://www.facebook.com/" + GRAPH_VERSION + "/dialog/oauth"
         params = {"client_id": client_id, "redirect_uri": redirect_uri, "state": state, "response_type": "code",
                  "scope": ",".join(scopes), "auth_type": "rerequest", "config_id": config_id,
                  "override_default_response_type": "true"}
+    elif method in instagram_onboarding.METHODS:
+        url = "https://www.facebook.com/" + GRAPH_VERSION + "/dialog/oauth"
+        params = {"client_id": client_id, "redirect_uri": redirect_uri, "state": state,
+                  "response_type": "code", "config_id": config_id, "override_default_response_type": "true"}
+        if method == "unified":
+            params["prompt"] = "login"
     else:
         url = "https://www.instagram.com/oauth/authorize"
         params = {"client_id": client_id, "redirect_uri": redirect_uri, "state": state, "response_type": "code",
@@ -259,10 +293,11 @@ def start_oauth(platform: str, response: Response, identity=Depends(require_mark
 
 @router.post("/workspace/meta/connections/oauth")
 def complete_oauth(payload: OAuthCompletion, response: Response, identity=Depends(require_marketing_write), db: Session = Depends(get_db)):
-    _, secret, redirect_uri, _ = _credentials(payload.platform)
-    _cipher()
     _require_active_owner(db, identity)
     state = _state_row(db, payload.state, identity.organization_id, identity.user_id, payload.platform)
+    method = state["onboarding_method"]
+    client, secret, redirect_uri, config = _credentials(payload.platform, method)
+    _cipher()
     db.execute(text("UPDATE meta_oauth_states SET consumed_at=now() WHERE state_digest=:digest"), {"digest": state["state_digest"]})
     db.commit()  # The authorization code is burned even if any provider operation fails.
     token_host = "graph.facebook.com" if payload.platform == "facebook" else "api.instagram.com"
@@ -293,6 +328,16 @@ def complete_oauth(payload: OAuthCompletion, response: Response, identity=Depend
         db.commit()
         response.headers["Cache-Control"] = "private, no-store"
         return {"platform": "facebook", "pages": [{"id": str(p["id"]), "name": p["name"][:255]} for p in pages], "state": payload.state}
+    if method in instagram_onboarding.METHODS:
+        consent = instagram_onboarding.discover(_provider_json, method, client, secret, config, redirect_uri, payload.code)
+        _require_active_owner(db, identity)
+        _lock_current_state(db, state["state_digest"], identity.organization_id, identity.user_id, payload.platform)
+        db.execute(text("UPDATE meta_oauth_states SET pending_ciphertext=:pending WHERE state_digest=:digest"),
+                   {"pending": _seal(consent), "digest": state["state_digest"]})
+        db.commit()
+        response.headers["Cache-Control"] = "private, no-store"
+        return {"platform": "instagram", "state": payload.state,
+                "accounts": [{"id": key, "name": item["name"]} for key, item in consent["choices"].items()]}
     short = _instagram_short_data(_provider_json("https://api.instagram.com/oauth/access_token", {"client_id": os.getenv("META_IG_CLIENT_ID"), "client_secret": secret, "grant_type": "authorization_code", "redirect_uri": redirect_uri, "code": payload.code}))
     granted_ig = short.get("permissions")
     if isinstance(granted_ig, str):
@@ -333,15 +378,51 @@ def select_page(payload: PageSelection, response: Response, identity=Depends(req
                             row["state_digest"], page_can_analyze="ANALYZE" in page.get("tasks", []))
 
 
-def _save_connection(db, response, workspace, platform, remote_id, name, token, scopes, expires, digest, *, page_can_analyze=False):
+@router.post("/workspace/meta/connections/instagram/accounts")
+def select_instagram(payload: InstagramSelection, response: Response,
+                     identity=Depends(require_marketing_write), db: Session = Depends(get_db)):
+    _require_active_owner(db, identity)
+    row = _state_row(db, payload.state, identity.organization_id, identity.user_id, "instagram", pending=True)
+    method = row["onboarding_method"]
+    if method not in instagram_onboarding.METHODS:
+        raise HTTPException(400, "This Instagram account was not authorized.")
+    _, _, _, config = _credentials("instagram", method)
+    consent = _open(row["pending_ciphertext"])
+    selected = consent["choices"].get(payload.account_id)
+    if not selected or selected["credentials"]["config_id"] != config:
+        raise HTTPException(400, "This Instagram account was not authorized.")
+    expires = datetime.fromisoformat(consent["expires"]) if consent["expires"] else None
+    if expires is not None and expires <= datetime.now(timezone.utc):
+        raise HTTPException(400, "This Instagram authorization expired.")
+    return _save_connection(db, response, identity.organization_id, "instagram", payload.account_id,
+                            selected["name"], selected["credentials"]["access_token"], consent["scopes"],
+                            expires, row["state_digest"], method=method, credential=selected["credentials"])
+
+
+def _save_connection(db, response, workspace, platform, remote_id, name, token, scopes, expires, digest,
+                     *, page_can_analyze=False, method="legacy", credential=None):
     _workspace_platform_lock(db, workspace, platform)
-    db.execute(text("""INSERT INTO platform_connections(workspace_id, platform, remote_account_id, name, status, token_ciphertext, scopes, token_expires_at, page_can_analyze)
-      VALUES (:workspace,:platform,:remote,:name,'connected',:ciphertext,:scopes,:expires,:analyze)
+    if platform == "instagram":
+        existing = db.execute(text("""
+            SELECT status, remote_account_id, onboarding_method, token_expires_at FROM platform_connections
+            WHERE workspace_id=:workspace AND platform='instagram' FOR UPDATE
+        """), {"workspace": workspace}).mappings().first()
+        already_connected = existing and existing["status"] == "connected" and (
+            not existing["token_expires_at"] or existing["token_expires_at"] > datetime.now(timezone.utc)
+        )
+        if existing and existing["status"] != "disconnected" and (
+            existing["onboarding_method"] != method or existing["remote_account_id"] != str(remote_id)
+            or already_connected and method != "legacy"
+        ):
+            raise HTTPException(409, "Disconnect the current Instagram account before selecting another account or sign-in method.")
+    db.execute(text("""INSERT INTO platform_connections(workspace_id, platform, remote_account_id, name, status, token_ciphertext, scopes, token_expires_at, page_can_analyze, onboarding_method)
+      VALUES (:workspace,:platform,:remote,:name,'connected',:ciphertext,:scopes,:expires,:analyze,:method)
       ON CONFLICT(workspace_id,platform) WHERE workspace_id IS NOT NULL DO UPDATE SET remote_account_id=EXCLUDED.remote_account_id,name=EXCLUDED.name,
       status='connected',token_ciphertext=EXCLUDED.token_ciphertext,scopes=EXCLUDED.scopes,token_expires_at=EXCLUDED.token_expires_at,
-      page_can_analyze=EXCLUDED.page_can_analyze,analytics_retry_after=NULL,
+      page_can_analyze=EXCLUDED.page_can_analyze,onboarding_method=EXCLUDED.onboarding_method,analytics_retry_after=NULL,
       generation=platform_connections.generation+1,updated_at=now()"""), {"workspace": workspace, "platform": platform, "remote": str(remote_id), "name": name,
-      "ciphertext": _seal({"access_token": token}), "scopes": scopes, "expires": expires, "analyze": page_can_analyze})
+      "ciphertext": _seal(credential or {"access_token": token}), "scopes": scopes, "expires": expires,
+      "analyze": page_can_analyze, "method": method})
     db.execute(text("UPDATE meta_oauth_states SET consumed_at=now(),pending_ciphertext=NULL WHERE state_digest=:digest"), {"digest": digest})
     db.commit()
     response.headers["Cache-Control"] = "private, no-store"

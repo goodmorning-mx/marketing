@@ -205,7 +205,7 @@ class Worker:
         with self.sessions.begin() as db:
             row = db.execute(text("""
                 SELECT * FROM platform_connections WHERE workspace_id IS NOT NULL
-                  AND platform = 'instagram' AND status = 'connected'
+                  AND platform = 'instagram' AND status = 'connected' AND onboarding_method = 'legacy'
                   AND token_expires_at > :now AND token_expires_at <= :until
                   AND updated_at <= :last_checked
                 ORDER BY token_expires_at LIMIT 1 FOR UPDATE SKIP LOCKED
@@ -250,6 +250,7 @@ class Worker:
         if connection is None:
             finish(db, job, "awaiting_confirmation" if reconciliation else "cancelled", "destination_disconnected")
             return
+        job = {**job, "onboarding_method": connection["onboarding_method"]}
         try:
             token = self.token_loader(db, connection, now)
             if not token:

@@ -44,7 +44,10 @@ def analytics_access(connection, now):
     if (connection["status"] != "connected" or not connection["token_ciphertext"] or
             (connection["token_expires_at"] and connection["token_expires_at"] <= now)):
         return "reconnect_required"
-    if (not SCOPES[connection["platform"]].issubset(connection["scopes"])
+    scopes = SCOPES[connection["platform"]]
+    if connection["platform"] == "instagram" and connection.get("onboarding_method") in {"unified", "facebook_page"}:
+        scopes = {"instagram_basic", "instagram_manage_insights"}
+    if (not scopes.issubset(connection["scopes"])
             or (connection["platform"] == "facebook" and not connection["page_can_analyze"])):
         return "permission_required"
     return None
@@ -197,12 +200,19 @@ class AnalyticsWorker:
                 return
             remote_id = published.remote_post_id
         try:
-            token = self.token_loader(db, connection, now)
+            method = connection.get("onboarding_method", "legacy")
+            if method in {"unified", "facebook_page"}:
+                from app.meta_connections import open_publish_token
+
+                token = open_publish_token(connection, now, purpose="insights_token")
+            else:
+                token = self.token_loader(db, connection, now)
             if not token:
                 raise AnalyticsError("reconnect_required")
             if self.provider is None:
                 self.provider = MetaInsights()
-            sample = self.provider.collect(target["platform"], token, remote_id, target["subject"], target["period"], now)
+            options = {"method": method} if method in {"unified", "facebook_page"} else {}
+            sample = self.provider.collect(target["platform"], token, remote_id, target["subject"], target["period"], now, **options)
             save_snapshot(db, target, sample, self.clock())
         except (AnalyticsError, DeliveryError) as exc:
             code = exc.code if isinstance(exc, AnalyticsError) else exc.reason

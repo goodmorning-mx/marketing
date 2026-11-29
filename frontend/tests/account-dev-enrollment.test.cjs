@@ -10,13 +10,14 @@ function response(status, body) {
   return { status, ok: status >= 200 && status < 300, json: async () => body };
 }
 
-function page({ available = true, submission = response(201, { created: true }), failCheck = false } = {}) {
+function page({ available = true, accepted = true, submission = response(201, { created: true }), failCheck = false } = {}) {
   const listeners = {};
   const calls = [];
   const button = { disabled: false };
   const fieldset = { disabled: true };
   const form = {
     hidden: true,
+    elements: { consent: { checked: accepted } },
     querySelector(selector) { return selector === 'fieldset' ? fieldset : button; },
     addEventListener(name, callback) { listeners[name] = callback; },
     reset() {},
@@ -32,6 +33,8 @@ function page({ available = true, submission = response(201, { created: true }),
       if (selector === '#dev-enrollment-notice') return notice;
       if (selector === '#register-form' || selector === '#forgot-form' || selector === '#verify-form' || selector === '#reset-form') return register;
       if (selector === '#notice') return notice;
+      if (selector === 'meta[name="gm-terms-version"]') return { content: 'fixture-terms-v1' };
+      if (selector === 'meta[name="gm-privacy-version"]') return { content: 'fixture-privacy-v1' };
       return null;
     },
     addEventListener() {},
@@ -79,6 +82,10 @@ test('confirmed DEV form posts secrets only in a same-origin JSON body', async (
   assert.equal(submission.options.credentials, 'same-origin');
   assert.equal(submission.options.cache, 'no-store');
   assert.equal(submission.options.headers['Content-Type'], 'application/json');
+  const body = JSON.parse(submission.options.body);
+  assert.equal(body.consent, true);
+  assert.equal(body.terms_version, 'fixture-terms-v1');
+  assert.equal(body.privacy_version, 'fixture-privacy-v1');
   assert.equal(subject.location.replaced, '/login/?registered=1');
 });
 
@@ -90,6 +97,21 @@ test('409 stops enrollment with safe contact guidance', async () => {
   assert.match(subject.notice.textContent, /invitation is used or the account already exists/i);
   assert.match(subject.notice.textContent, /Contact GoodMarketing/i);
   assert.equal(subject.location.replaced, undefined);
+});
+
+test('unchecked consent prevents DEV submission', async () => {
+  const subject = page({ accepted: false });
+  await new Promise(setImmediate);
+  await subject.listeners.submit({ preventDefault() {} });
+  assert.ok(!subject.calls.some((call) => call.options.method === 'POST'));
+});
+
+test('version mismatch asks the owner to reload without claiming the invitation was used', async () => {
+  const subject = page({ submission: response(409, { code: 'policy_changed' }) });
+  await new Promise(setImmediate);
+  await subject.listeners.submit({ preventDefault() {} });
+  assert.equal(subject.fieldset.disabled, false);
+  assert.match(subject.notice.textContent, /reload.+review/i);
 });
 
 test('static form cannot submit credentials through a GET URL without JavaScript', () => {

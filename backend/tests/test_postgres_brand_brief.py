@@ -45,7 +45,7 @@ def test_primary_brief_concurrent_first_save_and_tenant_isolation(monkeypatch):
             invite = staff.post("/admin/invitations", auth=("candidate-staff", "candidate-only-staff-password"), json={"email": email, "workspace_name": "Synthetic Brief", "role": "owner"})
         token = parse_qs(urlparse(invite.json()["invitation_url"]).fragment)["token"][0]
         with TestClient(main.app, base_url=origin, raise_server_exceptions=False) as owner:
-            activation = owner.post("/auth/activate", headers={"Origin": origin}, json={"email": email, "name": "Synthetic", "password": "Candidate-only-account-password", "token": token})
+            activation = owner.post("/auth/activate", headers={"Origin": origin}, json={"email": email, "name": "Synthetic", "password": "Candidate-only-account-password", "token": token, "consent": True, "terms_version": "synthetic-terms-v1", "privacy_version": "synthetic-privacy-v1"})
             assert activation.status_code == 200
             empty = owner.get("/workspace/brand-brief")
             etag = empty.headers["ETag"]
@@ -150,7 +150,7 @@ def test_primary_brief_preserves_exact_fields_on_create_update_and_later_login(m
         assert invite.status_code == 200, invite.text
         token = parse_qs(urlparse(invite.json()["invitation_url"]).fragment)["token"][0]
         with TestClient(main.app, base_url=origin, raise_server_exceptions=False) as owner:
-            activation = owner.post("/auth/activate", headers={"Origin": origin}, json={"email": email, "name": "Synthetic", "password": password, "token": token})
+            activation = owner.post("/auth/activate", headers={"Origin": origin}, json={"email": email, "name": "Synthetic", "password": password, "token": token, "consent": True, "terms_version": "synthetic-terms-v1", "privacy_version": "synthetic-privacy-v1"})
             assert activation.status_code == 200, activation.text
             empty = owner.get("/workspace/brand-brief")
             created = owner.put("/workspace/brand-brief", headers={"Origin": origin, "If-Match": empty.headers["ETag"]}, json=first)

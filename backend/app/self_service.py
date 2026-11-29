@@ -10,7 +10,7 @@ from uuid import uuid4
 from fastapi import HTTPException
 from gm_auth import AuthService
 from gm_auth.models import password_resets, refresh_sessions, users
-from pydantic import BaseModel, EmailStr, Field, field_validator
+from pydantic import BaseModel, EmailStr, Field, StrictBool, field_validator
 from sqlalchemy import delete, select, text, update
 from sqlalchemy.exc import IntegrityError
 
@@ -18,11 +18,37 @@ from app.account_email import AccountEmail
 
 OWNER_PERMISSIONS = {"workspace:read", "workspace:name:update", "marketing:write"}
 TOKEN_TTL = timedelta(minutes=30)
+# Intentionally empty until the policy owners approve exact public text and assign
+# stable versions. Tests may inject synthetic versions; deployment config cannot
+# turn an unapproved draft into an accepted policy.
+APPROVED_ACCOUNT_POLICY_VERSIONS: dict[str, str] = {}
+
+
+def approved_account_policy_versions() -> dict[str, str] | None:
+    versions = APPROVED_ACCOUNT_POLICY_VERSIONS
+    if (set(versions) != {"privacy", "terms"}
+            or any(not isinstance(value, str) or not value.strip() for value in versions.values())):
+        return None
+    return {key: versions[key] for key in ("privacy", "terms")}
+
+
+def require_account_consent(accepted: bool, *, terms_version: str, privacy_version: str) -> dict[str, str]:
+    if not accepted:
+        raise HTTPException(422, detail="Accept the Terms of Service and acknowledge the Privacy Policy to continue.")
+    versions = approved_account_policy_versions()
+    if versions is None:
+        raise HTTPException(503, detail="Account creation is unavailable until the Terms of Service and Privacy Policy are approved.")
+    if terms_version != versions["terms"] or privacy_version != versions["privacy"]:
+        raise HTTPException(409, detail="The policy documents changed. Reload them and accept the current versions to continue.")
+    return versions
 
 
 class EmailRequest(BaseModel):
     email: EmailStr = Field(max_length=254)
     locale: Literal["en", "es"] = "en"
+    consent: StrictBool = False
+    terms_version: str = Field(default="", max_length=80)
+    privacy_version: str = Field(default="", max_length=80)
 
 
 class ResetConfirmation(BaseModel):
@@ -33,6 +59,9 @@ class ResetConfirmation(BaseModel):
 class RegistrationConfirmation(ResetConfirmation):
     name: str = Field(min_length=1, max_length=100)
     workspace_name: str = Field(min_length=1, max_length=100)
+    consent: StrictBool = False
+    terms_version: str = Field(default="", max_length=80)
+    privacy_version: str = Field(default="", max_length=80)
 
     @field_validator("name", "workspace_name", mode="before")
     @classmethod
@@ -48,6 +77,9 @@ class DevEnrollmentInput(BaseModel):
     name: str = Field(min_length=1, max_length=100)
     workspace_name: str = Field(min_length=1, max_length=100)
     password: str = Field(min_length=8, max_length=128)
+    consent: StrictBool = False
+    terms_version: str = Field(default="", max_length=80)
+    privacy_version: str = Field(default="", max_length=80)
 
     @field_validator("name", "workspace_name", mode="before")
     @classmethod
@@ -131,7 +163,20 @@ def request_verification(service: AuthService, mailer: AccountEmail, email: str,
                 connection.execute(text("DELETE FROM goodmarketing_email_verifications WHERE token_hash = :token_hash"), {"token_hash": token_hash})
 
 
-def verify_and_provision(service: AuthService, payload: RegistrationConfirmation) -> bool:
+def record_account_consent(connection, *, user_id, versions: dict[str, str], accepted_at: datetime) -> None:
+    connection.execute(text("""
+        INSERT INTO goodmarketing_account_consents
+            (user_id, terms_version, privacy_version, accepted_at)
+        VALUES (:user_id, :terms_version, :privacy_version, :accepted_at)
+    """), {"user_id": str(user_id), "terms_version": versions["terms"],
+          "privacy_version": versions["privacy"], "accepted_at": accepted_at})
+
+
+def verify_and_provision(service: AuthService, payload: RegistrationConfirmation,
+                         policy_versions: dict[str, str]) -> bool:
+    if require_account_consent(payload.consent, terms_version=payload.terms_version,
+                               privacy_version=payload.privacy_version) != policy_versions:
+        raise HTTPException(503, detail="Approved account policy versions changed. Retry after reloading the documents.")
     token_hash = digest(payload.token)
     try:
         with service.engine.begin() as connection:
@@ -151,6 +196,9 @@ def verify_and_provision(service: AuthService, payload: RegistrationConfirmation
                 return False
             create_owner_workspace(connection, service, email=email, name=payload.name,
                                    workspace_name=payload.workspace_name, password=payload.password)
+            user_id = connection.scalar(select(users.c.id).where(users.c.email == email))
+            record_account_consent(connection, user_id=user_id, versions=policy_versions,
+                                   accepted_at=datetime.now(timezone.utc))
             connection.execute(text("DELETE FROM goodmarketing_email_verifications WHERE email = :email"), {"email": email})
     except IntegrityError:
         # A concurrent legacy account creation may claim the email first. Roll back the whole workspace.
@@ -174,8 +222,13 @@ def create_owner_workspace(connection, service: AuthService, *, email: str, name
 
 
 def provision_dev_enrollment(service: AuthService, *, email: str, name: str,
-                             workspace_name: str, password: str) -> bool:
+                             workspace_name: str, password: str,
+                             policy_versions: dict[str, str], terms_version: str,
+                             privacy_version: str) -> bool:
     """Consume the one-off DEV enrollment slot and provision atomically."""
+    if require_account_consent(True, terms_version=terms_version,
+                               privacy_version=privacy_version) != policy_versions:
+        raise HTTPException(503, detail="Approved account policy versions changed. Retry after reloading the documents.")
     email = email.lower()
     try:
         with service.engine.begin() as connection:
@@ -195,6 +248,9 @@ def provision_dev_enrollment(service: AuthService, *, email: str, name: str,
                 return False
             organization_id = create_owner_workspace(connection, service, email=email, name=name,
                                                      workspace_name=workspace_name, password=password)
+            user_id = connection.scalar(select(users.c.id).where(users.c.email == email))
+            record_account_consent(connection, user_id=user_id, versions=policy_versions,
+                                   accepted_at=datetime.now(timezone.utc))
             connection.execute(text("""
                 INSERT INTO goodmarketing_dev_enrollment (id, email, consumed_at)
                 VALUES (1, :email, now())
@@ -213,6 +269,17 @@ def request_reset(service: AuthService, mailer: AccountEmail, email: str, locale
 
 
 class MarketingAuthService(AuthService):
+    def identity_from_access_token(self, access_token: str):
+        identity = super().identity_from_access_token(access_token)
+        with self.engine.connect() as connection:
+            active = connection.scalar(text("""
+                SELECT 1 FROM gm_auth_users u JOIN gm_auth_memberships m ON m.user_id=u.id
+                WHERE u.id=:user AND m.organization_id=:workspace
+            """), {"user": identity.user_id, "workspace": identity.organization_id})
+        if not active:
+            raise ValueError("Account or workspace access is no longer active.")
+        return identity
+
     def login(self, *, email: str, password: str, organization_id: str | None = None):
         with self.engine.begin() as connection:
             connection.execute(select(users.c.id).where(users.c.email == email.lower()).with_for_update()).scalar()

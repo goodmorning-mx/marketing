@@ -115,7 +115,6 @@ def fulfill(request_id, *, database=engine, provider_outcomes_reviewed=False):
                 "DELETE FROM goodmarketing_account_consents WHERE user_id=:user",
                 "DELETE FROM goodmarketing_email_verifications WHERE email=:email",
                 "DELETE FROM goodmarketing_invitations WHERE organization_id=:workspace OR email=:email",
-                "DELETE FROM goodmarketing_workspace_profiles WHERE organization_id=:workspace",
                 "DELETE FROM brands WHERE tenant_id=:workspace",
                 "DELETE FROM gm_auth_password_resets WHERE user_id=:user",
                 "DELETE FROM gm_auth_refresh_sessions WHERE user_id=:user OR organization_id=:workspace",

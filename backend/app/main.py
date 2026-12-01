@@ -170,14 +170,10 @@ class ActivateInput(CustomerCredentials):
 
 class InvitationInput(BaseModel):
     email: str = Field(min_length=5, max_length=320)
-    workspace_name: str = Field(min_length=2, max_length=120)
+    brand_name: str = Field(min_length=1, max_length=160)
     workspace_id: str | None = Field(default=None, max_length=128)
     role: Literal["owner", "viewer"]
     expires_hours: int = Field(default=72, ge=1, le=720)
-
-
-class WorkspaceNameInput(BaseModel):
-    display_name: str = Field(min_length=2, max_length=120)
 
 
 def set_session(response: Response, tokens):
@@ -280,6 +276,7 @@ def startup_database():
                     ("marketing:account-consents:1", "017_account_consents.sql"),
                     ("marketing:data-deletion-requests:1", "018_data_deletion_requests.sql"),
                     ("marketing:instagram-onboarding-paths:1", "019_instagram_onboarding_paths.sql"),
+                    ("marketing:primary-brand-identity:1", "020_primary_brand_identity.sql"),
                 ))
             for version, migration in migrations:
                 found = connection.execute("SELECT 1 FROM goodmarketing_schema_migrations WHERE version = %s", (version,)).fetchone()
@@ -345,7 +342,7 @@ def dev_enrollment_response(status_code: int, content: dict):
 
 
 def complete_dev_enrollment(request: Request, *, email: str, credential: str, name: str,
-                            workspace_name: str, password: str,
+                            brand_name: str, password: str,
                             policy_versions: dict[str, str], terms_version: str,
                             privacy_version: str) -> str:
     pair_digest = hashlib.sha256(f"{email}\0{credential}".encode("utf-8")).hexdigest()
@@ -354,7 +351,7 @@ def complete_dev_enrollment(request: Request, *, email: str, credential: str, na
     service = account_service()
     limit_account_request(service, request, "dev-enrollment", email)
     created = self_service.provision_dev_enrollment(
-        service, email=email, name=name, workspace_name=workspace_name, password=password,
+        service, email=email, name=name, brand_name=brand_name, password=password,
         policy_versions=policy_versions, terms_version=terms_version,
         privacy_version=privacy_version
     )
@@ -393,7 +390,7 @@ async def dev_enrollment_submit(request: Request):
     except (UnicodeDecodeError, json.JSONDecodeError, ValidationError, TypeError, ValueError):
         return dev_enrollment_response(422, {"code": "invalid_request"})
     email = str(payload.email).lower()
-    if (not email.isascii() or not payload.name or not payload.workspace_name
+    if (not email.isascii() or not payload.name or not payload.brand_name
             or not payload.credential.isascii()):
         return dev_enrollment_response(422, {"code": "invalid_request"})
     try:
@@ -405,7 +402,7 @@ async def dev_enrollment_submit(request: Request):
     try:
         result = await run_in_threadpool(
             complete_dev_enrollment, request, email=email, credential=payload.credential,
-            name=payload.name, workspace_name=payload.workspace_name, password=payload.password,
+            name=payload.name, brand_name=payload.brand_name, password=payload.password,
             policy_versions=policy_versions, terms_version=payload.terms_version,
             privacy_version=payload.privacy_version
         )
@@ -499,9 +496,9 @@ def customer_workspaces(payload: CustomerCredentials, request: Request, service:
         raise HTTPException(status_code=401, detail="Invalid email or password.")
     service.logout(tokens.refresh_token)
     with service.engine.connect() as connection:
-        rows = connection.execute(text("""SELECT o.id, COALESCE(p.display_name, o.name) FROM gm_auth_memberships m
+        rows = connection.execute(text("""SELECT o.id, COALESCE(b.name, o.name) FROM gm_auth_memberships m
             JOIN gm_auth_organizations o ON o.id = m.organization_id
-            LEFT JOIN goodmarketing_workspace_profiles p ON p.organization_id = o.id
+            LEFT JOIN brands b ON b.tenant_id = o.id AND b.is_primary = true
             WHERE m.user_id = :user_id ORDER BY o.name, o.id"""), {"user_id": tokens.identity.user_id}).all()
     return {"workspaces": [{"organization_id": row[0], "name": row[1]} for row in rows]}
 
@@ -578,7 +575,7 @@ def activate_account(payload: ActivateInput, request: Request, response: Respons
             role = "owner" if "owner" in invitation["roles"] else "viewer"
             permissions = {"workspace:read"}
             if role == "owner":
-                permissions.update({"workspace:name:update", "marketing:write"})
+                permissions.add("marketing:write")
             # First authenticate against any existing membership. A wrong password
             # must never create an identity or change membership.
             existing_tokens = service.login(email=email, password=payload.password)
@@ -621,7 +618,7 @@ def activate_account(payload: ActivateInput, request: Request, response: Respons
 @app.post("/admin/invitations")
 def issue_invitation(payload: InvitationInput, _admin: str = Depends(require_staff)):
     email = payload.email.strip().lower()
-    workspace_name = payload.workspace_name.strip()
+    brand_name = payload.brand_name.strip()
     if not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", email):
         raise HTTPException(status_code=422, detail="Enter a valid email.")
     service = account_service()
@@ -635,11 +632,11 @@ def issue_invitation(payload: InvitationInput, _admin: str = Depends(require_sta
     else:
         # Stable operation identity makes a retry recover the same organization
         # after gm-auth's internally committed create_organization call.
-        operation = hashlib.sha256(f"{email}\0{workspace_name.casefold()}".encode()).hexdigest()
+        operation = hashlib.sha256(f"{email}\0{brand_name.casefold()}".encode()).hexdigest()
         organization_id = str(uuid.uuid5(uuid.NAMESPACE_URL, f"goodmarketing-invitation:{operation}"))
-        slug = re.sub(r"[^a-z0-9]+", "-", workspace_name.lower()).strip("-")[:90] or "workspace"
+        slug = re.sub(r"[^a-z0-9]+", "-", brand_name.lower()).strip("-")[:90] or "workspace"
         try:
-            service.create_organization(organization_id=organization_id, slug=f"{slug}-{organization_id[:8]}", name=workspace_name)
+            service.create_organization(organization_id=organization_id, slug=f"{slug}-{organization_id[:8]}", name=brand_name)
         except Exception as exc:
             if "unique" not in str(exc).lower() and "duplicate" not in str(exc).lower():
                 raise
@@ -647,12 +644,10 @@ def issue_invitation(payload: InvitationInput, _admin: str = Depends(require_sta
                 exists = connection.execute(text("SELECT 1 FROM gm_auth_organizations WHERE id = :id"), {"id": organization_id}).first()
             if exists is None:
                 raise
-    with service.engine.begin() as connection:
-        connection.execute(text("INSERT INTO goodmarketing_workspace_profiles (organization_id, display_name) VALUES (:id, :name) ON CONFLICT (organization_id) DO NOTHING"), {"id": organization_id, "name": workspace_name})
     token = secrets.token_urlsafe(32)
     now = datetime.now(timezone.utc)
     roles = [payload.role]
-    permissions = ["workspace:read", "workspace:name:update", "marketing:write"] if payload.role == "owner" else ["workspace:read"]
+    permissions = ["workspace:read", "marketing:write"] if payload.role == "owner" else ["workspace:read"]
     with database_connection() as connection:
         connection.execute("INSERT INTO goodmarketing_invitations (id, email, organization_id, roles, permissions, token_hash, expires_at, created_at) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)",
             (str(uuid.uuid4()), email, organization_id, psycopg.types.json.Jsonb(roles), psycopg.types.json.Jsonb(permissions), hashlib.sha256(token.encode()).hexdigest(), now + timedelta(hours=payload.expires_hours), now))
@@ -664,21 +659,11 @@ def workspace_read(identity: AuthIdentity = Depends(current_customer), service: 
     if "workspace:read" not in identity.permissions:
         raise HTTPException(status_code=403, detail="Workspace access is not permitted.")
     with service.engine.connect() as connection:
-        row = connection.execute(text("SELECT display_name FROM goodmarketing_workspace_profiles WHERE organization_id = :id"), {"id": identity.organization_id}).first()
+        row = connection.execute(text("""SELECT COALESCE(b.name, o.name) FROM gm_auth_organizations o
+            LEFT JOIN brands b ON b.tenant_id = o.id AND b.is_primary = true WHERE o.id = :id"""), {"id": identity.organization_id}).first()
     if row is None:
         raise HTTPException(status_code=404, detail="Workspace not found.")
-    return {"display_name": row[0], "organization_id": identity.organization_id}
-
-
-@app.put("/workspace")
-def workspace_update(payload: WorkspaceNameInput, identity: AuthIdentity = Depends(current_customer), service: AuthService = Depends(account_service)):
-    if "owner" not in identity.roles or "workspace:name:update" not in identity.permissions:
-        raise HTTPException(status_code=403, detail="Workspace update is not permitted.")
-    with service.engine.begin() as connection:
-        row = connection.execute(text("UPDATE goodmarketing_workspace_profiles SET display_name = :name, updated_at = :now WHERE organization_id = :id RETURNING display_name"), {"name": payload.display_name.strip(), "now": datetime.now(timezone.utc), "id": identity.organization_id}).first()
-    if row is None:
-        raise HTTPException(status_code=404, detail="Workspace not found.")
-    return {"display_name": row[0], "organization_id": identity.organization_id}
+    return {"brand_name": row[0], "organization_id": identity.organization_id}
 
 
 class BrandBriefInput(BaseModel):
@@ -1667,6 +1652,8 @@ def write_brand_brief(payload: BrandBriefInput, request: Request, response: Resp
             if saved_row is None:
                 raise HTTPException(status_code=412, detail="The brand brief changed. Reload before saving.")
             saved = _brief_dict(saved_row)
+        connection.execute("UPDATE gm_auth_organizations SET name = %s WHERE id = %s",
+                           (payload.brand_name, identity.organization_id))
     response.headers["ETag"] = _brief_etag(identity.organization_id, saved)
     response.headers["Cache-Control"] = "private, no-store"
     return {"brief": saved}

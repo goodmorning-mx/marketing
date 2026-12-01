@@ -179,7 +179,7 @@ def account_endpoints_ok(actual: dict[str, Any]) -> bool:
         ("POST", "/auth/session/login"), ("POST", "/auth/session/logout"),
         ("POST", "/auth/session/refresh"), ("GET", "/auth/session/me"),
         ("POST", "/auth/workspaces"), ("POST", "/admin/invitations"),
-        ("GET", "/workspace"), ("PUT", "/workspace"), ("POST", "/demo-requests"),
+        ("GET", "/workspace"), ("POST", "/demo-requests"),
         ("GET", "/admin/demo-requests"), ("PUT", "/admin/demo-requests/{request_id}"),
     }
     missing = sorted(expected - operation_keys(actual))

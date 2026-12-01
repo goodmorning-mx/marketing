@@ -3,7 +3,7 @@
 GoodMarketing installs `gm-auth` v0.1.5 from commit
 `138d66cb44a94781e0d38d8afd1be2dbf718c294`. The module owns user identities,
 organizations, memberships, roles, password hashes, and sessions. GoodMarketing
-adds verification links, request limits, and workspace display names.
+adds verification links, request limits, and primary brand names.
 
 ## Runtime configuration
 
@@ -16,8 +16,8 @@ Nginx session check. Never commit secret values or invitation links.
 
 Self-service registration starts at `/register/`. A customer proves email
 ownership before setting the password. Verification links expire in 30 minutes.
-Verification provisions the gm-auth owner, organization, membership and workspace
-profile in one PostgreSQL transaction. Each normalized email can create one
+Verification provisions the gm-auth owner, organization, membership and primary
+brand in one PostgreSQL transaction. Each normalized email can create one
 workspace through this path. Browser reset uses the gm-auth token lifecycle and
 revokes refresh sessions. Existing access tokens expire after their usual
 15-minute lifetime.
@@ -36,9 +36,9 @@ Existing staff invitation issuance remains available through the credentialed
 `/admin/invitations` API. Existing links use `/activate/`. Public onboarding uses
 the email-verification path.
 
-Roles are `owner` and `viewer`. Both can read their own workspace profile and
-organization-owned Adapters records. Owners can update the workspace display
-name and customer data; viewers are read-only. The API derives the organization
+Roles are `owner` and `viewer`. Both can read their primary brand and
+organization-owned Adapters records. Owners can update the primary brand name
+and customer data; viewers are read-only. The API derives the organization
 from the verified gm-auth access token. Legacy `tenant_id` selectors and
 `X-GM-*` identity/permission headers are ignored for authority. Cookie-auth
 mutations also require an exact allowed `Origin`; trusted server integrations
@@ -56,7 +56,9 @@ On API startup, the backend serializes additive setup and records each step in
    copy of the gm-auth schema SQL.
 2. Marketing SQLAlchemy metadata creates missing Adapters tables. Existing
    tables and rows from the historical Alembic migrations are retained.
-3. `002_workspace_accounts.sql` creates workspace profiles and invitations.
+3. `002_workspace_accounts.sql` creates legacy workspace profiles and invitations.
+   `020_primary_brand_identity.sql` migrates their names into primary brands and
+   removes the redundant profile table.
 4. `003_demo_requests.sql` ensures the public demo-request table exists.
 5. `004_marketing_strategy_fields.sql` idempotently adds fields that may be
    absent from earlier Adapters schemas, including `audience`.

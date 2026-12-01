@@ -2,8 +2,8 @@
   const api = window.GM_API_URL || `https://api.${location.host}`;
   const lang = () => document.documentElement.lang === 'es' ? 'es' : 'en';
   const copy = {
-    en: { logout: 'Log out', logoutFailed: 'Could not log out. Try again.', workspace: 'Workspace', account: 'Signed in as', load: 'Workspace details could not be loaded.', retry: 'Try again', updated: 'Workspace name updated.', failed: 'Could not update workspace name.', boot: 'Account details could not be loaded. Your access is protected; retry or sign in again.', savedReload: 'Your brief was saved, but the page could not reload it. Retry loading.' },
-    es: { logout: 'Cerrar sesión', logoutFailed: 'No se pudo cerrar la sesión. Inténtalo de nuevo.', workspace: 'Espacio de trabajo', account: 'Sesión iniciada como', load: 'No se pudieron cargar los datos del espacio.', retry: 'Intentar de nuevo', updated: 'Nombre del espacio actualizado.', failed: 'No se pudo actualizar el nombre del espacio.', boot: 'No se pudieron cargar los datos de la cuenta. El acceso está protegido; inténtalo de nuevo o inicia sesión.', savedReload: 'El brief se guardó, pero no se pudo volver a cargar. Intenta cargarlo de nuevo.' }
+    en: { logout: 'Log out', logoutFailed: 'Could not log out. Try again.', workspace: 'Workspace', account: 'Signed in as', load: 'Brand details could not be loaded.', retry: 'Try again', boot: 'Account details could not be loaded. Your access is protected; retry or sign in again.', savedReload: 'Your brief was saved, but the page could not reload it. Retry loading.' },
+    es: { logout: 'Cerrar sesión', logoutFailed: 'No se pudo cerrar la sesión. Inténtalo de nuevo.', workspace: 'Espacio de trabajo', account: 'Sesión iniciada como', load: 'No se pudieron cargar los datos de la marca.', retry: 'Intentar de nuevo', boot: 'No se pudieron cargar los datos de la cuenta. El acceso está protegido; inténtalo de nuevo o inicia sesión.', savedReload: 'El brief se guardó, pero no se pudo volver a cargar. Intenta cargarlo de nuevo.' }
   };
   async function request(path, options = {}) {
     return fetch(api + path, { credentials: 'include', ...options, headers: { 'Content-Type': 'application/json', ...(options.headers || {}) } });
@@ -32,10 +32,8 @@
     document.documentElement.classList.remove('auth-pending');
     document.documentElement.classList.add('auth-ready');
     renderAccount(identity);
-    document.querySelectorAll('[data-workspace-name]').forEach((node) => node.textContent = profile.display_name);
+    document.querySelectorAll('[data-brand-name]').forEach((node) => node.textContent = profile.brand_name);
     document.querySelectorAll('[data-account-name]').forEach((node) => node.textContent = identity.name || identity.email);
-    const title = document.querySelector('[data-workspace-name-input]');
-    if (title) title.value = profile.display_name;
     document.dispatchEvent(new CustomEvent('goodmarketing:account-ready', { detail: { identity, workspace: profile } }));
   }
   function showWorkspaceError(recoverable = false, identity = null) {
@@ -60,7 +58,7 @@
     if (!actions) return;
     const box = document.createElement('div');
     box.className = 'account-chip';
-    box.innerHTML = `<span><strong data-account-name></strong><small data-workspace-name></small><small role="status" data-auth-logout-status></small></span><button type="button" data-auth-logout>${copy[lang()].logout}</button>`;
+    box.innerHTML = `<span><strong data-account-name></strong><small data-brand-name></small><small role="status" data-auth-logout-status></small></span><button type="button" data-auth-logout>${copy[lang()].logout}</button>`;
     actions.append(box);
     box.querySelector('[data-account-name]').textContent = identity.name || identity.email;
     const logout = box.querySelector('[data-auth-logout]');
@@ -80,22 +78,6 @@
         logoutStatus.textContent = copy[lang()].logoutFailed;
         logout.disabled = false;
       }
-    });
-    const form = document.querySelector('[data-workspace-name-form]');
-    if (form && !identity.permissions.includes('workspace:name:update')) form.hidden = true;
-    form?.addEventListener('submit', async (event) => {
-      event.preventDefault();
-      const notice = form.querySelector('[role=status]');
-      const button = form.querySelector('button');
-      button.disabled = true;
-      try {
-        const result = await request('/workspace', { method: 'PUT', body: JSON.stringify({ display_name: form.querySelector('[data-workspace-name-input]').value }) });
-        if (!result.ok) throw new Error();
-        const data = await result.json();
-        document.querySelectorAll('[data-workspace-name]').forEach((node) => node.textContent = data.display_name);
-        notice.textContent = copy[lang()].updated;
-      } catch { notice.textContent = copy[lang()].failed; }
-      button.disabled = false;
     });
   }
   window.GMAuth = { api, request, ready: boot() };

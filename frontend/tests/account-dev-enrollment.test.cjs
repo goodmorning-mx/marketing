@@ -47,7 +47,7 @@ function page({ available = true, accepted = true, submission = response(201, { 
   };
   class FormDataMock {
     constructor() {}
-    entries() { return [['email', 'synthetic@example.test'], ['credential', 'synthetic-CREDENTIAL_12345678901234567890'], ['name', 'Synthetic'], ['workspace_name', 'Synthetic workspace'], ['password', 'synthetic-password']]; }
+    entries() { return [['email', 'synthetic@example.test'], ['credential', 'synthetic-CREDENTIAL_12345678901234567890'], ['name', 'Synthetic'], ['brand_name', 'Synthetic workspace'], ['password', 'synthetic-password']]; }
   }
   const location = { replace(pathname) { this.replaced = pathname; } };
   vm.runInNewContext(source, {

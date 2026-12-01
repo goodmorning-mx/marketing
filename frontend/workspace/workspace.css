@@ -567,3 +567,6 @@ footer{border-color:var(--surface-hairline);color:#a1a1aa}
   #meta-connection-list .account-row { grid-template-columns: minmax(0, 1fr); }
   .meta-connection-actions { justify-items: start; }
 }
+
+/* Disabled channel connections use a neutral state. */
+.accounts-panel .connect-button:disabled{border-color:#666e7c;background:#343b48;color:#f1f3f6;cursor:not-allowed}

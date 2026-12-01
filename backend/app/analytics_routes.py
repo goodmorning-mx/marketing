@@ -25,7 +25,9 @@ def analytics_result(db, target, access, enabled, now, generation, *, with_histo
             SELECT collected_at,period_start,period_end,coverage,metrics,observed_count
             FROM analytics_snapshots WHERE target_id=:target
             ORDER BY collection_day DESC LIMIT :limit
-        """), {"target": target["id"], "limit": 14 if with_history else 1}).mappings().all()
+        """), {"target": target["id"], "limit": {
+            "1d": 14, "7d": 7, "28d": 28, "30d": 30, "365d": 366, "lifetime": 366,
+        }.get(target["period"], 14) if with_history else 1}).mappings().all()
         snapshot = next((row for row in rows if row["observed_count"]), None)
         if snapshot is None:
             snapshot = db.execute(text("""
@@ -62,7 +64,7 @@ def read_analytics(
     response: Response,
     platform: Literal["facebook", "instagram"] = "facebook",
     view: Literal["account", "content"] = "account",
-    period: Literal["7d", "28d"] = "7d",
+    period: Literal["1d", "7d", "28d", "30d", "365d", "lifetime"] = "7d",
     before: int | None = Query(None, ge=1, le=2147483647),
     identity=Depends(require_marketing_read),
     db: Session = Depends(get_db),
@@ -86,6 +88,11 @@ def read_analytics(
         "destination_name": connection["name"] if connection else None,
         "metric_names": METRICS[(platform, view)],
     }
+    if connection is not None and view == "account" and platform == "facebook" and period in {"30d", "365d", "lifetime"}:
+        unavailable = {"status": "unavailable", "reason": "unsupported_period", "stale": False,
+                       "metrics": {}, "history": [], "collected_at": None, "period_start": None,
+                       "period_end": None, "coverage": "unavailable", "last_attempt_at": None}
+        return {**envelope, "state": "unavailable", "account": unavailable, "content": [], "next_before": None}
     if connection is None:
         return {**envelope, "state": "disconnected", "account": None, "content": [], "next_before": None}
     args = {"workspace": workspace, "connection": connection["id"], "destination": connection["remote_account_id"],

@@ -59,7 +59,7 @@ class InsightsFixture:
         if self.failure:
             raise self.failure
         if subject == "account":
-            days = 7 if period == "7d" else 28
+            days = {"1d": 1, "7d": 7, "28d": 28}.get(period, 7)
             return {"values": {"page_media_view": None if self.empty else 0,
                                "page_total_media_view_unique": None},
                     "coverage": "delayed_or_unavailable; paid_and_organic",
@@ -97,7 +97,7 @@ def test_claims_survive_restart_and_preserve_reported_zero_and_isolation(insight
     with ThreadPoolExecutor(max_workers=2) as pool:
         list(pool.map(lambda _: worker.run_one(), range(2)))
     assert len(provider.calls) == 2
-    for period in ("7d", "28d"):
+    for period in ("1d", "7d"):
         result = account(owner, period)["account"]
         assert result["status"] == "ready"
         assert result["metrics"] == {"page_media_view": 0, "page_total_media_view_unique": None}

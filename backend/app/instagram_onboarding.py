@@ -9,7 +9,12 @@ from fastapi import HTTPException
 GRAPH = "https://graph.facebook.com/v27.0"
 METHODS = ("unified", "facebook_page")
 INSTAGRAM_SCOPES = {"instagram_basic", "instagram_content_publish", "instagram_manage_insights"}
-PAGE_SCOPES = {"pages_show_list", "pages_read_engagement"}
+IG_MESSAGING_SCOPES = {"instagram_manage_messages"}
+PAGE_SCOPES = {
+    "pages_show_list", "pages_read_engagement", "pages_manage_metadata", "pages_messaging",
+}
+BUSINESS_SCOPES = {"business_management"}
+DEFAULT_SCOPES = {"public_profile"}
 
 
 def identifier(value):
@@ -66,16 +71,16 @@ def _expiry(debug, field):
     return expiry
 
 
-def _inspect(fetch, access, client, secret, expected):
+def _inspect(fetch, access, client, secret, expected, allowed):
     debug = graph(fetch, "debug_token", input_token=access, bearer=f"{client}|{secret}").get("data")
     if not isinstance(debug, dict) or debug.get("is_valid") is not True or str(debug.get("app_id")) != client:
         raise HTTPException(400, "Meta did not return authorization for this configuration.")
     scopes = debug.get("scopes")
     if not isinstance(scopes, list) or any(not isinstance(scope, str) for scope in scopes) or not expected.issubset(scopes):
         raise HTTPException(400, {"code": "permissions_missing", "message": "Required Instagram permissions were not granted."})
-    # A Unified Login configuration must be reviewed without messaging permissions.
-    if set(scopes) & {"instagram_manage_messages", "instagram_manage_comments", "ads_management", "ads_read",
-                      "instagram_manage_events", "instagram_shopping_tag_products", "business_management"}:
+    # Only the Page-linked Facebook Login path is approved to request messaging.
+    # Unified Login remains gated until its minimum permission set is confirmed.
+    if not set(scopes).issubset(allowed):
         raise HTTPException(400, {"code": "permissions_unsupported", "message": "The Instagram configuration requested an unsupported permission."})
     expiries = [x for field in ("expires_at", "data_access_expires_at") if (x := _expiry(debug, field))]
     restrictions = {}
@@ -83,7 +88,8 @@ def _inspect(fetch, access, client, secret, expected):
     if not isinstance(granular, list):
         raise HTTPException(502, "Meta returned invalid Instagram permission targets.")
     for item in granular:
-        if not isinstance(item, dict) or item.get("scope") not in expected or "target_ids" not in item:
+        if (not isinstance(item, dict) or item.get("scope") not in expected
+                or item.get("scope") in BUSINESS_SCOPES or "target_ids" not in item):
             continue
         targets = item["target_ids"]
         if not isinstance(targets, list) or any(identifier(target) is None for target in targets):
@@ -93,13 +99,17 @@ def _inspect(fetch, access, client, secret, expected):
 
 
 def discover(fetch, method, client, secret, config, redirect, code):
-    expected = INSTAGRAM_SCOPES | (PAGE_SCOPES if method == "facebook_page" else set())
+    if method not in METHODS:
+        raise HTTPException(400, "Unsupported Instagram authorization method.")
+    expected = INSTAGRAM_SCOPES | (IG_MESSAGING_SCOPES | PAGE_SCOPES | BUSINESS_SCOPES
+                                    if method == "facebook_page" else set())
+    allowed = expected | DEFAULT_SCOPES
     access = token(graph(fetch, "oauth/access_token", client_id=client, client_secret=secret,
                          redirect_uri=redirect, code=code))
     if method == "facebook_page":
         access = token(graph(fetch, "oauth/access_token", grant_type="fb_exchange_token",
                              client_id=client, client_secret=secret, fb_exchange_token=access))
-    scopes, expires, restrictions = _inspect(fetch, access, client, secret, expected)
+    scopes, expires, restrictions = _inspect(fetch, access, client, secret, expected, allowed)
     credentials = {"config_id": config}
     if method == "unified":
         business = identifier(graph(fetch, "me", bearer=access, fields="client_business_id").get("client_business_id"))
@@ -116,7 +126,7 @@ def discover(fetch, method, client, secret, config, redirect, code):
             account = page.get("instagram_business_account")
             page_id = identifier(page.get("id"))
             if (not page_id or not isinstance(account, dict) or not isinstance(tasks, list)
-                    or not {"CREATE_CONTENT", "ANALYZE"}.issubset(t for t in tasks if isinstance(t, str))):
+                    or not {"CREATE_CONTENT", "ANALYZE", "MESSAGING"}.issubset(t for t in tasks if isinstance(t, str))):
                 continue
             assets.append({**account, "page_id": page_id, "access_token": token(page)})
     choices = {}

@@ -61,7 +61,7 @@ def facebook_provider(url, data=None, *, bearer=None):
         assert bearer == "long-fb"
         assert "access_token" not in parse_qs(urlsplit(url).query)
         return {"data": [{"id": "801", "name": "Pilot Page", "access_token": "page-token",
-                          "tasks": ["CREATE_CONTENT"]}]}
+                          "tasks": ["CREATE_CONTENT", "MESSAGING"]}]}
     raise AssertionError("unexpected provider request")
 
 
@@ -239,7 +239,9 @@ def test_instagram_graph_paths_are_isolated_and_require_disconnect_to_switch(met
             assert bearer == "ci-facebook-app|ci-facebook-secret" and "access_token" not in query
             scopes = list(meta.instagram_onboarding.INSTAGRAM_SCOPES)
             if mode == "facebook_page":
+                scopes += list(meta.instagram_onboarding.IG_MESSAGING_SCOPES)
                 scopes += list(meta.instagram_onboarding.PAGE_SCOPES)
+                scopes += list(meta.instagram_onboarding.BUSINESS_SCOPES)
             return {"data": {"app_id": "ci-facebook-app", "is_valid": True, "scopes": scopes, "expires_at": expires,
                              "type": "SYSTEM_USER" if mode == "unified" else "USER"}}
         if path == "me" and mode == "unified":
@@ -251,7 +253,7 @@ def test_instagram_graph_paths_are_isolated_and_require_disconnect_to_switch(met
         if path == "me/accounts" and mode == "facebook_page":
             assert bearer == "synthetic-facebook_page" and "access_token" not in query
             return {"data": [
-                {"id": "201", "tasks": ["CREATE_CONTENT", "ANALYZE"], "access_token": "synthetic-page",
+                {"id": "201", "tasks": ["CREATE_CONTENT", "ANALYZE", "MESSAGING"], "access_token": "synthetic-page",
                  "instagram_business_account": {"id": "124", "username": "synthetic_linked"}},
                 {"id": "202", "tasks": ["ANALYZE"], "access_token": "wrong-page",
                  "instagram_business_account": {"id": "125", "username": "not_eligible"}},
@@ -263,7 +265,8 @@ def test_instagram_graph_paths_are_isolated_and_require_disconnect_to_switch(met
         start = owner.post(base + "/instagram/start", params={"method": method}, headers=ORIGIN_HEADERS)
         assert start.status_code == 200, start.text
         url = urlsplit(start.json()["authorization_url"])
-        assert url.hostname == "www.facebook.com" and "instagram_manage_messages" not in url.query
+        assert url.hostname == "www.facebook.com"
+        assert ("instagram_manage_messages" in url.query) == (method == "facebook_page")
         state = start.json()["state"]
         payload = {"platform": "instagram", "code": "synthetic", "state": state}
         assert other.post(base + "/oauth", headers=ORIGIN_HEADERS, json=payload).status_code == 400
@@ -340,11 +343,11 @@ def test_facebook_page_discovery_follows_cursor_and_requires_disconnect_to_repla
         assert "access_token" not in query
         if not query.get("after"):
             return {"data": [{"id": "801", "name": "First Page", "access_token": "first-page-token",
-                              "tasks": ["CREATE_CONTENT"]}],
+                              "tasks": ["CREATE_CONTENT", "MESSAGING"]}],
                     "paging": {"next": "https://graph.facebook.com/ignored", "cursors": {"after": "next-page"}}}
         assert query["after"] == ["next-page"]
         return {"data": [{"id": "802", "name": "Second Page", "access_token": "second-page-token",
-                          "tasks": ["CREATE_CONTENT"]}]}
+                          "tasks": ["CREATE_CONTENT", "MESSAGING"]}]}
 
     monkeypatch.setattr(meta, "_provider_json", provider)
 

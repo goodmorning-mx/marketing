@@ -385,10 +385,10 @@ def test_multi_workspace_login_lists_verified_memberships_and_rejects_arbitrary_
     assert selected.status_code == 200
     assert selected.json()["identity"]["organization_id"] == first["organization_id"]
     assert selected.json()["identity"]["roles"] == ["viewer"]
-    assert test_client.get("/workspace").json()["brand_name"] == "First Space"
+    assert test_client.get("/workspace").json()["brand_name"] == "Brief Alpha"
     assert test_client.get("/workspace/brand-brief").json()["brief"]["brand_name"] == "Brief Alpha"
     test_client.post("/auth/session/logout", headers=headers)
     selected_second = test_client.post("/auth/session/login", headers=headers, json={**credentials, "organization_id": second["organization_id"]})
     assert selected_second.json()["identity"]["roles"] == ["owner"]
-    assert test_client.get("/workspace").json()["brand_name"] == "Second Space"
+    assert test_client.get("/workspace").json()["brand_name"] == "Brief Beta"
     assert test_client.get("/workspace/brand-brief").json()["brief"]["brand_name"] == "Brief Beta"

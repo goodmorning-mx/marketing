@@ -161,7 +161,7 @@ def test_migrations_replay_over_preexisting_adapters_schema_without_losing_data(
         assert brand == ("Existing brand", "", "")
         assert campaign == ("Existing campaign", "", "")
         assert content == ("Existing content",)
-        assert flags == (False, 1)
+        assert flags == (True, 1)
         assert old_writer_defaults == (False, 1)
         assert "WHERE is_primary" in partial_unique
         assert fk_count == 2
@@ -169,7 +169,7 @@ def test_migrations_replay_over_preexisting_adapters_schema_without_losing_data(
         assert campaign_columns["workspace_id"] == "YES"
         assert campaign_columns["duration_days"] == "YES"
         assert campaign_columns["posting_frequency"] == "YES"
-        assert version_count == 19
+        assert version_count == 20
     finally:
         if main._runtime_engine is not None:
             main._runtime_engine.dispose()

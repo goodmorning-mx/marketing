@@ -50,7 +50,7 @@ def bounded_assets(fetch, path, access, fields):
         if not isinstance(after, str) or not re.fullmatch(r"[A-Za-z0-9._~=-]{1,512}", after) or after in cursors:
             break
         cursors.add(after)
-    raise HTTPException(502, "Instagram asset discovery was incomplete. Try again.")
+    raise HTTPException(502, "Meta asset discovery was incomplete. Try again.")
 
 
 def _expiry(debug, field):
@@ -62,7 +62,7 @@ def _expiry(debug, field):
     except (OSError, OverflowError, TypeError, ValueError):
         raise HTTPException(502, "Meta returned an invalid credential expiry.") from None
     if expiry <= datetime.now(timezone.utc):
-        raise HTTPException(400, "Meta returned an expired authorization.")
+        raise HTTPException(400, {"code": "state_expired", "message": "Meta returned an expired authorization."})
     return expiry
 
 
@@ -72,11 +72,11 @@ def _inspect(fetch, access, client, secret, expected):
         raise HTTPException(400, "Meta did not return authorization for this configuration.")
     scopes = debug.get("scopes")
     if not isinstance(scopes, list) or any(not isinstance(scope, str) for scope in scopes) or not expected.issubset(scopes):
-        raise HTTPException(400, "Required Instagram permissions were not granted.")
+        raise HTTPException(400, {"code": "permissions_missing", "message": "Required Instagram permissions were not granted."})
     # A Unified Login configuration must be reviewed without messaging permissions.
     if set(scopes) & {"instagram_manage_messages", "instagram_manage_comments", "ads_management", "ads_read",
                       "instagram_manage_events", "instagram_shopping_tag_products", "business_management"}:
-        raise HTTPException(400, "The Instagram configuration requested an unsupported permission.")
+        raise HTTPException(400, {"code": "permissions_unsupported", "message": "The Instagram configuration requested an unsupported permission."})
     expiries = [x for field in ("expires_at", "data_access_expires_at") if (x := _expiry(debug, field))]
     restrictions = {}
     granular = debug.get("granular_scopes") or []
@@ -104,7 +104,7 @@ def discover(fetch, method, client, secret, config, redirect, code):
     if method == "unified":
         business = identifier(graph(fetch, "me", bearer=access, fields="client_business_id").get("client_business_id"))
         if not business:
-            raise HTTPException(400, "No eligible Instagram business portfolio was shared.")
+            raise HTTPException(400, {"code": "no_eligible_asset", "message": "No eligible Instagram business portfolio was shared."})
         credentials.update(access_token=access, insights_token=access, business_id=business)
         assets = bounded_assets(fetch, "me/assigned_instagram_accounts", access, "id,username")
     else:
@@ -135,5 +135,5 @@ def discover(fetch, method, client, secret, config, redirect, code):
             selection.update(access_token=asset["access_token"], page_id=asset["page_id"])
         choices[account_id] = {"name": username[:255], "credentials": selection}
     if not choices:
-        raise HTTPException(400, "No eligible Instagram professional account was shared.")
+        raise HTTPException(400, {"code": "no_eligible_asset", "message": "No eligible Instagram professional account was shared."})
     return {"choices": choices, "scopes": scopes, "expires": expires.isoformat() if expires else None}

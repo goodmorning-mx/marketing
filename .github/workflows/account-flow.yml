@@ -49,6 +49,7 @@ jobs:
         run: |
           node --check frontend/workspace/deliveries.js
           node --check frontend/workspace/meta-channels.js
+          node --test frontend/tests/meta-channels.test.cjs
           node --check frontend/workspace/campaign-content.js
           node --check frontend/workspace/campaigns.js
           node --check frontend/workspace/analytics.js

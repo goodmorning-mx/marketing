@@ -28,6 +28,26 @@
   };
   const commonStatus = () => t("Could not complete the connection. Return to Channels to try again.",
                                 "No se pudo completar la conexión. Vuelve a Canales para intentarlo de nuevo.");
+  const errorMessages = {
+    state_expired: () => t("This connection attempt expired. Return to Channels and start again.", "Este intento de conexión venció. Vuelve a Canales e inténtalo de nuevo."),
+    permissions_missing: () => t("Meta did not grant all requested permissions. Return to Channels and retry.", "Meta no concedió todos los permisos solicitados. Vuelve a Canales e inténtalo de nuevo."),
+    permissions_unsupported: () => t("This Meta connection method requested permissions outside the GoodMarketing setup. Review the guide or contact workspace support.", "Este método de Meta solicitó permisos ajenos a la configuración de GoodMarketing. Consulta la guía o contacta a soporte del espacio."),
+    no_eligible_asset: () => t("No eligible account was found. Review the setup guide, then retry from Channels.", "No se encontró una cuenta compatible. Consulta la guía y vuelve a intentarlo desde Canales."),
+    asset_not_authorized: () => t("That account was not authorized. Return to Channels and choose an account you can manage.", "Esa cuenta no fue autorizada. Vuelve a Canales y elige una cuenta que puedas administrar."),
+    connection_conflict: () => t("Disconnect this destination before changing its connection method or account.", "Desconecta este destino antes de cambiar el método de conexión o la cuenta."),
+    setup_unavailable: () => t("Meta connection setup is unavailable in this environment. Contact workspace support.", "La configuración de Meta no está disponible en este entorno. Contacta a soporte del espacio."),
+    session: () => t("Your session expired. Sign in again, then retry the connection.", "Tu sesión venció. Inicia sesión de nuevo y vuelve a intentar la conexión."),
+    provider_error: () => t("Meta authorization could not be completed. Return to Channels to retry.", "No se pudo completar la autorización de Meta. Vuelve a Canales para intentarlo de nuevo."),
+    canceled: () => t("You canceled authorization in Meta. Return to Channels to try again.", "Cancelaste la autorización en Meta. Vuelve a Canales para intentarlo de nuevo."),
+  };
+  const failureMessage = (response, data) => {
+    const detail = data?.detail;
+    let code = typeof detail === "object" && detail ? detail.code : typeof detail === "string" ? detail : "";
+    if (response?.status === 401) code = "session";
+    else if (response?.status === 503) code = "setup_unavailable";
+    else if (response?.status === 502) code = "provider_error";
+    return Object.hasOwn(errorMessages, code) ? errorMessages[code]() : commonStatus();
+  };
 
   const callback = document.querySelector("#meta-oauth-callback");
   if (callback) {
@@ -47,8 +67,13 @@
     });
 
     async function complete() {
-      if (!pending || !providers[pending.platform] || !code || !state || state !== pending.state || params.has("error")) {
-        status.textContent = commonStatus();
+      if (params.has("error")) {
+        status.textContent = params.get("error") === "access_denied"
+          ? errorMessages.canceled() : errorMessages.provider_error();
+        return;
+      }
+      if (!pending || !providers[pending.platform] || !code || !state || state !== pending.state) {
+        status.textContent = errorMessages.state_expired();
         return;
       }
       status.textContent = t("Checking your authorization…", "Verificando tu autorización…");
@@ -59,15 +84,15 @@
           if (!refreshed.ok) throw Error("session");
           result = await request(base + "/oauth", "POST", { platform: pending.platform, state, code });
         }
-        if (!result.ok) throw Error("oauth");
-        const data = await result.json();
+        const data = await result.json().catch(() => ({}));
+        if (!result.ok) { status.textContent = failureMessage(result, data); return; }
         const instagram = pending.platform === "instagram";
         if (instagram && !pending.method && data.status === "connected") {
           location.replace(returnPath);
           return;
         }
         const accounts = instagram ? data.accounts : data.pages;
-        if (!Array.isArray(accounts) || !accounts.length) throw Error("no accounts");
+        if (!Array.isArray(accounts) || !accounts.length) { status.textContent = errorMessages.no_eligible_asset(); return; }
         status.textContent = instagram
           ? t("Choose your authorized Instagram account.", "Elige tu cuenta de Instagram autorizada.")
           : t("Choose your authorized Facebook Page.", "Elige tu página de Facebook autorizada.");
@@ -81,17 +106,22 @@
                 state: data.selection_state || state,
                 [instagram ? "account_id" : "page_id"]: String(account.id || account.page_id),
               });
-              if (!selected.ok) throw Error("page");
+              if (!selected.ok) {
+                status.textContent = failureMessage(selected, await selected.json().catch(() => ({})));
+                for (const option of choices) option.disabled = false;
+                return;
+              }
               location.replace(returnPath);
             } catch {
               status.textContent = commonStatus();
+              for (const option of choices) option.disabled = false;
             }
           });
           return action;
         });
         host.replaceChildren(...choices);
-      } catch {
-        status.textContent = commonStatus();
+      } catch (error) {
+        status.textContent = error?.message === "session" ? errorMessages.session() : commonStatus();
       }
     }
     complete();
@@ -138,16 +168,14 @@
           action.addEventListener("click", async () => {
             action.disabled = true;
             try {
-              if (active) {
-                const result = await auth.request(base + "/" + connection.id, { method: "DELETE" });
-                if (!result.ok) throw Error("disconnect");
-                feedback.textContent = t("Destination disconnected.", "Destino desconectado.");
-                await render();
-                return;
-              }
               const query = method ? "?method=" + encodeURIComponent(method) : "";
               const result = await auth.request(base + "/" + platform + "/start" + query, { method: "POST" });
-              if (!result.ok) throw Error("start");
+              if (!result.ok) {
+                const data = await result.json().catch(() => ({}));
+                feedback.textContent = failureMessage(result, data);
+                action.disabled = false;
+                return;
+              }
               const attempt = await result.json();
               const url = new URL(attempt.authorization_url);
               const host = method ? "www.facebook.com" : provider.host;
@@ -163,50 +191,78 @@
           });
           actions.append(action);
         };
-        if (platform === "instagram" && !active) {
+        const addDisconnect = (label = t("Disconnect", "Desconectar")) => {
+          const disconnect = button(label);
+          disconnect.addEventListener("click", async () => {
+            disconnect.disabled = true;
+            try {
+              const result = await auth.request(base + "/" + connection.id, { method: "DELETE" });
+              if (!result.ok) throw Error("disconnect");
+              feedback.textContent = t("Destination disconnected.", "Destino desconectado.");
+              await render();
+            } catch {
+              feedback.textContent = commonStatus();
+              disconnect.disabled = false;
+            }
+          });
+          actions.append(disconnect);
+        };
+        if (active) {
+          addDisconnect();
+          return card;
+        }
+        if (platform === "instagram") {
           if (reconnect) {
             const method = connection.onboarding_method;
-            if (instagramMethods[method] && result.instagram_methods?.[method] === true) {
-              addAction(t("Reconnect Instagram", "Reconectar Instagram"), method);
+            if (instagramMethods[method] && result.instagram_methods?.[method] === true) addAction(t("Reconnect Instagram", "Reconectar Instagram"), method);
+            else {
+              const unavailable = button(t("Reconnect Instagram", "Reconectar Instagram"));
+              unavailable.disabled = true;
+              actions.append(unavailable);
             }
-            const disconnect = button(t("Disconnect to change method", "Desconectar para cambiar de método"));
-            disconnect.addEventListener("click", async () => {
-              disconnect.disabled = true;
-              try {
-                const result = await auth.request(base + "/" + connection.id, { method: "DELETE" });
-                if (!result.ok) throw Error("disconnect");
-                await render();
-              } catch {
-                feedback.textContent = commonStatus();
-                disconnect.disabled = false;
-              }
-            });
-            actions.append(disconnect, guideLink());
+            addDisconnect(t("Disconnect to change method", "Desconectar para cambiar de método"));
+            actions.append(guideLink());
+            return card;
+          }
+          const hasMethod = Object.keys(instagramMethods).some((method) => result.instagram_methods?.[method] === true);
+          if (!hasMethod) {
+            description.textContent = t("Instagram setup is unavailable in this environment. Contact workspace support.", "La configuración de Instagram no está disponible en este entorno. Contacta a soporte del espacio.");
+            const unavailable = button(t("Connect Instagram", "Conectar Instagram"));
+            unavailable.disabled = true;
+            actions.append(unavailable);
+            const setup = document.createElement("small");
+            setup.textContent = t("Methods: Meta business portfolio or linked Facebook Page.", "Métodos: portafolio comercial de Meta o página de Facebook vinculada.");
+            copy.append(setup);
+            const methodGuide = guideLink();
+            methodGuide.textContent = t("Compare Instagram setup methods", "Compara los métodos de configuración de Instagram");
+            actions.append(methodGuide);
             return card;
           }
           for (const [method, label] of Object.entries(instagramMethods)) {
             if (result.instagram_methods?.[method] === true) {
-              addAction(t("Connect through ", "Conectar con ") + label(), method);
+              addAction(t("Connect Instagram · ", "Conectar Instagram · ") + label(), method);
             } else {
-              const unavailable = document.createElement("small");
-              unavailable.textContent = label() + " · " + t("Unavailable", "No disponible");
-              copy.append(unavailable);
+              const unavailable = button(t("Connect Instagram · ", "Conectar Instagram · ") + label() + t(" (unavailable)", " (no disponible)"));
+              unavailable.disabled = true;
+              actions.append(unavailable);
             }
           }
-          if (!Object.values(result.instagram_methods || {}).includes(true)) {
-            description.textContent = t("Ask your workspace support contact when Instagram connection will be available.", "Consulta con la persona de soporte de tu espacio cuándo estará disponible la conexión con Instagram.");
-          }
-          actions.append(guideLink());
+          const methodGuide = guideLink();
+          methodGuide.textContent = t("Compare Instagram setup methods", "Compara los métodos de configuración de Instagram");
+          actions.append(methodGuide);
           return card;
         }
-        if (!configured && !active) {
+        const actionLabel = reconnect ? t("Reconnect Facebook", "Reconectar Facebook") : t("Connect Facebook", "Conectar Facebook");
+        if (configured) addAction(actionLabel);
+        else {
+          const unavailable = button(actionLabel);
+          unavailable.disabled = true;
+          actions.append(unavailable, guideLink());
           const note = document.createElement("small");
-          note.textContent = t("Ask your workspace support contact when this connection will be available.", "Consulta con la persona de soporte de tu espacio cuándo estará disponible esta conexión.");
+          note.textContent = t("Connection is unavailable in this environment. Contact workspace support.", "La conexión no está disponible en este entorno. Contacta a soporte del espacio.");
           copy.append(note);
-          actions.append(guideLink());
-          return card;
         }
-        addAction(active ? t("Disconnect", "Desconectar") : reconnect ? t("Reconnect", "Reconectar") : t("Connect", "Conectar"));
+        if (reconnect) addDisconnect();
         return card;
       }));
     } catch {

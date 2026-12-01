@@ -570,3 +570,5 @@ footer{border-color:var(--surface-hairline);color:#a1a1aa}
 
 /* Disabled channel connections use a neutral state. */
 .accounts-panel .connect-button:disabled{border-color:#666e7c;background:#343b48;color:#f1f3f6;cursor:not-allowed}
+
+#meta-connection-list .connect-button:disabled{cursor:not-allowed;opacity:.65}

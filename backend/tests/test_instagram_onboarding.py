@@ -32,3 +32,19 @@ def test_unified_rejects_unapproved_grants(change, message):
 
     with pytest.raises(HTTPException, match=message):
         discover(fetch, "unified", "app", "secret", "configuration", "https://example.net/callback", "synthetic-code")
+
+
+def test_page_linked_setup_rejects_missing_page_scope_before_asset_discovery():
+    def fetch(url, *, bearer=None):
+        path = urlsplit(url).path.removeprefix("/v27.0/")
+        if path == "oauth/access_token":
+            return {"access_token": "synthetic"}
+        if path == "debug_token":
+            return {"data": {"scopes": [*INSTAGRAM_SCOPES, "pages_show_list"],
+                             "app_id": "app", "is_valid": True}}
+        pytest.fail("Incomplete authorization reached Page discovery")
+
+    with pytest.raises(HTTPException) as failure:
+        discover(fetch, "facebook_page", "app", "secret", "configuration",
+                 "https://example.net/callback", "synthetic-code")
+    assert failure.value.detail["code"] == "permissions_missing"

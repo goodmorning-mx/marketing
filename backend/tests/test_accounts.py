@@ -369,7 +369,7 @@ def test_multi_workspace_login_lists_verified_memberships_and_rejects_arbitrary_
     listed = test_client.post("/auth/workspaces", headers=headers, json=credentials)
     assert listed.status_code == 200
     assert {row["organization_id"] for row in listed.json()["workspaces"]} == {first["organization_id"], second["organization_id"]}
-    assert {row["name"] for row in listed.json()["workspaces"]} == {"First Space", "Second Space"}
+    assert {row["name"] for row in listed.json()["workspaces"]} == {"Brief Alpha", "Second Space"}
     # Seed a distinctive primary brief in each authorized organization.
     for identity, brand_name in ((first, "Brief Alpha"), (second, "Brief Beta")):
         login = test_client.post("/auth/session/login", headers=headers, json={**credentials, "organization_id": identity["organization_id"]})

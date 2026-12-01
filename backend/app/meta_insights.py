@@ -129,7 +129,8 @@ class MetaInsights:
             return None
 
     def collect(self, platform, token, remote_id, subject, period, as_of, *, method="legacy"):
-        if platform not in HOSTS or subject not in {"account", "content"} or period not in {"7d", "28d", "lifetime"}:
+        valid_periods = {"1d", "7d", "28d", "30d", "365d", "lifetime"}
+        if platform not in HOSTS or subject not in {"account", "content"} or period not in valid_periods:
             raise AnalyticsError("provider_rejected")
         if not isinstance(token, str) or not token or not isinstance(as_of, datetime) or as_of.utcoffset() is None:
             raise AnalyticsError("provider_rejected")
@@ -138,7 +139,9 @@ class MetaInsights:
             if subject == "account":
                 if period == "lifetime":
                     raise AnalyticsError("provider_rejected")
-                period_name = "week" if period == "7d" else "days_28"
+                period_name = {"1d": "day", "7d": "week", "28d": "days_28"}.get(period)
+                if period_name is None:
+                    raise AnalyticsError("unsupported_period")
                 names = ["page_media_view", "page_total_media_view_unique"]
                 rows = self._data(platform, token, remote_id, names, {"period": period_name})
                 vals, candidates_by_metric = {}, {}
@@ -158,7 +161,7 @@ class MetaInsights:
                 end = max(all_ends) if all_ends else None
                 for name, candidates in candidates_by_metric.items():
                     vals[name] = next((value for sample_end, value in candidates if sample_end == end), None)
-                start = end - timedelta(days=7 if period == "7d" else 28) if end else None
+                start = end - timedelta(days={"1d": 1, "7d": 7, "28d": 28}[period]) if end else None
                 coverage = "reported" if all(v is not None for v in vals.values()) else ("delayed_or_unavailable" if any(v is not None for v in vals.values()) else "unavailable")
                 return {"values": vals, "coverage": f"{coverage}; paid_and_organic", "period_start": start, "period_end": end}
             if period != "lifetime":
@@ -181,14 +184,20 @@ class MetaInsights:
             return {"values": vals, "coverage": "lifetime; paid_and_organic", "period_start": None, "period_end": as_of}
 
         if subject == "account":
-            if period == "lifetime":
-                raise AnalyticsError("provider_rejected")
             names = ["reach", "total_interactions"]
-            delta = 7 if period == "7d" else 28
-            start = as_of - timedelta(days=delta)
-            rows = self._data(platform, token, remote_id, names, {
-                "period": "day", "metric_type": "total_value", "since": int(start.timestamp()), "until": int(as_of.timestamp()),
-            }, method=method)
+            delta = {"1d": 1, "7d": 7, "28d": 28, "30d": 30, "365d": 365}.get(period)
+            if period == "lifetime":
+                start = None
+                params = {"period": "lifetime", "metric_type": "total_value"}
+            elif delta is None:
+                raise AnalyticsError("unsupported_period")
+            else:
+                start = as_of - timedelta(days=delta)
+                params = {
+                    "period": "day" if period in {"7d", "28d"} else "total_over_range",
+                    "metric_type": "total_value", "since": int(start.timestamp()), "until": int(as_of.timestamp()),
+                }
+            rows = self._data(platform, token, remote_id, names, params, method=method)
             vals = {name: None for name in names}
             for row in rows:
                 if row.get("name") in vals:

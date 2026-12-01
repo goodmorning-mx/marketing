@@ -567,3 +567,15 @@ footer{border-color:var(--surface-hairline);color:#a1a1aa}
 .accounts-panel .connect-button:disabled{border-color:#666e7c;background:#343b48;color:#f1f3f6;cursor:not-allowed}
 
 #meta-connection-list .connect-button:disabled{cursor:not-allowed;opacity:.65}
+
+/* Keep the empty analytics chart and automated-replies card stable before data is available. */
+.analytics-history{display:grid;grid-template-rows:110px auto minmax(0,1fr);height:190px;box-sizing:border-box;overflow:hidden}
+.analytics-history-labels{min-height:14px}
+.analytics-history-text{min-height:0;overflow:auto}
+.analytics-empty{align-self:center}
+.metric-ai-responses{height:180px;min-height:180px;max-height:180px;box-sizing:border-box;overflow:auto}
+.metrics{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"engagement engagement" "ai launch";align-items:stretch}
+.analytics-panel{grid-column:auto}
+.metric-ai-responses{grid-area:ai}
+.metrics .metric-launch-card{grid-area:launch}
+@media(max-width:820px){.metrics{grid-template-columns:1fr;grid-template-areas:"engagement" "ai" "launch"}}

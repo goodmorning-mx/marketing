@@ -277,6 +277,7 @@ def startup_database():
                     ("marketing:data-deletion-requests:1", "018_data_deletion_requests.sql"),
                     ("marketing:instagram-onboarding-paths:1", "019_instagram_onboarding_paths.sql"),
                     ("marketing:primary-brand-identity:1", "020_primary_brand_identity.sql"),
+                    ("marketing:analytics-period-ranges:1", "021_analytics_period_ranges.sql"),
                 ))
             for version, migration in migrations:
                 found = connection.execute("SELECT 1 FROM goodmarketing_schema_migrations WHERE version = %s", (version,)).fetchone()

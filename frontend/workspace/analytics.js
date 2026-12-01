@@ -8,7 +8,7 @@
   const locale = () => lang() === "es" ? "es-MX" : "en-US";
   const copy = {
     en: {
-      loading: "Loading platform analytics…", failed: "Analytics could not be loaded. Check your connection and try again.",
+      loading: "Loading platform analytics…", failed: "Analytics could not be loaded. Check your connection and try again.", unsupported_period: "This platform does not provide an accurate report for this range.",
       disconnected: "Connect this platform to view analytics.", disabled: "Analytics collection is not enabled for this workspace.",
       collecting: "Collection is in progress. Try refreshing shortly.", ready: "Provider reported data", unavailable: "No analytics are currently available.",
       failedState: "The latest analytics request failed.", permission_required: "This connection needs analytics permission. Review permissions or reconnect the account.",
@@ -25,10 +25,10 @@
       ig_media_interactions: "Likes, saves, comments and shares, net of applicable removals.",
       contentTitle: "Published revision", published: "Published", staleBadge: "Stale data", more: "Older posts", noPosts: "No published posts with analytics found.",
       unknown: "Metric", unavailableValue: "Unavailable", pageError: "Could not load this page of content. Try again.", noHistory: "A trend appears after at least two distinct provider report times.", fbReactions: "Sum of the reaction types reported for this post."
-      , days7: "7 days", days28: "28 days", lifetime: "Lifetime", paidCoverage: "Paid and organic", organicCoverage: "Organic"
+      , day1: "1 day", days7: "7 days", days28: "28 days", days30: "30 days", days365: "365 days", lifetime: "All time", paidCoverage: "Paid and organic", organicCoverage: "Organic"
     },
     es: {
-      loading: "Cargando analíticas de la plataforma…", failed: "No se pudieron cargar las analíticas. Revisa tu conexión e inténtalo de nuevo.",
+      loading: "Cargando analíticas de la plataforma…", failed: "No se pudieron cargar las analíticas. Revisa tu conexión e inténtalo de nuevo.", unsupported_period: "Esta plataforma no ofrece un informe preciso para este periodo.",
       disconnected: "Conecta esta plataforma para ver sus analíticas.", disabled: "La recopilación de analíticas no está habilitada para este espacio.",
       collecting: "La recopilación está en curso. Vuelve a actualizar pronto.", ready: "Datos reportados por la plataforma", unavailable: "No hay analíticas disponibles por ahora.",
       failedState: "Falló la última solicitud de analíticas.", permission_required: "Esta conexión necesita permiso de analíticas. Revisa los permisos o vuelve a conectar la cuenta.",
@@ -45,7 +45,7 @@
       ig_media_interactions: "Me gusta, guardados, comentarios y compartidos, menos las eliminaciones aplicables.",
       contentTitle: "Revisión publicada", published: "Publicada", staleBadge: "Datos desactualizados", more: "Publicaciones anteriores", noPosts: "No se encontraron publicaciones con analíticas.",
       unknown: "Métrica", unavailableValue: "No disponible", pageError: "No se pudo cargar esta página de contenido. Inténtalo de nuevo.", noHistory: "La tendencia aparece cuando hay al menos dos fechas distintas reportadas por la plataforma.", fbReactions: "Suma de los tipos de reacción reportados para esta publicación."
-      , days7: "7 días", days28: "28 días", lifetime: "Histórico", paidCoverage: "Orgánico y pagado", organicCoverage: "Orgánico"
+      , day1: "1 día", days7: "7 días", days28: "28 días", days30: "30 días", days365: "365 días", lifetime: "Todo el tiempo", paidCoverage: "Orgánico y pagado", organicCoverage: "Orgánico"
     }
   };
   const labels = {
@@ -92,12 +92,17 @@
     const points = (history || []).map((entry) => ({ at: entry.at, time: new Date(entry.at).getTime(), metrics: entry.metrics || {} }))
       .filter((entry) => Number.isFinite(entry.time)).sort((a, b) => a.time - b.time);
     const distinct = points.filter((point, index) => !index || point.time !== points[index - 1].time);
-    if (distinct.length < 2) { host.append(element("p", "analytics-empty", text("noHistory"))); return; }
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.setAttribute("viewBox", "0 0 420 110"); svg.setAttribute("role", "img"); svg.setAttribute("preserveAspectRatio", "none");
     const desc = document.createElementNS("http://www.w3.org/2000/svg", "title");
-    desc.textContent = names.map((name) => metricTitle(name)).join("; ") + " · " + distinct.map((point) => date(point.at)).join(", "); svg.append(desc);
+    desc.textContent = distinct.length
+      ? names.map((name) => metricTitle(name)).join("; ") + " · " + distinct.map((point) => date(point.at)).join(", ")
+      : text("noHistory"); svg.append(desc);
     const grid = document.createElementNS(svg.namespaceURI, "path"); grid.setAttribute("d", "M0 12H420 M0 55H420 M0 98H420"); grid.setAttribute("class", "analytics-grid"); svg.append(grid);
+    const labelsRow = element("div", "analytics-history-labels");
+    labelsRow.append(element("span", "", distinct.length ? date(distinct[0].at) : "—"), element("span", "", distinct.length ? date(distinct[distinct.length - 1].at) : "—"));
+    host.append(svg);
+    if (distinct.length < 2) { host.append(labelsRow, element("p", "analytics-empty", text("noHistory"))); return; }
     const colors = ["#8aa4ff", "#e98cc6", "#70d8b5"];
     const sharedMax = Math.max(1, ...distinct.flatMap((point) => names.map((name) => point.metrics[name]).filter((value) => Number.isFinite(value) && value >= 0)));
     names.forEach((name, metricIndex) => {
@@ -114,9 +119,6 @@
       const line = document.createElementNS(svg.namespaceURI, "path");
       line.setAttribute("d", path.trim()); line.setAttribute("class", "analytics-line"); line.setAttribute("stroke", colors[metricIndex % colors.length]); line.setAttribute("aria-hidden", "true"); svg.append(line);
     });
-    host.append(svg);
-    const labelsRow = element("div", "analytics-history-labels");
-    labelsRow.append(element("span", "", date(distinct[0].at)), element("span", "", date(distinct[distinct.length - 1].at)));
     host.append(labelsRow);
     const list = element("ul", "analytics-history-text");
     distinct.forEach((point) => {
@@ -162,7 +164,7 @@
     renderStatus(result, payload);
     renderMetrics($("[data-analytics-metrics]"), names, result.metrics || {});
     const start = date(result.period_start), end = date(result.period_end);
-    $("[data-analytics-window]").textContent = start && end ? `${text("period")}: ${start} – ${end}` : `${text("period")}: ${payload.period === "28d" ? text("days28") : text("days7")}`;
+    $("[data-analytics-window]").textContent = start && end ? `${text("period")}: ${start} – ${end}` : `${text("period")}: ${text(({ "1d": "day1", "7d": "days7", "28d": "days28", "30d": "days30", "365d": "days365", lifetime: "lifetime" })[payload.period] || "days7")}`;
     renderChart($("[data-analytics-history]"), result.history, names);
     const summary = names.map((name) => `${metricTitle(name)}: ${formattedValue(result.metrics?.[name])}`).join(". ");
     $("[data-analytics-summary]").textContent = `${summary}. ${text("coverage")}: ${localizedCoverage(result.coverage)}.`;
@@ -241,6 +243,7 @@
       $("[data-analytics-meta]").textContent = "";
       $("[data-analytics-content-list]").replaceChildren();
       $("[data-analytics-destination]").textContent = "";
+      if (selection.view === "account") renderChart($("[data-analytics-history]"), [], []);
     }
     try {
       const query = new URLSearchParams({ platform: selection.platform, view: selection.view, period: selection.period });
@@ -294,6 +297,7 @@
     const key = `${state.platform}:${state.view}:${state.period}:${state.before || ""}`;
     if (state.payload && state.renderedKey === key) state.view === "account" ? renderAccount(state.payload) : renderContent(state.payload);
   });
+  renderChart($("[data-analytics-history]"), [], []);
   document.addEventListener("goodmarketing:account-ready", load);
   if (window.GMAuth?.identity) load();
 })();

@@ -23,7 +23,10 @@ from app.publish_jobs import active_owner
 
 router = APIRouter()
 GRAPH_VERSION = "v27.0"
-FB_SCOPES = ("pages_show_list", "pages_manage_posts", "pages_read_engagement")
+FB_SCOPES = (
+    "pages_show_list", "pages_manage_posts", "pages_read_engagement",
+    "pages_manage_metadata", "pages_messaging",
+)
 FB_INSIGHTS_SCOPE = "read_insights"
 IG_SCOPES = ("instagram_business_basic", "instagram_business_content_publish", "instagram_business_manage_insights")
 MAX_PROVIDER_RESPONSE = 256 * 1024
@@ -323,9 +326,10 @@ def complete_oauth(payload: OAuthCompletion, response: Response, identity=Depend
         pages = [p for p in pages if instagram_onboarding.identifier(p.get("id")) and isinstance(p.get("name"), str)
                  and p["name"].strip() and isinstance(p.get("access_token"), str)
                  and p["access_token"] and len(p["access_token"]) <= 8192
-                 and isinstance(p.get("tasks"), list) and "CREATE_CONTENT" in p["tasks"]]
+                 and isinstance(p.get("tasks"), list)
+                 and {"CREATE_CONTENT", "MESSAGING"}.issubset(t for t in p["tasks"] if isinstance(t, str))]
         if not pages:
-            raise HTTPException(400, {"code": "no_eligible_asset", "message": "No eligible Page with content publishing consent was found."})
+            raise HTTPException(400, {"code": "no_eligible_asset", "message": "No eligible Page with content and messaging access was shared."})
         _require_active_owner(db, identity)
         _lock_current_state(db, state["state_digest"], identity.organization_id, identity.user_id, payload.platform)
         db.execute(text("UPDATE meta_oauth_states SET pending_ciphertext=:pending WHERE state_digest=:digest AND consumed_at IS NOT NULL AND invalidated_at IS NULL"), {"pending": _seal({"pages": pages, "read_insights": FB_INSIGHTS_SCOPE in granted}), "digest": state["state_digest"]})

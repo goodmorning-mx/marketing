@@ -6,3 +6,10 @@
 
 .account-card form[hidden] { display: none; }
 #account-access-intro[hidden] { display: none; }
+.account-card .consent-label{display:grid;grid-template-columns:20px minmax(0,1fr);align-items:start;gap:10px;color:#b8c1dd;font-size:.84rem;font-weight:450;line-height:1.55}
+.account-card .consent-label input{width:18px;min-height:18px;height:18px;margin:2px 0 0;accent-color:#5369ff}
+.account-card .consent-label a,.account-card .policy-review-note{color:#c8d0ff}
+.account-card .policy-review-note{font-size:.82rem;line-height:1.55}
+
+#deletion-receipt[hidden] { display: none; }
+#deletion-request select { max-width: 100%; min-width: 0; }

@@ -31,7 +31,8 @@ def test_concurrent_invitation_redemption_creates_one_account(monkeypatch):
     def redeem():
         with TestClient(main.app, base_url="https://dev.marketing.goodmorning.mx", raise_server_exceptions=False) as client:
             return client.post("/auth/activate", json={
-                "token": token, "email": email, "name": "Disposable tester", "password": password,
+                "token": token, "consent": True, "email": email, "name": "Disposable tester", "password": password,
+                "terms_version": "synthetic-terms-v1", "privacy_version": "synthetic-privacy-v1",
             }, headers={"Origin": "https://dev.marketing.goodmorning.mx"}).status_code
 
     try:

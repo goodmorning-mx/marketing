@@ -23,7 +23,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_valida
 from psycopg.rows import dict_row
 from app.account_email import AccountEmail
 from app.config import get_settings
-from app import self_service
+from app import data_deletion, self_service
 from app.brand_assets import MAX_OUTPUT_BYTES, decode_logo
 from app.brand_fonts import validate_font
 from app.brand_palette import MAX_PALETTE_BYTES, parse_gpl
@@ -163,6 +163,9 @@ class WorkspaceLoginInput(CustomerCredentials):
 class ActivateInput(CustomerCredentials):
     name: str = Field(min_length=2, max_length=255)
     token: str = Field(min_length=32, max_length=256)
+    consent: self_service.StrictBool = False
+    terms_version: str = Field(default="", max_length=80)
+    privacy_version: str = Field(default="", max_length=80)
 
 
 class InvitationInput(BaseModel):
@@ -274,6 +277,8 @@ def startup_database():
                     ("marketing:workspace-platform-connections:1", "014_workspace_platform_connections.sql"),
                     ("marketing:workspace-publish-jobs:1", "015_workspace_publish_jobs.sql"),
                     ("marketing:workspace-analytics:1", "016_workspace_analytics.sql"),
+                    ("marketing:account-consents:1", "017_account_consents.sql"),
+                    ("marketing:data-deletion-requests:1", "018_data_deletion_requests.sql"),
                     ("marketing:instagram-onboarding-paths:1", "019_instagram_onboarding_paths.sql"),
                 ))
             for version, migration in migrations:
@@ -340,14 +345,18 @@ def dev_enrollment_response(status_code: int, content: dict):
 
 
 def complete_dev_enrollment(request: Request, *, email: str, credential: str, name: str,
-                            workspace_name: str, password: str) -> str:
+                            workspace_name: str, password: str,
+                            policy_versions: dict[str, str], terms_version: str,
+                            privacy_version: str) -> str:
     pair_digest = hashlib.sha256(f"{email}\0{credential}".encode("utf-8")).hexdigest()
     if not secrets.compare_digest(pair_digest, DEV_ENROLLMENT_PAIR_SHA256):
         return "forbidden"
     service = account_service()
     limit_account_request(service, request, "dev-enrollment", email)
     created = self_service.provision_dev_enrollment(
-        service, email=email, name=name, workspace_name=workspace_name, password=password
+        service, email=email, name=name, workspace_name=workspace_name, password=password,
+        policy_versions=policy_versions, terms_version=terms_version,
+        privacy_version=privacy_version
     )
     return "created" if created else "conflict"
 
@@ -388,9 +397,17 @@ async def dev_enrollment_submit(request: Request):
             or not payload.credential.isascii()):
         return dev_enrollment_response(422, {"code": "invalid_request"})
     try:
+        policy_versions = self_service.require_account_consent(
+            payload.consent, terms_version=payload.terms_version, privacy_version=payload.privacy_version)
+    except HTTPException as exc:
+        code = "consent_required" if exc.status_code == 422 else "policy_changed" if exc.status_code == 409 else "policy_unavailable"
+        return dev_enrollment_response(exc.status_code, {"code": code})
+    try:
         result = await run_in_threadpool(
             complete_dev_enrollment, request, email=email, credential=payload.credential,
-            name=payload.name, workspace_name=payload.workspace_name, password=payload.password
+            name=payload.name, workspace_name=payload.workspace_name, password=payload.password,
+            policy_versions=policy_versions, terms_version=payload.terms_version,
+            privacy_version=payload.privacy_version
         )
     except HTTPException as exc:
         return dev_enrollment_response(exc.status_code, {"code": "unavailable"})
@@ -406,6 +423,12 @@ async def dev_enrollment_submit(request: Request):
 @app.post("/auth/registration/request", status_code=202)
 def start_registration(payload: self_service.EmailRequest, request: Request, response: Response):
     require_allowed_origin(request)
+    try:
+        self_service.require_account_consent(payload.consent, terms_version=payload.terms_version,
+                                             privacy_version=payload.privacy_version)
+    except HTTPException as exc:
+        code = "consent_required" if exc.status_code == 422 else "policy_changed" if exc.status_code == 409 else "policy_unavailable"
+        return JSONResponse(status_code=exc.status_code, content={"code": code}, headers={"Cache-Control": "no-store"})
     service = account_service()
     email = str(payload.email).lower()
     limit_account_request(service, request, "registration", email)
@@ -420,7 +443,13 @@ def finish_registration(payload: self_service.RegistrationConfirmation, request:
                         service: AuthService = Depends(account_service)):
     require_allowed_origin(request)
     limit_account_request(service, request, "verify")
-    if not self_service.verify_and_provision(service, payload):
+    try:
+        policy_versions = self_service.require_account_consent(payload.consent, terms_version=payload.terms_version,
+                                                               privacy_version=payload.privacy_version)
+    except HTTPException as exc:
+        code = "consent_required" if exc.status_code == 422 else "policy_changed" if exc.status_code == 409 else "policy_unavailable"
+        return JSONResponse(status_code=exc.status_code, content={"code": code}, headers={"Cache-Control": "no-store"})
+    if not self_service.verify_and_provision(service, payload, policy_versions):
         raise HTTPException(status_code=400, detail="Invalid, expired, or used verification link.")
     response.headers["Cache-Control"] = "no-store"
 
@@ -505,6 +534,33 @@ def customer_me(response: Response, identity: AuthIdentity = Depends(current_cus
     return identity.as_dict()
 
 
+class DataDeletionRequest(BaseModel):
+    password: str = Field(min_length=8, max_length=256)
+    scope: Literal["account", "facebook", "instagram"]
+
+
+class DataDeletionStatusRequest(BaseModel):
+    receipt: str = Field(min_length=43, max_length=43, pattern=r"^[A-Za-z0-9_-]+$")
+
+
+@app.post("/auth/data-deletion/request", status_code=202)
+def request_data_deletion(payload: DataDeletionRequest, request: Request, response: Response,
+                          identity=Depends(current_customer), service: AuthService = Depends(account_service)):
+    require_allowed_origin(request)
+    limit_account_request(service, request, "data-deletion", identity.email)
+    response.headers["Cache-Control"] = "private, no-store"
+    return data_deletion.request_deletion(service.engine, identity.organization_id, identity.user_id, payload.password, payload.scope)
+
+
+@app.post("/auth/data-deletion/status")
+def check_data_deletion(payload: DataDeletionStatusRequest, request: Request, response: Response,
+                        service: AuthService = Depends(account_service)):
+    require_allowed_origin(request)
+    limit_account_request(service, request, "data-deletion-status", None)
+    response.headers["Cache-Control"] = "private, no-store"
+    return data_deletion.request_status(service.engine, payload.receipt)
+
+
 @app.post("/auth/activate")
 def activate_account(payload: ActivateInput, request: Request, response: Response, service: AuthService = Depends(account_service)):
     require_allowed_origin(request)
@@ -531,8 +587,16 @@ def activate_account(payload: ActivateInput, request: Request, response: Respons
                     existing_user = auth_connection.execute(text("SELECT id FROM gm_auth_users WHERE email = :email"), {"email": email}).first()
                 if existing_user:
                     raise HTTPException(status_code=401, detail="Invalid email or password.")
-                service.create_user(email=email, name=payload.name.strip(), password=payload.password,
-                    organization_id=organization_id, roles={role}, permissions=permissions)
+                policy_versions = self_service.require_account_consent(payload.consent, terms_version=payload.terms_version,
+                                                                       privacy_version=payload.privacy_version)
+                with service.engine.begin() as auth_connection:
+                    scoped = AuthService(self_service.TransactionScope(auth_connection), service.settings, service.audit_hook)
+                    scoped.create_user(email=email, name=payload.name.strip(), password=payload.password,
+                        organization_id=organization_id, roles={role}, permissions=permissions)
+                    user_id = auth_connection.execute(text("SELECT id FROM gm_auth_users WHERE email = :email"), {"email": email}).scalar_one()
+                    auth_connection.execute(text("""INSERT INTO goodmarketing_account_consents
+                        (user_id, terms_version, privacy_version, accepted_at) VALUES (:user_id, :terms, :privacy, :accepted_at)"""),
+                        {"user_id": user_id, "terms": policy_versions["terms"], "privacy": policy_versions["privacy"], "accepted_at": datetime.now(timezone.utc)})
             else:
                 # Keep a pre-existing target membership exactly as it is. Only add
                 # a new membership after password proof for the intended identity.

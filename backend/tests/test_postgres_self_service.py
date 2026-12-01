@@ -91,12 +91,51 @@ def post(path, payload, *, headers=ORIGIN_HEADERS):
 
 
 def verify_payload(token, name="Example Workspace"):
-    return {"name": "Synthetic User", "workspace_name": name, "password": PASSWORD, "token": token}
+    return {"name": "Synthetic User", "workspace_name": name, "password": PASSWORD, "token": token, "consent": True, "terms_version": "synthetic-terms-v1", "privacy_version": "synthetic-privacy-v1"}
 
 
 def register(mailbox, email, name="Example Workspace"):
-    assert post(REGISTER, {"email": email}).status_code == 202
+    assert post(REGISTER, {"email": email, "consent": True, "terms_version": "synthetic-terms-v1", "privacy_version": "synthetic-privacy-v1"}).status_code == 202
     assert post(VERIFY, verify_payload(mailbox.latest_token(email), name)).status_code == 204
+
+
+def test_explicit_policy_consent_and_versioned_timestamp_are_persisted(account_stack):
+    engine, mailbox = account_stack
+    email = "consent-owner@example.net"
+    assert post(REGISTER, {"email": email}).status_code == 422
+    assert post(REGISTER, {"email": email, "consent": "true"}).status_code == 422
+    assert post(REGISTER, {"email": email, "consent": True, "terms_version": "stale-terms", "privacy_version": "synthetic-privacy-v1"}).status_code == 409
+    assert not mailbox.messages
+    assert post(REGISTER, {"email": email, "consent": True, "terms_version": "synthetic-terms-v1", "privacy_version": "synthetic-privacy-v1"}).status_code == 202
+    token = mailbox.latest_token(email)
+    assert post(VERIFY, {**verify_payload(token), "consent": False}).status_code == 422
+    assert post(VERIFY, {**verify_payload(token), "terms_version": "stale-terms"}).status_code == 409
+    assert post(VERIFY, verify_payload(token)).status_code == 204
+    with engine.connect() as connection:
+        consent = connection.execute(text("""SELECT c.terms_version, c.privacy_version, c.accepted_at
+            FROM goodmarketing_account_consents c JOIN gm_auth_users u ON u.id = c.user_id
+            WHERE u.email = :email"""), {"email": email}).one()
+    assert consent.terms_version == "synthetic-terms-v1"
+    assert consent.privacy_version == "synthetic-privacy-v1"
+    assert consent.accepted_at is not None
+
+
+def test_unapproved_policy_versions_fail_closed_for_signup_and_dev_enrollment(account_stack, monkeypatch):
+    engine, _ = account_stack
+    monkeypatch.setattr(main.self_service, "APPROVED_ACCOUNT_POLICY_VERSIONS", {})
+    email = "policy-disabled@example.net"
+    assert post(REGISTER, {"email": email, "consent": True, "terms_version": "synthetic-terms-v1", "privacy_version": "synthetic-privacy-v1"}).status_code == 503
+    monkeypatch.setattr(main.settings, "app_env", "dev")
+    credential = secrets.token_urlsafe(32)
+    monkeypatch.setattr(main, "DEV_ENROLLMENT_PAIR_SHA256",
+                        __import__("hashlib").sha256(f"{email}\0{credential}".encode()).hexdigest())
+    payload = {"email": email, "credential": credential, "name": "Synthetic",
+               "workspace_name": "Synthetic", "password": PASSWORD, "consent": True, "terms_version": "synthetic-terms-v1", "privacy_version": "synthetic-privacy-v1"}
+    response = post("/auth/dev-enrollment", payload)
+    assert response.status_code == 503
+    with engine.connect() as connection:
+        assert connection.scalar(text("SELECT count(*) FROM gm_auth_users")) == 0
+        assert connection.scalar(text("SELECT count(*) FROM goodmarketing_dev_enrollment")) == 0
 
 
 def test_registration_resend_expiry_concurrency_and_owner_isolation(account_stack):
@@ -104,8 +143,8 @@ def test_registration_resend_expiry_concurrency_and_owner_isolation(account_stac
     email_a = "account-a@example.net"
     email_b = "account-b@example.net"
     credentials = {"email": email_a, "password": PASSWORD}
-    assert post(REGISTER, {"email": email_a}, headers={"Origin": "https://other.example.net"}).status_code == 403
-    assert post(REGISTER, {"email": email_a, "locale": "es"}).status_code == 202
+    assert post(REGISTER, {"email": email_a, "consent": True, "terms_version": "synthetic-terms-v1", "privacy_version": "synthetic-privacy-v1"}, headers={"Origin": "https://other.example.net"}).status_code == 403
+    assert post(REGISTER, {"email": email_a, "locale": "es", "consent": True, "terms_version": "synthetic-terms-v1", "privacy_version": "synthetic-privacy-v1"}).status_code == 202
     expired = mailbox.latest_token(email_a)
     assert mailbox.messages[-1]["locale"] == "es"
     assert post("/auth/session/login", credentials).status_code == 401
@@ -114,16 +153,16 @@ def test_registration_resend_expiry_concurrency_and_owner_isolation(account_stac
     assert post(VERIFY, verify_payload(expired)).status_code == 400
 
     with ThreadPoolExecutor(max_workers=2) as pool:
-        requests = list(pool.map(lambda _: post(REGISTER, {"email": email_a}).status_code, range(2)))
+        requests = list(pool.map(lambda _: post(REGISTER, {"email": email_a, "consent": True, "terms_version": "synthetic-terms-v1", "privacy_version": "synthetic-privacy-v1"}).status_code, range(2)))
     assert requests == [202, 202]
     tokens = [message["token"] for message in mailbox.messages if message["token"] != expired]
     with ThreadPoolExecutor(max_workers=2) as pool:
         statuses = sorted(pool.map(lambda token: post(VERIFY, verify_payload(token, "Workspace A")).status_code, tokens))
     assert statuses == [204, 400]
     assert post(VERIFY, verify_payload(tokens[0])).status_code == 400
-    assert post(REGISTER, {"email": email_a}).status_code == 202
+    assert post(REGISTER, {"email": email_a, "consent": True, "terms_version": "synthetic-terms-v1", "privacy_version": "synthetic-privacy-v1"}).status_code == 202
     assert len(mailbox.messages) == 3
-    assert post(REGISTER, {"email": email_a}).status_code == 429
+    assert post(REGISTER, {"email": email_a, "consent": True, "terms_version": "synthetic-terms-v1", "privacy_version": "synthetic-privacy-v1"}).status_code == 429
 
     register(mailbox, email_b, "Workspace B")
     with client() as a, client() as b:
@@ -186,10 +225,10 @@ def test_delivery_failure_keeps_resend_usable_and_auth_errors_redacted(account_s
     engine, mailbox = account_stack
     email = "mailbox-test@example.net"
     mailbox.offline = True
-    assert post(REGISTER, {"email": email}).status_code == 503
+    assert post(REGISTER, {"email": email, "consent": True, "terms_version": "synthetic-terms-v1", "privacy_version": "synthetic-privacy-v1"}).status_code == 503
     mailbox.offline = False
     mailbox.reject_recipient = True
-    assert post(REGISTER, {"email": email}).status_code == 202
+    assert post(REGISTER, {"email": email, "consent": True, "terms_version": "synthetic-terms-v1", "privacy_version": "synthetic-privacy-v1"}).status_code == 202
     with engine.connect() as conn:
         assert conn.scalar(text("SELECT count(*) FROM goodmarketing_email_verifications")) == 0
     mailbox.reject_recipient = False
@@ -218,7 +257,7 @@ def test_dev_enrollment_is_disabled_outside_dev_and_email_flows_remain(account_s
     monkeypatch.setattr(main, "DEV_ENROLLMENT_PAIR_SHA256",
                         __import__("hashlib").sha256(f"{email}\0{credential}".encode()).hexdigest())
     valid = {"email": email, "credential": credential, "name": "Synthetic", "workspace_name": "Synthetic",
-             "password": secrets.token_urlsafe(24)}
+             "password": secrets.token_urlsafe(24), "consent": True, "terms_version": "synthetic-terms-v1", "privacy_version": "synthetic-privacy-v1"}
     for environment in ("production", "local"):
         monkeypatch.setattr(main.settings, "app_env", environment)
         status = client().get("/auth/dev-enrollment")
@@ -244,7 +283,7 @@ def test_dev_enrollment_one_time_atomic_owner_session_and_redaction(account_stac
     pair = f"{email}\0{credential}"
     monkeypatch.setattr(main, "DEV_ENROLLMENT_PAIR_SHA256", __import__("hashlib").sha256(pair.encode()).hexdigest())
     payload = {"email": email, "credential": credential, "name": "Synthetic Owner",
-               "workspace_name": "Synthetic Workspace", "password": password}
+               "workspace_name": "Synthetic Workspace", "password": password, "consent": True, "terms_version": "synthetic-terms-v1", "privacy_version": "synthetic-privacy-v1"}
     status = client().get("/auth/dev-enrollment")
     assert status.json() == {"available": True}
     assert status.headers["cache-control"] == "no-store"
@@ -267,6 +306,11 @@ def test_dev_enrollment_one_time_atomic_owner_session_and_redaction(account_stac
     with engine.connect() as conn:
         assert conn.scalar(text("SELECT count(*) FROM gm_auth_users WHERE lower(email) = :email"), {"email": email}) == 1
         assert conn.scalar(text("SELECT count(*) FROM goodmarketing_workspace_profiles")) == 1
+        consent = conn.execute(text("""SELECT c.terms_version, c.privacy_version, c.accepted_at
+            FROM goodmarketing_account_consents c JOIN gm_auth_users u ON u.id = c.user_id
+            WHERE u.email = :email"""), {"email": email}).one()
+        assert (consent.terms_version, consent.privacy_version) == ("synthetic-terms-v1", "synthetic-privacy-v1")
+        assert consent.accepted_at is not None
         assert conn.scalar(text("SELECT count(*) FROM goodmarketing_dev_enrollment WHERE id = 1")) == 1
         owner_id = conn.scalar(text("SELECT id FROM gm_auth_users WHERE lower(email) = :email"), {"email": email})
         org_id = conn.scalar(text("SELECT organization_id FROM gm_auth_memberships WHERE user_id = :id"), {"id": owner_id})
@@ -335,7 +379,7 @@ def test_dev_enrollment_conflicts_with_mixed_case_existing_identity_without_chan
                          {"email": "Existing-Dev@Example.Net", "id": owner_id})
         request = {"email": "EXISTING-DEV@example.net", "credential": credential,
                    "name": "Attacker Name", "workspace_name": "Replacement Workspace",
-                   "password": secrets.token_urlsafe(24)}
+                   "password": secrets.token_urlsafe(24), "consent": True, "terms_version": "synthetic-terms-v1", "privacy_version": "synthetic-privacy-v1"}
         response = post("/auth/dev-enrollment", request)
         assert response.status_code == 409
         assert request["password"] not in response.text and credential not in response.text

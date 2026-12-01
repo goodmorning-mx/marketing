@@ -44,13 +44,15 @@ def test_gm_auth_migrations_succeed_on_first_and_repeated_startup(monkeypatch):
             "marketing:workspace-platform-connections:1",
             "marketing:workspace-publish-jobs:1",
             "marketing:workspace-analytics:1",
+            "marketing:account-consents:1",
+            "marketing:data-deletion-requests:1",
             "marketing:instagram-onboarding-paths:1",
         }
         assert {
             "gm_auth_users", "gm_auth_organizations", "gm_auth_memberships",
             "gm_auth_refresh_sessions", "goodmarketing_workspace_profiles",
             "goodmarketing_invitations", "goodmarketing_email_verifications", "goodmarketing_account_limits",
-            "goodmarketing_dev_enrollment",
+            "goodmarketing_dev_enrollment", "goodmarketing_account_consents", "goodmarketing_data_deletion_requests",
             "brands", "campaigns", "content_items",
             "platform_connections", "publish_jobs", "demo_requests",
         } <= {row[0] for row in tables}
@@ -165,7 +167,7 @@ def test_migrations_replay_over_preexisting_adapters_schema_without_losing_data(
         assert campaign_columns["workspace_id"] == "YES"
         assert campaign_columns["duration_days"] == "YES"
         assert campaign_columns["posting_frequency"] == "YES"
-        assert version_count == 17
+        assert version_count == 19
     finally:
         if main._runtime_engine is not None:
             main._runtime_engine.dispose()

@@ -13,6 +13,7 @@
     reset: { en: 'Your password was updated. Sign in with your new password.', es: 'Tu contraseña se actualizó. Inicia sesión con tu nueva contraseña.' },
   };
   function safeWorkspaceNext(value) {
+    if (value === '/data-deletion/') return value;
     if (!value || !value.startsWith('/workspace/') || value.startsWith('//') || value.includes('\\')) return null;
     try {
       const url = new URL(value, location.origin);

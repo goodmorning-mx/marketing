@@ -14,6 +14,8 @@
       enrollmentSending: 'Creating your DEV workspace…',
       enrollmentConflict: 'This invitation is used or the account already exists. Contact GoodMarketing before proceeding.',
       invalid: 'This link is invalid, expired, or already used. Request a new link to continue.',
+      policy: 'Account creation is unavailable while the policy pages are still review drafts.',
+      policyChanged: 'The policy documents changed. Reload this page, review the current documents, and accept them to continue.',
     },
     es: {
       sending: 'Enviando…', accepted: 'Si esta dirección cumple los requisitos, revisa tu bandeja de entrada. Si no llega el mensaje, vuelve a enviar tu correo.',
@@ -23,6 +25,8 @@
       enrollmentSending: 'Creando tu espacio DEV…',
       enrollmentConflict: 'Esta invitación ya se usó o la cuenta ya existe. Comunícate con GoodMarketing antes de continuar.',
       invalid: 'Este enlace no es válido, venció o ya se utilizó. Solicita un enlace nuevo para continuar.',
+      policy: 'No se pueden crear cuentas mientras las políticas sigan como borradores en revisión.',
+      policyChanged: 'Las políticas cambiaron. Recarga esta página, revisa los documentos actuales y acéptalos para continuar.',
     }
   };
   const tokenFromFragment = () => {
@@ -32,6 +36,10 @@
   };
   const post = (path, body) => fetch(api + path, {
     method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+  });
+  const policyVersions = () => ({
+    terms_version: document.querySelector('meta[name="gm-terms-version"]')?.content || '',
+    privacy_version: document.querySelector('meta[name="gm-privacy-version"]')?.content || ''
   });
   const noticeFor = () => document.querySelector('#notice');
   const setError = (notice, text) => { notice.textContent = text; notice.style.color = '#ffb8b8'; };
@@ -45,9 +53,14 @@
     if (email.length > 254) { register.elements.email.setCustomValidity(lang() === 'es' ? 'Usa un correo de hasta 254 caracteres.' : 'Use an email address up to 254 characters.'); register.elements.email.reportValidity(); return; }
     register.elements.email.setCustomValidity(''); setBusy(register, true); setStatus(notice, messages[lang()].sending);
     try {
-      const response = await post('/auth/registration/request', { email, locale: lang() });
+      const response = await post('/auth/registration/request', { email, locale: lang(), consent: register.elements.consent.checked, ...policyVersions() });
       if (response.status === 202) { setStatus(notice, messages[lang()].accepted); register.reset(); }
       else if (response.status === 422) setError(notice, messages[lang()].validation);
+      else if (response.status === 409) setError(notice, messages[lang()].policyChanged);
+      else if (response.status === 503) {
+        const body = await response.json().catch(() => ({}));
+        setError(notice, body.code === 'policy_unavailable' ? messages[lang()].policy : messages[lang()].retry);
+      }
       else setError(notice, messages[lang()].retry);
     } catch { setError(notice, messages[lang()].retry); }
     finally { button.disabled = false; }
@@ -66,8 +79,10 @@
       values.workspace_name = String(values.workspace_name || '').trim();
       values.credential = String(values.credential || '');
       values.password = String(values.password || '');
+      values.consent = devForm.elements.consent.checked;
+      Object.assign(values, policyVersions());
       const button = devForm.querySelector('button[type="submit"]');
-      if (!values.email || !values.credential || !values.name || !values.workspace_name
+      if (!values.email || !values.credential || !values.name || !values.workspace_name || !values.consent
           || values.email.length > 254 || values.name.length > 100 || values.workspace_name.length > 100
           || !/^[A-Za-z0-9_-]{32,256}$/.test(values.credential)
           || values.password.length < 8 || values.password.length > 128) {
@@ -81,8 +96,13 @@
         });
         if (response.status === 201) { devForm.reset(); location.replace('/login/?registered=1'); }
         else if (response.status === 409) {
+          const body = await response.json().catch(() => ({}));
+          if (body.code === 'policy_changed') { setError(notice, messages[lang()].policyChanged); button.disabled = false; return; }
           fieldset.disabled = true;
           setError(notice, messages[lang()].enrollmentConflict);
+        } else if (response.status === 503) {
+          const body = await response.json().catch(() => ({}));
+          setError(notice, body.code === 'policy_unavailable' ? messages[lang()].policy : messages[lang()].enrollment);
         } else setError(notice, response.status === 422 ? messages[lang()].validation : messages[lang()].enrollment);
       } catch { setError(notice, messages[lang()].enrollment); }
       if (fieldset.disabled) button.disabled = true;
@@ -109,10 +129,15 @@
       const name = verify.elements.name.value.trim(), workspace_name = verify.elements.workspace_name.value.trim();
       if (!name || name.length > 100 || !workspace_name || workspace_name.length > 100) { setError(notice, lang() === 'es' ? 'El nombre y el espacio deben tener entre 1 y 100 caracteres.' : 'Name and workspace must each be 1 to 100 characters.'); button.disabled = false; return; }
       try {
-        const response = await post('/auth/registration/verify', { token, name, workspace_name, password: verify.elements.password.value });
+        const response = await post('/auth/registration/verify', { token, name, workspace_name, password: verify.elements.password.value, consent: verify.elements.consent.checked, ...policyVersions() });
         if (response.status === 204) location.replace('/login/?registered=1');
         else if (response.status === 400) { setError(notice, messages[lang()].invalid); verify.hidden = true; recovery.hidden = false; }
         else if (response.status === 422) setError(notice, messages[lang()].validation);
+        else if (response.status === 409) setError(notice, messages[lang()].policyChanged);
+        else if (response.status === 503) {
+          const body = await response.json().catch(() => ({}));
+          setError(notice, body.code === 'policy_unavailable' ? messages[lang()].policy : messages[lang()].retry);
+        }
         else setError(notice, messages[lang()].retry);
       } catch { setError(notice, messages[lang()].retry); }
       button.disabled = false;

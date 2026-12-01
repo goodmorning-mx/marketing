@@ -78,11 +78,13 @@ def test_base_migrations_run_without_auth_and_runtime_auth_migrations_apply_late
             "marketing:workspace-platform-connections:1",
             "marketing:workspace-publish-jobs:1",
             "marketing:workspace-analytics:1",
+            "marketing:account-consents:1",
+            "marketing:data-deletion-requests:1",
             "marketing:instagram-onboarding-paths:1",
         }
         assert {"gm_auth_users", "gm_auth_organizations", "goodmarketing_invitations", "goodmarketing_workspace_profiles",
                 "goodmarketing_email_verifications", "goodmarketing_account_limits",
-                "goodmarketing_dev_enrollment"} <= all_tables
+                "goodmarketing_dev_enrollment", "goodmarketing_account_consents", "goodmarketing_data_deletion_requests"} <= all_tables
         assert {"goodmarketing_brand_appearances", "goodmarketing_brand_fonts"} <= all_tables
         with psycopg.connect(connection_url) as connection:
             columns = {row[0] for row in connection.execute("SELECT column_name FROM information_schema.columns WHERE table_schema = %s AND table_name = 'goodmarketing_brand_appearances'", (schema,))}
@@ -218,6 +220,8 @@ def test_existing_adapters_schema_keeps_rows_and_gains_missing_fields(monkeypatc
                     "marketing:workspace-platform-connections:1",
                     "marketing:workspace-publish-jobs:1",
                     "marketing:workspace-analytics:1",
+                    "marketing:account-consents:1",
+                    "marketing:data-deletion-requests:1",
                     "marketing:instagram-onboarding-paths:1",
                 }
                 if ledger is not None:

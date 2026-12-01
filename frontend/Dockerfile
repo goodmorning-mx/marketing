@@ -29,6 +29,9 @@ COPY verify-email /usr/share/nginx/html/verify-email
 COPY forgot-password /usr/share/nginx/html/forgot-password
 COPY reset-password /usr/share/nginx/html/reset-password
 COPY activate /usr/share/nginx/html/activate
+COPY privacy /usr/share/nginx/html/privacy
+COPY terms /usr/share/nginx/html/terms
+COPY data-deletion /usr/share/nginx/html/data-deletion
 COPY workspace /usr/share/nginx/html/workspace
 COPY nginx.conf /etc/nginx/templates/default.conf.template
 

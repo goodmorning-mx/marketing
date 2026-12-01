@@ -49,6 +49,7 @@ def client(monkeypatch, tmp_path):
     with engine.begin() as connection:
         connection.execute(text("CREATE TABLE goodmarketing_workspace_profiles (organization_id VARCHAR(128) PRIMARY KEY, display_name VARCHAR(120) NOT NULL, updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP)"))
         connection.execute(text("CREATE TABLE goodmarketing_invitations (id VARCHAR(36) PRIMARY KEY, email VARCHAR(320) NOT NULL, organization_id VARCHAR(128) NOT NULL, roles JSON NOT NULL, permissions JSON NOT NULL, token_hash VARCHAR(64) NOT NULL UNIQUE, expires_at TIMESTAMP NOT NULL, used_at TIMESTAMP, created_at TIMESTAMP NOT NULL)"))
+        connection.execute(text("CREATE TABLE goodmarketing_account_consents (user_id VARCHAR(36) PRIMARY KEY, terms_version VARCHAR(80) NOT NULL, privacy_version VARCHAR(80) NOT NULL, accepted_at TIMESTAMP NOT NULL)"))
     @contextmanager
     def database_connection():
         with engine.begin() as connection:
@@ -77,7 +78,7 @@ def invite(client, email, workspace, role, workspace_id=None, hours=72):
 
 
 def activate(client, email, token):
-    return client.post("/auth/activate", headers={"Origin": "https://dev.marketing.goodmorning.mx"}, json={"email": email, "name": email.split("@")[0], "password": "a sufficiently long password", "token": token})
+    return client.post("/auth/activate", headers={"Origin": "https://dev.marketing.goodmorning.mx"}, json={"email": email, "name": email.split("@")[0], "password": "a sufficiently long password", "token": token, "consent": True, "terms_version": "synthetic-terms-v1", "privacy_version": "synthetic-privacy-v1"})
 
 
 def test_activation_is_email_bound_single_use_and_token_is_hashed(client):
@@ -94,6 +95,23 @@ def test_activation_is_email_bound_single_use_and_token_is_hashed(client):
     assert all("Domain=.marketing.goodmorning.mx" not in cookie for cookie in cookies)
     assert activate(test_client, "owner@example.test", token).status_code == 400
     assert test_client.get("/workspace").json()["display_name"] == "North"
+
+
+def test_new_legacy_identity_requires_exact_explicit_consent(client):
+    test_client, service, engine = client
+    email = "legacy-consent@example.test"
+    _, token = invite(test_client, email, "Legacy consent", "owner")
+    base = {"email": email, "name": "Legacy consent", "password": "a sufficiently long password", "token": token}
+    headers = {"Origin": "https://dev.marketing.goodmorning.mx"}
+    assert test_client.post("/auth/activate", headers=headers, json=base).status_code == 422
+    assert test_client.post("/auth/activate", headers=headers, json={**base, "consent": True,
+        "terms_version": "review-draft", "privacy_version": "review-draft"}).status_code == 409
+    assert test_client.post("/auth/activate", headers=headers, json={**base, "consent": True,
+        "terms_version": "synthetic-terms-v1", "privacy_version": "synthetic-privacy-v1"}).status_code == 200
+    with engine.connect() as connection:
+        row = connection.execute(text("SELECT terms_version, privacy_version, accepted_at FROM goodmarketing_account_consents")).one()
+        assert (row.terms_version, row.privacy_version) == ("synthetic-terms-v1", "synthetic-privacy-v1")
+        assert row.accepted_at is not None
 
 
 def test_activation_retry_recovers_account_created_before_invitation_commit(client, monkeypatch):
@@ -223,9 +241,10 @@ def test_existing_identity_can_join_invited_workspace_without_changing_existing_
     with service.engine.connect() as connection:
         existing = connection.execute(text("SELECT roles FROM gm_auth_memberships WHERE user_id = :uid AND organization_id = :org"), {"uid": original_identity.user_id, "org": original_identity.organization_id}).first()
         assert existing is not None and json.loads(existing.roles) == ["viewer"]
+        assert connection.execute(text("SELECT count(*) FROM goodmarketing_account_consents WHERE user_id = :uid"), {"uid": original_identity.user_id}).scalar_one() == 1
     test_client.post("/auth/session/logout", headers={"Origin": "https://dev.marketing.goodmorning.mx"})
     _, wrong_token = invite(test_client, "member@example.test", "Third", "viewer")
-    wrong = test_client.post("/auth/activate", headers={"Origin": "https://dev.marketing.goodmorning.mx"}, json={"email": "member@example.test", "name": "Member", "password": "wrong password here", "token": wrong_token})
+    wrong = test_client.post("/auth/activate", headers={"Origin": "https://dev.marketing.goodmorning.mx"}, json={"email": "member@example.test", "name": "Member", "password": "wrong password here", "token": wrong_token, "consent": True, "terms_version": "synthetic-terms-v1", "privacy_version": "synthetic-privacy-v1"})
     assert wrong.status_code == 401
     with engine.connect() as connection:
         assert connection.execute(text("SELECT used_at FROM goodmarketing_invitations WHERE token_hash = :hash"), {"hash": hashlib.sha256(wrong_token.encode()).hexdigest()}).scalar_one() is None

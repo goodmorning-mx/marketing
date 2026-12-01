@@ -265,8 +265,7 @@ def test_instagram_graph_paths_are_isolated_and_require_disconnect_to_switch(met
         start = owner.post(base + "/instagram/start", params={"method": method}, headers=ORIGIN_HEADERS)
         assert start.status_code == 200, start.text
         url = urlsplit(start.json()["authorization_url"])
-        assert url.hostname == "www.facebook.com"
-        assert ("instagram_manage_messages" in url.query) == (method == "facebook_page")
+        assert url.hostname == "www.facebook.com" and "instagram_manage_messages" not in url.query
         state = start.json()["state"]
         payload = {"platform": "instagram", "code": "synthetic", "state": state}
         assert other.post(base + "/oauth", headers=ORIGIN_HEADERS, json=payload).status_code == 400

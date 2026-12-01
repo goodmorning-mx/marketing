@@ -52,12 +52,14 @@ def started(browser, platform="facebook"):
     return result["state"]
 
 
-def facebook_provider(url, data=None):
+def facebook_provider(url, data=None, *, bearer=None):
     if "/oauth/access_token" in url:
         return {"access_token": "short-fb" if "grant_type" not in url else "long-fb"}
-    if "/me/permissions?" in url:
+    if "/me/permissions" in url:
         return {"data": [{"permission": scope, "status": "granted"} for scope in meta.FB_SCOPES]}
     if "/me/accounts?" in url:
+        assert bearer == "long-fb"
+        assert "access_token" not in parse_qs(urlsplit(url).query)
         return {"data": [{"id": "801", "name": "Pilot Page", "access_token": "page-token",
                           "tasks": ["CREATE_CONTENT"]}]}
     raise AssertionError("unexpected provider request")
@@ -110,10 +112,10 @@ def test_consumed_state_expiry_and_incomplete_facebook_scopes(meta_stack, monkey
     assert expired.status_code == 400
 
     state = started(owner)
-    def missing_permissions(url, data=None):
+    def missing_permissions(url, data=None, *, bearer=None):
         if "/oauth/access_token" in url:
             return {"access_token": "synthetic"}
-        if "/me/permissions?" in url:
+        if "/me/permissions" in url:
             return {"data": [{"permission": "pages_show_list", "status": "granted"}]}
         raise AssertionError("must reject before Page enumeration")
     monkeypatch.setattr(meta, "_provider_json", missing_permissions)
@@ -188,9 +190,9 @@ def test_facebook_insights_opt_in_preserves_publishing_consent(meta_stack, monke
     assert "read_insights" in parse_qs(urlsplit(response.json()["authorization_url"]).query)["scope"][0]
     state = response.json()["state"]
 
-    def provider(url, data=None):
-        result = facebook_provider(url, data)
-        if "/me/permissions?" in url:
+    def provider(url, data=None, *, bearer=None):
+        result = facebook_provider(url, data, bearer=bearer)
+        if "/me/permissions" in url:
             result["data"].append({"permission": "read_insights", "status": "granted"})
         if "/me/accounts?" in url:
             result["data"][0]["tasks"].append("ANALYZE")
@@ -324,3 +326,75 @@ def test_instagram_start_uses_disconnect_lock(meta_stack, monkeypatch):
             assert not attempt.done()
             assert connection.scalar(text("SELECT count(*) FROM meta_oauth_states")) == 0
         assert attempt.result(timeout=5).status_code == 200
+
+
+def test_facebook_page_discovery_follows_cursor_and_requires_disconnect_to_replace(meta_stack, monkeypatch):
+    _, owner, other, _, _ = meta_stack
+    base = "/workspace/meta/connections"
+
+    def provider(url, data=None, *, bearer=None):
+        if "/me/accounts?" not in url:
+            return facebook_provider(url, data, bearer=bearer)
+        assert bearer == "long-fb"
+        query = parse_qs(urlsplit(url).query)
+        assert "access_token" not in query
+        if not query.get("after"):
+            return {"data": [{"id": "801", "name": "First Page", "access_token": "first-page-token",
+                              "tasks": ["CREATE_CONTENT"]}],
+                    "paging": {"next": "https://graph.facebook.com/ignored", "cursors": {"after": "next-page"}}}
+        assert query["after"] == ["next-page"]
+        return {"data": [{"id": "802", "name": "Second Page", "access_token": "second-page-token",
+                          "tasks": ["CREATE_CONTENT"]}]}
+
+    monkeypatch.setattr(meta, "_provider_json", provider)
+
+    def authorize():
+        state = started(owner)
+        response = owner.post(base + "/oauth", headers=ORIGIN_HEADERS,
+                              json={"platform": "facebook", "state": state, "code": "synthetic"})
+        assert response.status_code == 200, response.text
+        assert response.json()["pages"] == [{"id": "801", "name": "First Page"}, {"id": "802", "name": "Second Page"}]
+        assert "page-token" not in response.text
+        return state
+
+    def select(state, page):
+        return owner.post(base + "/facebook/pages", headers=ORIGIN_HEADERS,
+                          json={"state": state, "page_id": page})
+
+    first, competitor = authorize(), authorize()
+    assert select(first, "802").status_code == 200
+    blocked = select(competitor, "801")
+    assert blocked.status_code == 409 and blocked.json()["detail"]["code"] == "connection_conflict"
+    assert owner.get(base).json()["connections"][0]["remote_account_id"] == "802"
+    connection_id = owner.get(base).json()["connections"][0]["id"]
+    assert other.delete(f"{base}/{connection_id}", headers=ORIGIN_HEADERS).status_code == 404
+    assert select(competitor, "802").status_code == 200
+    assert owner.delete(f"{base}/{connection_id}", headers=ORIGIN_HEADERS).status_code == 200
+    assert select(authorize(), "801").status_code == 200
+
+
+@pytest.mark.parametrize("method", ["unified", "facebook_page"])
+def test_instagram_graph_start_requires_bound_readiness_and_rejects_expired_attempt(meta_stack, monkeypatch, method):
+    from hashlib import sha256
+
+    engine, owner, _, _, _ = meta_stack
+    env = "META_IG_UNIFIED_LOGIN_CONFIG_ID" if method == "unified" else "META_IG_PAGE_LOGIN_CONFIG_ID"
+    monkeypatch.delenv(env, raising=False)
+    monkeypatch.setenv("META_IG_UNIFIED_MINIMAL_SCOPES_CONFIRMED", "true")
+    url = f"/workspace/meta/connections/instagram/start?method={method}"
+    assert owner.post(url, headers=ORIGIN_HEADERS).status_code == 503
+    monkeypatch.setenv(env, "synthetic-config")
+    result = owner.post(url, headers=ORIGIN_HEADERS)
+    assert result.status_code == 200
+    state = result.json()["state"]
+    with engine.begin() as db:
+        db.execute(text("UPDATE meta_oauth_states SET expires_at=now()-interval '1 second' WHERE state_digest=:digest"),
+                   {"digest": sha256(state.encode()).hexdigest()})
+
+    def unexpected_provider(*args, **kwargs):
+        pytest.fail("Expired attempt reached Meta transport")
+
+    monkeypatch.setattr(meta, "_provider_json", unexpected_provider)
+    finish = owner.post("/workspace/meta/connections/oauth", headers=ORIGIN_HEADERS,
+                        json={"platform": "instagram", "state": state, "code": "synthetic"})
+    assert finish.status_code == 400 and finish.json()["detail"]["code"] == "state_expired"

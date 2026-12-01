@@ -61,7 +61,7 @@ def discover_targets(db, now):
         SELECT p.workspace_id, p.id, p.remote_account_id, p.platform, 'account', 0, periods.period, :now
         FROM platform_connections p CROSS JOIN (VALUES ('1d'),('7d'),('28d'),('30d'),('365d'),('lifetime')) periods(period)
         WHERE p.workspace_id IS NOT NULL AND p.status='connected'
-          AND (p.platform='instagram' OR periods.period IN ('1d','7d','28d'))
+          AND (p.platform='instagram' OR periods.period IN ('1d','7d'))
           AND NOT EXISTS (SELECT 1 FROM analytics_targets t WHERE t.connection_id=p.id
             AND t.workspace_id=p.workspace_id AND t.destination_id=p.remote_account_id
             AND t.subject='account' AND t.subject_id=0 AND t.period=periods.period)

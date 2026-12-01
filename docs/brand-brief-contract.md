@@ -2,8 +2,10 @@
 
 The workspace Brand Brief is stored in the existing `brands` table. `Brand.name`,
 `summary`, `audience`, `tone`, and `goal` hold the five customer-authored text
-fields. `goodmarketing_workspace_profiles.display_name` remains the separate
-workspace label. Existing Brand IDs, relationships, ownership, and unrelated
+fields. The primary Brand name is also the account's customer-facing name.
+Migration 020 promotes each workspace's existing brand, falling back to its
+former workspace profile or organization name when no brand exists, then drops
+the redundant profile table. Existing Brand IDs, relationships, ownership, and unrelated
 columns are preserved. Migration 006 adds `is_primary BOOLEAN NOT NULL DEFAULT
 false`, `revision INTEGER NOT NULL DEFAULT 1`, and a partial unique index on
 `(tenant_id) WHERE is_primary`. Historical/demo Brands are never assigned to a

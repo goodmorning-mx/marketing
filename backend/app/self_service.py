@@ -16,7 +16,7 @@ from sqlalchemy.exc import IntegrityError
 
 from app.account_email import AccountEmail
 
-OWNER_PERMISSIONS = {"workspace:read", "workspace:name:update", "marketing:write"}
+OWNER_PERMISSIONS = {"workspace:read", "marketing:write"}
 TOKEN_TTL = timedelta(minutes=30)
 # Intentionally empty until the policy owners approve exact public text and assign
 # stable versions. Tests may inject synthetic versions; deployment config cannot
@@ -58,12 +58,12 @@ class ResetConfirmation(BaseModel):
 
 class RegistrationConfirmation(ResetConfirmation):
     name: str = Field(min_length=1, max_length=100)
-    workspace_name: str = Field(min_length=1, max_length=100)
+    brand_name: str = Field(min_length=1, max_length=160)
     consent: StrictBool = False
     terms_version: str = Field(default="", max_length=80)
     privacy_version: str = Field(default="", max_length=80)
 
-    @field_validator("name", "workspace_name", mode="before")
+    @field_validator("name", "brand_name", mode="before")
     @classmethod
     def trim_names(cls, value):
         return value.strip() if isinstance(value, str) else value
@@ -75,13 +75,13 @@ class DevEnrollmentInput(BaseModel):
     email: EmailStr = Field(max_length=254)
     credential: str = Field(min_length=32, max_length=256, pattern=r"^[A-Za-z0-9_-]+$")
     name: str = Field(min_length=1, max_length=100)
-    workspace_name: str = Field(min_length=1, max_length=100)
+    brand_name: str = Field(min_length=1, max_length=160)
     password: str = Field(min_length=8, max_length=128)
     consent: StrictBool = False
     terms_version: str = Field(default="", max_length=80)
     privacy_version: str = Field(default="", max_length=80)
 
-    @field_validator("name", "workspace_name", mode="before")
+    @field_validator("name", "brand_name", mode="before")
     @classmethod
     def trim_dev_names(cls, value):
         return value.strip() if isinstance(value, str) else value
@@ -195,7 +195,7 @@ def verify_and_provision(service: AuthService, payload: RegistrationConfirmation
             if not claimed or connection.scalar(select(users.c.id).where(users.c.email == email)):
                 return False
             create_owner_workspace(connection, service, email=email, name=payload.name,
-                                   workspace_name=payload.workspace_name, password=payload.password)
+                                   brand_name=payload.brand_name, password=payload.password)
             user_id = connection.scalar(select(users.c.id).where(users.c.email == email))
             record_account_consent(connection, user_id=user_id, versions=policy_versions,
                                    accepted_at=datetime.now(timezone.utc))
@@ -207,22 +207,18 @@ def verify_and_provision(service: AuthService, payload: RegistrationConfirmation
 
 
 def create_owner_workspace(connection, service: AuthService, *, email: str, name: str,
-                           workspace_name: str, password: str) -> str:
-    """Create the product owner, organization and workspace profile in one transaction."""
+                           brand_name: str, password: str) -> str:
+    """Create the product owner, organization and primary brand in one transaction."""
     organization_id = str(uuid4())
     scoped = AuthService(TransactionScope(connection), service.settings, service.audit_hook)
-    scoped.create_organization(organization_id=organization_id, slug=organization_id, name=workspace_name)
+    scoped.create_organization(organization_id=organization_id, slug=organization_id, name=brand_name)
     scoped.create_user(email=email, name=name, password=password, organization_id=organization_id,
                        roles={"owner"}, permissions=OWNER_PERMISSIONS)
-    connection.execute(text("""
-        INSERT INTO goodmarketing_workspace_profiles (organization_id, display_name)
-        VALUES (:organization_id, :name)
-    """), {"organization_id": organization_id, "name": workspace_name})
     return organization_id
 
 
 def provision_dev_enrollment(service: AuthService, *, email: str, name: str,
-                             workspace_name: str, password: str,
+                             brand_name: str, password: str,
                              policy_versions: dict[str, str], terms_version: str,
                              privacy_version: str) -> bool:
     """Consume the one-off DEV enrollment slot and provision atomically."""
@@ -247,7 +243,7 @@ def provision_dev_enrollment(service: AuthService, *, email: str, name: str,
             if consumed or existing:
                 return False
             organization_id = create_owner_workspace(connection, service, email=email, name=name,
-                                                     workspace_name=workspace_name, password=password)
+                                                     brand_name=brand_name, password=password)
             user_id = connection.scalar(select(users.c.id).where(users.c.email == email))
             record_account_consent(connection, user_id=user_id, versions=policy_versions,
                                    accepted_at=datetime.now(timezone.utc))

@@ -23,7 +23,7 @@ def test_concurrent_invitation_redemption_creates_one_account(monkeypatch):
 
     with TestClient(main.app, base_url="https://dev.marketing.goodmorning.mx", raise_server_exceptions=False) as staff:
         invitation = staff.post("/admin/invitations", auth=("ci-staff", "ci-only-admin-password"), json={
-            "email": email, "workspace_name": "Disposable race workspace", "role": "owner", "expires_hours": 1,
+            "email": email, "brand_name": "Disposable race workspace", "role": "owner", "expires_hours": 1,
         })
     assert invitation.status_code == 200
     token = parse_qs(urlparse(invitation.json()["invitation_url"]).fragment)["token"][0]

@@ -47,7 +47,15 @@ def client(monkeypatch, tmp_path):
     service = AuthService(engine, AuthSettings("test-secret-that-is-long-enough-for-jwt", issuer="goodmarketing"))
     service.create_schema()
     with engine.begin() as connection:
-        connection.execute(text("CREATE TABLE goodmarketing_workspace_profiles (organization_id VARCHAR(128) PRIMARY KEY, display_name VARCHAR(120) NOT NULL, updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP)"))
+        connection.execute(text("""CREATE TABLE brands (
+            id INTEGER PRIMARY KEY AUTOINCREMENT, tenant_id VARCHAR(128) NOT NULL, name VARCHAR(160) NOT NULL,
+            website VARCHAR(500) NOT NULL DEFAULT '', industry VARCHAR(160) NOT NULL DEFAULT '',
+            summary TEXT NOT NULL DEFAULT '', audience TEXT NOT NULL DEFAULT '', tone VARCHAR(240) NOT NULL DEFAULT '',
+            goal TEXT NOT NULL DEFAULT '', positioning TEXT NOT NULL DEFAULT '', offers TEXT NOT NULL DEFAULT '',
+            message TEXT NOT NULL DEFAULT '', metrics VARCHAR(500) NOT NULL DEFAULT '', target_date VARCHAR(30) NOT NULL DEFAULT '',
+            growth_timeline VARCHAR(240) NOT NULL DEFAULT '', platforms JSON NOT NULL DEFAULT '[]',
+            is_primary BOOLEAN NOT NULL DEFAULT false, revision INTEGER NOT NULL DEFAULT 1,
+            created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP)"""))
         connection.execute(text("CREATE TABLE goodmarketing_invitations (id VARCHAR(36) PRIMARY KEY, email VARCHAR(320) NOT NULL, organization_id VARCHAR(128) NOT NULL, roles JSON NOT NULL, permissions JSON NOT NULL, token_hash VARCHAR(64) NOT NULL UNIQUE, expires_at TIMESTAMP NOT NULL, used_at TIMESTAMP, created_at TIMESTAMP NOT NULL)"))
         connection.execute(text("CREATE TABLE goodmarketing_account_consents (user_id VARCHAR(36) PRIMARY KEY, terms_version VARCHAR(80) NOT NULL, privacy_version VARCHAR(80) NOT NULL, accepted_at TIMESTAMP NOT NULL)"))
     @contextmanager
@@ -68,7 +76,7 @@ def client(monkeypatch, tmp_path):
 
 def invite(client, email, workspace, role, workspace_id=None, hours=72):
     response = client.post("/admin/invitations", auth=("staff", "staff-test-password"), json={
-        "email": email, "workspace_name": workspace, "workspace_id": workspace_id,
+        "email": email, "brand_name": workspace, "workspace_id": workspace_id,
         "role": role, "expires_hours": hours,
     })
     assert response.status_code == 200
@@ -94,7 +102,7 @@ def test_activation_is_email_bound_single_use_and_token_is_hashed(client):
     assert all("Domain=dev.marketing.goodmorning.mx" in cookie for cookie in cookies)
     assert all("Domain=.marketing.goodmorning.mx" not in cookie for cookie in cookies)
     assert activate(test_client, "owner@example.test", token).status_code == 400
-    assert test_client.get("/workspace").json()["display_name"] == "North"
+    assert test_client.get("/workspace").json()["brand_name"] == "North"
 
 
 def test_new_legacy_identity_requires_exact_explicit_consent(client):
@@ -151,7 +159,7 @@ def test_login_logout_and_workspace_role_isolation(client):
     owner_activation = activate(test_client, "owner@example.test", owner_token)
     assert owner_activation.status_code == 200
     owner_id = owner_activation.json()["identity"]["organization_id"]
-    assert test_client.put("/workspace", headers={"Origin": "https://dev.marketing.goodmorning.mx"}, json={"display_name": "North Studio"}).json()["display_name"] == "North Studio"
+    assert test_client.put("/workspace", headers={"Origin": "https://dev.marketing.goodmorning.mx"}, json={"brand_name": "North Studio"}).status_code == 405
     test_client.post("/auth/session/logout", headers={"Origin": "https://dev.marketing.goodmorning.mx"})
     assert test_client.get("/auth/session/me").status_code == 401
     credentials = {"email": "owner@example.test", "password": "a sufficiently long password"}
@@ -163,8 +171,8 @@ def test_login_logout_and_workspace_role_isolation(client):
 
     viewer_invite, viewer_token = invite(test_client, "viewer@example.test", "North Studio", "viewer", workspace_id=owner_id)
     assert activate(test_client, "viewer@example.test", viewer_token).status_code == 200
-    assert test_client.get("/workspace").json()["display_name"] == "North Studio"
-    assert test_client.put("/workspace", headers={"Origin": "https://dev.marketing.goodmorning.mx"}, json={"display_name": "Forbidden"}).status_code == 403
+    assert test_client.get("/workspace").json()["brand_name"] == "North"
+    assert test_client.put("/workspace", headers={"Origin": "https://dev.marketing.goodmorning.mx"}, json={"brand_name": "Forbidden"}).status_code == 405
     test_client.post("/auth/session/logout", headers={"Origin": "https://dev.marketing.goodmorning.mx"})
 
     _, other_token = invite(test_client, "other@example.test", "South", "owner")
@@ -172,11 +180,11 @@ def test_login_logout_and_workspace_role_isolation(client):
     assert other_activation.status_code == 200
     other_id = other_activation.json()["identity"]["organization_id"]
     assert other_id != owner_id
-    assert test_client.get("/workspace").json()["display_name"] == "South"
-    assert test_client.put("/workspace", headers={"Origin": "https://dev.marketing.goodmorning.mx"}, json={"display_name": "South Edit"}).status_code == 200
+    assert test_client.get("/workspace").json()["brand_name"] == "South"
+    assert test_client.put("/workspace", headers={"Origin": "https://dev.marketing.goodmorning.mx"}, json={"brand_name": "South Edit"}).status_code == 405
     owner = service.login(email="owner@example.test", password="a sufficiently long password")
     assert owner is not None and owner.identity.organization_id == owner_id
-    assert test_client.get("/workspace", headers={"Authorization": f"Bearer {owner.access_token}"}).json()["display_name"] == "North Studio"
+    assert test_client.get("/workspace", headers={"Authorization": f"Bearer {owner.access_token}"}).json()["brand_name"] == "North"
 
 
 def test_public_demo_request_flow_and_staff_follow_up(client):
@@ -273,7 +281,7 @@ def test_brief_viewer_second_org_and_validator_validation(client):
 
 def test_invitation_rejects_unknown_supplied_workspace_id(client):
     test_client, _, _ = client
-    response = test_client.post("/admin/invitations", auth=("staff", "staff-test-password"), json={"email": "collaborator@example.test", "workspace_name": "Unknown", "workspace_id": "not-a-workspace", "role": "viewer"})
+    response = test_client.post("/admin/invitations", auth=("staff", "staff-test-password"), json={"email": "collaborator@example.test", "brand_name": "Unknown", "workspace_id": "not-a-workspace", "role": "viewer"})
     assert response.status_code == 404
 
 
@@ -284,7 +292,7 @@ def test_old_pending_owner_permission_snapshot_is_ignored(client):
         connection.execute(text("UPDATE goodmarketing_invitations SET permissions = '[]'"))
     activation = activate(test_client, "legacy-owner@example.test", token)
     assert activation.status_code == 200
-    assert set(activation.json()["identity"]["permissions"]) >= {"workspace:read", "workspace:name:update", "marketing:write"}
+    assert set(activation.json()["identity"]["permissions"]) >= {"workspace:read", "marketing:write"}
 
 
 def test_retried_new_customer_invitation_reuses_stable_organization(client):
@@ -377,10 +385,10 @@ def test_multi_workspace_login_lists_verified_memberships_and_rejects_arbitrary_
     assert selected.status_code == 200
     assert selected.json()["identity"]["organization_id"] == first["organization_id"]
     assert selected.json()["identity"]["roles"] == ["viewer"]
-    assert test_client.get("/workspace").json()["display_name"] == "First Space"
+    assert test_client.get("/workspace").json()["brand_name"] == "First Space"
     assert test_client.get("/workspace/brand-brief").json()["brief"]["brand_name"] == "Brief Alpha"
     test_client.post("/auth/session/logout", headers=headers)
     selected_second = test_client.post("/auth/session/login", headers=headers, json={**credentials, "organization_id": second["organization_id"]})
     assert selected_second.json()["identity"]["roles"] == ["owner"]
-    assert test_client.get("/workspace").json()["display_name"] == "Second Space"
+    assert test_client.get("/workspace").json()["brand_name"] == "Second Space"
     assert test_client.get("/workspace/brand-brief").json()["brief"]["brand_name"] == "Brief Beta"

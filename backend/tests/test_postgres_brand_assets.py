@@ -23,7 +23,7 @@ def test_brand_assets_persist_replace_remove_and_isolate_workspaces(monkeypatch)
 
     def activate(email):
         with TestClient(main.app, base_url=origin, raise_server_exceptions=False) as staff:
-            invitation = staff.post("/admin/invitations", auth=("candidate-staff", "candidate-only-staff-password"), json={"email": email, "workspace_name": "Synthetic Brand", "role": "owner"})
+            invitation = staff.post("/admin/invitations", auth=("candidate-staff", "candidate-only-staff-password"), json={"email": email, "brand_name": "Synthetic Brand", "role": "owner"})
         token = parse_qs(urlparse(invitation.json()["invitation_url"]).fragment)["token"][0]
         with TestClient(main.app, base_url=origin, raise_server_exceptions=False) as owner:
             activated = owner.post("/auth/activate", headers={"Origin": origin}, json={"email": email, "name": "Synthetic", "password": "Candidate-only-account-password", "token": token, "consent": True, "terms_version": "synthetic-terms-v1", "privacy_version": "synthetic-privacy-v1"})

@@ -91,7 +91,7 @@ def post(path, payload, *, headers=ORIGIN_HEADERS):
 
 
 def verify_payload(token, name="Example Workspace"):
-    return {"name": "Synthetic User", "workspace_name": name, "password": PASSWORD, "token": token, "consent": True, "terms_version": "synthetic-terms-v1", "privacy_version": "synthetic-privacy-v1"}
+    return {"name": "Synthetic User", "brand_name": name, "password": PASSWORD, "token": token, "consent": True, "terms_version": "synthetic-terms-v1", "privacy_version": "synthetic-privacy-v1"}
 
 
 def register(mailbox, email, name="Example Workspace"):
@@ -130,7 +130,7 @@ def test_unapproved_policy_versions_fail_closed_for_signup_and_dev_enrollment(ac
     monkeypatch.setattr(main, "DEV_ENROLLMENT_PAIR_SHA256",
                         __import__("hashlib").sha256(f"{email}\0{credential}".encode()).hexdigest())
     payload = {"email": email, "credential": credential, "name": "Synthetic",
-               "workspace_name": "Synthetic", "password": PASSWORD, "consent": True, "terms_version": "synthetic-terms-v1", "privacy_version": "synthetic-privacy-v1"}
+               "brand_name": "Synthetic", "password": PASSWORD, "consent": True, "terms_version": "synthetic-terms-v1", "privacy_version": "synthetic-privacy-v1"}
     response = post("/auth/dev-enrollment", payload)
     assert response.status_code == 503
     with engine.connect() as connection:
@@ -176,11 +176,11 @@ def test_registration_resend_expiry_concurrency_and_owner_isolation(account_stac
         assert b.post("/auth/session/login", headers=ORIGIN_HEADERS, json={
             "email": email_b, "password": PASSWORD, "organization_id": org_a
         }).status_code == 401
-        assert a.get("/workspace").json()["display_name"] == "Workspace A"
-        assert b.get("/workspace", params={"organization_id": org_a}).json()["display_name"] == "Workspace B"
+        assert a.get("/workspace").json()["brand_name"] == "Workspace A"
+        assert b.get("/workspace", params={"organization_id": org_a}).json()["brand_name"] == "Workspace B"
         assert b.put("/workspace", headers={**ORIGIN_HEADERS, "X-GM-Organization-ID": org_a},
-                     json={"display_name": "Workspace B renamed"}).status_code == 200
-        assert a.get("/workspace").json()["display_name"] == "Workspace A"
+                     json={"brand_name": "Workspace B renamed"}).status_code == 405
+        assert a.get("/workspace").json()["brand_name"] == "Workspace A"
         stale = a.cookies.get("gm_refresh")
         assert a.post("/auth/session/refresh", headers=ORIGIN_HEADERS).status_code == 200
         assert a.cookies.get("gm_refresh") != stale
@@ -193,7 +193,7 @@ def test_registration_resend_expiry_concurrency_and_owner_isolation(account_stac
         assert a.post("/auth/session/refresh", headers=ORIGIN_HEADERS).status_code == 401
         assert a.cookies.get("gm_access") is None
     with engine.connect() as conn:
-        for table in ("gm_auth_organizations", "gm_auth_users", "gm_auth_memberships", "goodmarketing_workspace_profiles"):
+        for table in ("gm_auth_organizations", "gm_auth_users", "gm_auth_memberships"):
             assert conn.scalar(text(f"SELECT count(*) FROM {table}")) == 2
 
 
@@ -256,7 +256,7 @@ def test_dev_enrollment_is_disabled_outside_dev_and_email_flows_remain(account_s
     credential = secrets.token_urlsafe(32)
     monkeypatch.setattr(main, "DEV_ENROLLMENT_PAIR_SHA256",
                         __import__("hashlib").sha256(f"{email}\0{credential}".encode()).hexdigest())
-    valid = {"email": email, "credential": credential, "name": "Synthetic", "workspace_name": "Synthetic",
+    valid = {"email": email, "credential": credential, "name": "Synthetic", "brand_name": "Synthetic",
              "password": secrets.token_urlsafe(24), "consent": True, "terms_version": "synthetic-terms-v1", "privacy_version": "synthetic-privacy-v1"}
     for environment in ("production", "local"):
         monkeypatch.setattr(main.settings, "app_env", environment)
@@ -283,7 +283,7 @@ def test_dev_enrollment_one_time_atomic_owner_session_and_redaction(account_stac
     pair = f"{email}\0{credential}"
     monkeypatch.setattr(main, "DEV_ENROLLMENT_PAIR_SHA256", __import__("hashlib").sha256(pair.encode()).hexdigest())
     payload = {"email": email, "credential": credential, "name": "Synthetic Owner",
-               "workspace_name": "Synthetic Workspace", "password": password, "consent": True, "terms_version": "synthetic-terms-v1", "privacy_version": "synthetic-privacy-v1"}
+               "brand_name": "Synthetic Workspace", "password": password, "consent": True, "terms_version": "synthetic-terms-v1", "privacy_version": "synthetic-privacy-v1"}
     status = client().get("/auth/dev-enrollment")
     assert status.json() == {"available": True}
     assert status.headers["cache-control"] == "no-store"
@@ -305,7 +305,7 @@ def test_dev_enrollment_one_time_atomic_owner_session_and_redaction(account_stac
     assert client().get("/auth/dev-enrollment").json() == {"available": False}
     with engine.connect() as conn:
         assert conn.scalar(text("SELECT count(*) FROM gm_auth_users WHERE lower(email) = :email"), {"email": email}) == 1
-        assert conn.scalar(text("SELECT count(*) FROM goodmarketing_workspace_profiles")) == 1
+        assert conn.scalar(text("SELECT count(*) FROM brands")) == 0
         consent = conn.execute(text("""SELECT c.terms_version, c.privacy_version, c.accepted_at
             FROM goodmarketing_account_consents c JOIN gm_auth_users u ON u.id = c.user_id
             WHERE u.email = :email"""), {"email": email}).one()
@@ -325,12 +325,12 @@ def test_dev_enrollment_one_time_atomic_owner_session_and_redaction(account_stac
                            json={"email": email, "password": password})
         assert login.status_code == 200
         assert owner.get("/auth/session/me").status_code == 200
-        assert owner.get("/workspace").json()["display_name"] == "Synthetic Workspace"
+        assert owner.get("/workspace").json()["brand_name"] == "Synthetic Workspace"
         other_login = other.post("/auth/session/login", headers=ORIGIN_HEADERS,
                                  json={"email": other_email, "password": PASSWORD})
         assert other_login.status_code == 200
-        assert other.get("/workspace").json()["display_name"] == "Other Workspace"
-        assert other.get("/workspace", params={"organization_id": org_id}).json()["display_name"] == "Other Workspace"
+        assert other.get("/workspace").json()["brand_name"] == "Other Workspace"
+        assert other.get("/workspace", params={"organization_id": org_id}).json()["brand_name"] == "Other Workspace"
         campaign = owner.post("/workspace/campaigns", headers={**ORIGIN_HEADERS, "Idempotency-Key": str(uuid4())},
                               json={"name": "Private owner campaign", "objective": "Isolation check",
                                     "platforms": ["facebook"], "duration_days": 30,
@@ -346,7 +346,7 @@ def test_dev_enrollment_one_time_atomic_owner_session_and_redaction(account_stac
     # The slot remains spent if its owner is later deleted or the API restarts.
     with engine.begin() as conn:
         conn.execute(text("DELETE FROM gm_auth_users WHERE id = :id"), {"id": owner_id})
-        conn.execute(text("DELETE FROM goodmarketing_workspace_profiles WHERE organization_id = :id"), {"id": org_id})
+        conn.execute(text("DELETE FROM brands WHERE tenant_id = :id"), {"id": org_id})
         conn.execute(text("DELETE FROM gm_auth_organizations WHERE id = :id"), {"id": org_id})
         assert conn.scalar(text("SELECT count(*) FROM gm_auth_users WHERE id = :id"), {"id": owner_id}) == 0
         assert conn.scalar(text("SELECT count(*) FROM gm_auth_organizations WHERE id = :id"), {"id": org_id}) == 0
@@ -366,7 +366,7 @@ def test_dev_enrollment_conflicts_with_mixed_case_existing_identity_without_chan
     with engine.begin() as conn:
         organization_id = main.self_service.create_owner_workspace(
             conn, service, email=normalized_email, name="Existing Owner",
-            workspace_name="Existing Workspace", password=PASSWORD
+            brand_name="Existing Workspace", password=PASSWORD
         )
         owner_id = conn.scalar(text("SELECT id FROM gm_auth_users WHERE email = :email"), {"email": normalized_email})
 
@@ -378,16 +378,16 @@ def test_dev_enrollment_conflicts_with_mixed_case_existing_identity_without_chan
             conn.execute(text("UPDATE gm_auth_users SET email = :email WHERE id = :id"),
                          {"email": "Existing-Dev@Example.Net", "id": owner_id})
         request = {"email": "EXISTING-DEV@example.net", "credential": credential,
-                   "name": "Attacker Name", "workspace_name": "Replacement Workspace",
+                   "name": "Attacker Name", "brand_name": "Replacement Workspace",
                    "password": secrets.token_urlsafe(24), "consent": True, "terms_version": "synthetic-terms-v1", "privacy_version": "synthetic-privacy-v1"}
         response = post("/auth/dev-enrollment", request)
         assert response.status_code == 409
         assert request["password"] not in response.text and credential not in response.text
         assert browser.get("/auth/session/me").status_code == 200
-        assert browser.get("/workspace").json()["display_name"] == "Existing Workspace"
+        assert browser.get("/workspace").json()["brand_name"] == "Existing Workspace"
 
     with engine.connect() as conn:
         assert conn.scalar(text("SELECT count(*) FROM gm_auth_users WHERE lower(email) = :email"),
                            {"email": normalized_email}) == 1
-        assert conn.scalar(text("SELECT count(*) FROM goodmarketing_workspace_profiles")) == 1
+        assert conn.scalar(text("SELECT count(*) FROM brands")) == 0
         assert conn.scalar(text("SELECT count(*) FROM goodmarketing_dev_enrollment")) == 0

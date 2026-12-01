@@ -47,15 +47,17 @@ def test_gm_auth_migrations_succeed_on_first_and_repeated_startup(monkeypatch):
             "marketing:account-consents:1",
             "marketing:data-deletion-requests:1",
             "marketing:instagram-onboarding-paths:1",
+            "marketing:primary-brand-identity:1",
         }
         assert {
             "gm_auth_users", "gm_auth_organizations", "gm_auth_memberships",
-            "gm_auth_refresh_sessions", "goodmarketing_workspace_profiles",
+            "gm_auth_refresh_sessions",
             "goodmarketing_invitations", "goodmarketing_email_verifications", "goodmarketing_account_limits",
             "goodmarketing_dev_enrollment", "goodmarketing_account_consents", "goodmarketing_data_deletion_requests",
             "brands", "campaigns", "content_items",
             "platform_connections", "publish_jobs", "demo_requests",
         } <= {row[0] for row in tables}
+        assert "goodmarketing_workspace_profiles" not in {row[0] for row in tables}
     finally:
         if main.auth_service is not None:
             main.auth_service.engine.dispose()

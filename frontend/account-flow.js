@@ -76,14 +76,14 @@
       const values = Object.fromEntries(new FormData(devForm).entries());
       values.email = String(values.email || '').trim();
       values.name = String(values.name || '').trim();
-      values.workspace_name = String(values.workspace_name || '').trim();
+      values.brand_name = String(values.brand_name || '').trim();
       values.credential = String(values.credential || '');
       values.password = String(values.password || '');
       values.consent = devForm.elements.consent.checked;
       Object.assign(values, policyVersions());
       const button = devForm.querySelector('button[type="submit"]');
-      if (!values.email || !values.credential || !values.name || !values.workspace_name || !values.consent
-          || values.email.length > 254 || values.name.length > 100 || values.workspace_name.length > 100
+      if (!values.email || !values.credential || !values.name || !values.brand_name || !values.consent
+          || values.email.length > 254 || values.name.length > 100 || values.brand_name.length > 160
           || !/^[A-Za-z0-9_-]{32,256}$/.test(values.credential)
           || values.password.length < 8 || values.password.length > 128) {
         setError(notice, messages[lang()].validation); return;
@@ -126,10 +126,10 @@
     verify.addEventListener('submit', async (event) => {
       event.preventDefault(); if (!token) return;
       const button = verify.querySelector('button'); setBusy(verify, true); setStatus(notice, messages[lang()].sending);
-      const name = verify.elements.name.value.trim(), workspace_name = verify.elements.workspace_name.value.trim();
-      if (!name || name.length > 100 || !workspace_name || workspace_name.length > 100) { setError(notice, lang() === 'es' ? 'El nombre y el espacio deben tener entre 1 y 100 caracteres.' : 'Name and workspace must each be 1 to 100 characters.'); button.disabled = false; return; }
+      const name = verify.elements.name.value.trim(), brand_name = verify.elements.brand_name.value.trim();
+      if (!name || name.length > 100 || !brand_name || brand_name.length > 160) { setError(notice, lang() === 'es' ? 'Tu nombre debe tener entre 1 y 100 caracteres y el nombre de la marca entre 1 y 160 caracteres.' : 'Your name must be 1 to 100 characters and brand name 1 to 160 characters.'); button.disabled = false; return; }
       try {
-        const response = await post('/auth/registration/verify', { token, name, workspace_name, password: verify.elements.password.value, consent: verify.elements.consent.checked, ...policyVersions() });
+        const response = await post('/auth/registration/verify', { token, name, brand_name, password: verify.elements.password.value, consent: verify.elements.consent.checked, ...policyVersions() });
         if (response.status === 204) location.replace('/login/?registered=1');
         else if (response.status === 400) { setError(notice, messages[lang()].invalid); verify.hidden = true; recovery.hidden = false; }
         else if (response.status === 422) setError(notice, messages[lang()].validation);

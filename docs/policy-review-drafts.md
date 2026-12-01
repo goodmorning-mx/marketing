@@ -6,7 +6,7 @@ These drafts are for review. They have no effective date and are not approved fo
 
 GoodMarketing provides a workspace for planning marketing campaigns, reviewing uploaded content, connecting supported social accounts, scheduling approved posts, and viewing performance reported by Meta.
 
-When you register, GoodMarketing uses your name, email address and workspace name to set up and protect your account. It stores a password hash and maintains session and security records. Registration and password recovery normally use transactional email. Temporary development enrollment uses an invitation and leaves your email address unverified.
+When you register, GoodMarketing uses your name, email address and brand name to set up and protect your account. It stores a password hash and maintains session and security records. Registration and password recovery normally use transactional email. Temporary development enrollment uses an invitation and leaves your email address unverified.
 
 GoodMarketing stores the brand information, campaigns, drafts and files you add to your workspace. Workspace access is based on membership and permissions. If you connect a social account, GoodMarketing stores the selected account's identifiers, granted permissions and encrypted provider credentials. It uses that access to publish content you approve and to collect available account and published-content metrics. Meta receives the content necessary to publish your approved posts. Once published, the post is subject to Meta's settings and policies.
 

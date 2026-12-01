@@ -81,11 +81,13 @@ def test_base_migrations_run_without_auth_and_runtime_auth_migrations_apply_late
             "marketing:account-consents:1",
             "marketing:data-deletion-requests:1",
             "marketing:instagram-onboarding-paths:1",
+            "marketing:primary-brand-identity:1",
         }
-        assert {"gm_auth_users", "gm_auth_organizations", "goodmarketing_invitations", "goodmarketing_workspace_profiles",
+        assert {"gm_auth_users", "gm_auth_organizations", "goodmarketing_invitations",
                 "goodmarketing_email_verifications", "goodmarketing_account_limits",
                 "goodmarketing_dev_enrollment", "goodmarketing_account_consents", "goodmarketing_data_deletion_requests"} <= all_tables
         assert {"goodmarketing_brand_appearances", "goodmarketing_brand_fonts"} <= all_tables
+        assert "goodmarketing_workspace_profiles" not in all_tables
         with psycopg.connect(connection_url) as connection:
             columns = {row[0] for row in connection.execute("SELECT column_name FROM information_schema.columns WHERE table_schema = %s AND table_name = 'goodmarketing_brand_appearances'", (schema,))}
         assert {"palette_source", "custom_palette", "custom_palette_filename"} <= columns
@@ -223,6 +225,7 @@ def test_existing_adapters_schema_keeps_rows_and_gains_missing_fields(monkeypatc
                     "marketing:account-consents:1",
                     "marketing:data-deletion-requests:1",
                     "marketing:instagram-onboarding-paths:1",
+                    "marketing:primary-brand-identity:1",
                 }
                 if ledger is not None:
                     assert current_ledger == ledger

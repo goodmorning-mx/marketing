@@ -245,6 +245,28 @@ def list_connections(response: Response, identity=Depends(require_marketing_writ
     return {"configured": {"facebook": fb, "instagram": ig}, "instagram_methods": methods, "connections": connections}
 
 
+@router.get("/workspace/meta/connections/instagram-diagnostic")
+def instagram_permission_diagnostic(response: Response, identity=Depends(require_marketing_write), db: Session = Depends(get_db)):
+    """Return only the latest sanitized Page-linked Instagram permission rejection in DEV."""
+    response.headers["Cache-Control"] = "private, no-store"
+    if get_settings().app_env != "dev" or not meta_settings.operator_allowed(identity.email):
+        raise HTTPException(404, "Diagnostic not found.")
+    _require_active_owner(db, identity)
+    row = db.execute(text("""SELECT diagnostic_error_category, diagnostic_recognized_permissions,
+          diagnostic_unknown_count FROM meta_oauth_states
+        WHERE workspace_id=:workspace AND owner_user_id=:user AND platform='instagram'
+          AND onboarding_method='facebook_page' AND diagnostic_error_category IS NOT NULL
+        ORDER BY created_at DESC LIMIT 1"""),
+        {"workspace": identity.organization_id, "user": identity.user_id}).mappings().first()
+    if row is None:
+        raise HTTPException(404, "Diagnostic not found.")
+    return {
+        "error_category": row["diagnostic_error_category"],
+        "recognized": row["diagnostic_recognized_permissions"] or [],
+        "unknown_count": row["diagnostic_unknown_count"],
+    }
+
+
 @router.post("/workspace/meta/connections/{platform}/start")
 def start_oauth(platform: str, response: Response, identity=Depends(require_marketing_write), db: Session = Depends(get_db),
                 method: Literal["legacy", "unified", "facebook_page"] = "legacy"):
@@ -332,7 +354,32 @@ def complete_oauth(payload: OAuthCompletion, response: Response, identity=Depend
         response.headers["Cache-Control"] = "private, no-store"
         return {"platform": "facebook", "pages": [{"id": str(p["id"]), "name": p["name"][:255]} for p in pages], "state": payload.state}
     if method in instagram_onboarding.METHODS:
-        consent = instagram_onboarding.discover(_provider_json, method, client, secret, config, redirect_uri, payload.code)
+        try:
+            consent = instagram_onboarding.discover(_provider_json, method, client, secret, config, redirect_uri, payload.code)
+        except HTTPException as exc:
+            detail = exc.detail if isinstance(exc.detail, dict) else {}
+            diagnostic = detail.get("permission_diagnostic")
+            if (get_settings().app_env == "dev" and method == "facebook_page"
+                    and detail.get("code") == "permissions_unsupported" and isinstance(diagnostic, dict)):
+                allowed = instagram_onboarding.DIAGNOSTIC_PERMISSIONS
+                reported = diagnostic.get("recognized")
+                reported = reported if isinstance(reported, (list, tuple, set)) else []
+                recognized = sorted({name for name in reported
+                                     if isinstance(name, str) and name in allowed})
+                unknown_count = diagnostic.get("unknown_count")
+                if isinstance(unknown_count, int) and not isinstance(unknown_count, bool) and unknown_count >= 0:
+                    try:
+                        db.execute(text("""UPDATE meta_oauth_states SET diagnostic_error_category=:category,
+                              diagnostic_recognized_permissions=:recognized, diagnostic_unknown_count=:unknown_count
+                            WHERE state_digest=:digest AND workspace_id=:workspace AND owner_user_id=:user
+                              AND platform='instagram' AND onboarding_method='facebook_page'"""),
+                            {"category": "permissions_unsupported", "recognized": recognized,
+                             "unknown_count": unknown_count, "digest": state["state_digest"],
+                             "workspace": identity.organization_id, "user": identity.user_id})
+                        db.commit()
+                    except Exception:
+                        db.rollback()
+            raise
         _require_active_owner(db, identity)
         _lock_current_state(db, state["state_digest"], identity.organization_id, identity.user_id, payload.platform)
         db.execute(text("UPDATE meta_oauth_states SET pending_ciphertext=:pending WHERE state_digest=:digest"),

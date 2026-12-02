@@ -15,10 +15,74 @@ test('Channels mounts the real workspace connection controls', () => {
   assert.match(html, /data-inline-signin/);
   assert.match(html, /id="channels-signin-form"/);
   assert.match(html, /id="meta-integration-setup"[^>]*hidden/);
+  assert.match(html, /id="meta-operator-access-status"[^>]*role="status"[^>]*hidden/);
   assert.match(source, /facebook\.png/);
   assert.match(source, /instagram-gradient\.png/);
   assert.match(source, /\/workspace\/channels\/oauth\//);
   assert.match(source, /link\.href = "\/workspace\/connections-guide\/"/);
+});
+
+async function operatorAccess(statusCode, detail = {}) {
+  const accessStatus = {hidden: true, textContent: ''};
+  const setupStatus = {};
+  const panel = {
+    hidden: true,
+    querySelector(selector) {
+      const match = selector.match(/data-setup-status="([^"]+)"/);
+      return setupStatus[match?.[1]] ||= {textContent: ''};
+    },
+    scrollIntoView() {},
+  };
+  const events = {};
+  const host = {replaceChildren() {}};
+  const response = {
+    status: statusCode,
+    ok: statusCode >= 200 && statusCode < 300,
+    async json() { return this.ok ? {
+      client_id_present: true, client_secret_present: true,
+      facebook_ready: true, instagram_page_ready: true,
+    } : {detail}; },
+  };
+  vm.runInNewContext(source, {
+    window: {GMAuth: {identity: {email: 'TheSkyeWilson@gmail.com'}, async request() { return response; }}},
+    location: {search: '', hash: '#meta-integration-setup'},
+    document: {
+      documentElement: {lang: 'en'},
+      querySelector(selector) {
+        return {
+          '#meta-oauth-callback': null,
+          '#meta-connection-list': host,
+          '#meta-integration-setup': panel,
+          '#meta-operator-access-status': accessStatus,
+          '#meta-operator-form': null,
+          '#meta-connection-feedback': null,
+          '#channels-signin-form': null,
+        }[selector] ?? null;
+      },
+      addEventListener(name, callback) { (events[name] ||= []).push(callback); },
+    },
+    URLSearchParams,
+  });
+  await events['goodmarketing:account-ready'][0]();
+  return {accessStatus, panel, setupStatus};
+}
+
+test('operator access denial identifies the signed-in account without exposing settings', async () => {
+  const {accessStatus, panel} = await operatorAccess(403, {code: 'operator_not_designated'});
+  assert.equal(accessStatus.hidden, false);
+  assert.match(accessStatus.textContent, /TheSkyeWilson@gmail\.com/);
+  assert.match(accessStatus.textContent, /not designated/i);
+  assert.equal(panel.hidden, true);
+});
+
+test('eligible operator sees individual readiness indicators and secure setup panel', async () => {
+  const {accessStatus, panel, setupStatus} = await operatorAccess(200);
+  assert.equal(accessStatus.hidden, true);
+  assert.equal(panel.hidden, false);
+  assert.equal(setupStatus['client-id'].textContent, 'Ready');
+  assert.equal(setupStatus.secret.textContent, 'Ready');
+  assert.equal(setupStatus.facebook.textContent, 'Ready');
+  assert.equal(setupStatus.instagram.textContent, 'Ready');
 });
 
 function callback(search, platform, language = 'en') {

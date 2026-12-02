@@ -176,21 +176,47 @@
   });
 
   const operatorPanel = document.querySelector("#meta-integration-setup");
+  const operatorAccessStatus = document.querySelector("#meta-operator-access-status");
+  const operatorAccessMessages = {
+    operator_not_designated: (email) => t(`Signed in as ${email}. This account is not designated for DEV Meta setup.`, `Sesión iniciada como ${email}. Esta cuenta no está designada para configurar Meta en DEV.`),
+    operator_account_not_eligible: (email) => t(`Signed in as ${email}. The DEV operator account is inactive or lacks required account consent.`, `Sesión iniciada como ${email}. La cuenta operadora de DEV está inactiva o no tiene el consentimiento requerido.`),
+    setup_not_available: () => t("Meta setup is available only in the DEV environment.", "La configuración de Meta solo está disponible en el entorno DEV."),
+    session: () => t("Sign in again to check DEV Meta setup access.", "Inicia sesión de nuevo para comprobar el acceso a la configuración de Meta en DEV."),
+    unavailable: () => t("Could not check DEV Meta setup access. Retry after the service is available.", "No se pudo comprobar el acceso a la configuración de Meta en DEV. Vuelve a intentarlo cuando el servicio esté disponible."),
+  };
+  function showOperatorAccess(message) {
+    if (!operatorAccessStatus) return;
+    operatorAccessStatus.hidden = false;
+    operatorAccessStatus.textContent = message;
+  }
   async function loadOperatorSetup() {
     const auth = window.GMAuth;
     if (!auth?.identity || !operatorPanel) return;
+    const email = typeof auth.identity.email === "string" ? auth.identity.email : "your account";
     try {
       const response = await auth.request("/admin/meta-integration", { cache: "no-store" });
-      if (!response.ok) return;
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        const detail = data?.detail;
+        let code = typeof detail === "object" && detail ? detail.code : "";
+        if (response.status === 401) code = "session";
+        else if (response.status === 404) code = "setup_not_available";
+        const message = operatorAccessMessages[code]?.(email) || operatorAccessMessages.unavailable();
+        showOperatorAccess(message);
+        return;
+      }
       const state = await response.json();
       operatorPanel.hidden = false;
+      if (operatorAccessStatus) operatorAccessStatus.hidden = true;
       const value = (key, ready) => { operatorPanel.querySelector(`[data-setup-status="${key}"]`).textContent = ready ? t("Ready", "Listo") : t("Not ready", "No listo"); };
       value("client-id", state.client_id_present);
       value("secret", state.client_secret_present);
       value("facebook", state.facebook_ready);
       value("instagram", state.instagram_page_ready);
       if (location.hash === "#meta-integration-setup") operatorPanel.scrollIntoView({ block: "start" });
-    } catch { /* Keep the operator-only form hidden if access cannot be verified. */ }
+    } catch {
+      showOperatorAccess(operatorAccessMessages.unavailable());
+    }
   }
   const setupForm = document.querySelector("#meta-operator-form");
   if (setupForm) setupForm.addEventListener("submit", async (event) => {

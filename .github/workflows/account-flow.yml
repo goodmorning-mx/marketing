@@ -48,6 +48,8 @@ jobs:
       - name: Check scheduling and connection scripts
         run: |
           node --check frontend/auth.js
+          node --check frontend/workspace/onboarding/copy.js
+          node --check frontend/workspace/onboarding/setup.js
           node --check frontend/workspace/deliveries.js
           node --check frontend/workspace/meta-channels.js
           node --test frontend/tests/meta-channels.test.cjs

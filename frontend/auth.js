@@ -40,6 +40,9 @@
     document.documentElement.classList.remove('auth-pending');
     document.documentElement.classList.add('auth-ready');
     renderAccount(identity);
+    document.querySelectorAll('[data-owner-only]').forEach((node) => {
+      node.hidden = !identity.roles.includes('owner') || !identity.permissions.includes('marketing:write');
+    });
     document.querySelectorAll('[data-brand-name]').forEach((node) => node.textContent = profile.brand_name);
     document.querySelectorAll('[data-account-name]').forEach((node) => node.textContent = identity.name || identity.email);
     document.dispatchEvent(new CustomEvent('goodmarketing:account-ready', { detail: { identity, workspace: profile } }));

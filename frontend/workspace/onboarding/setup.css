@@ -1,0 +1,107 @@
+.onboarding { min-height: 100vh; }
+.onboarding .topbar { top: 0; }
+.onboarding .setup-main {
+  width: min(100%, 960px);
+  min-height: 0;
+  margin: 0 auto;
+  padding: clamp(24px, 5vw, 58px) clamp(16px, 4vw, 40px) 48px;
+}
+.setup-intro { align-items: flex-start; }
+.setup-exit { display: flex; align-items: center; min-height: 44px; }
+#setup-progress ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+#setup-progress li { min-width: 0; }
+#setup-progress button {
+  min-height: 44px;
+  padding: 6px 1px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  text-align: left;
+}
+#setup-progress [aria-current="step"] { border-color: var(--blue-soft); color: var(--ink); }
+.setup-toolbar, .setup-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+}
+.setup-toolbar { min-height: 54px; margin: 8px 0; }
+#setup-status { flex: 1 1 160px; margin: 0; color: var(--muted); font-size: .86rem; }
+.setup-panel { padding: clamp(16px, 4vw, 32px); }
+.setup-panel h2 { margin: 0 0 22px; font-size: clamp(1.3rem, 3vw, 1.7rem); }
+.setup-panel h3 { margin: 0; font-size: 1rem; }
+#setup-controls { display: grid; gap: 18px; }
+.setup-paths { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.setup-path {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-height: 128px;
+  padding: 20px;
+  border: 1px solid #5669ab;
+  border-radius: 12px;
+  background: #151d35;
+  text-align: left;
+  cursor: pointer;
+}
+.setup-path:hover, .setup-choice:hover { background: #202b4a; }
+.setup-path strong { font-size: 1.07rem; }
+.setup-path span, .setup-helper, .setup-saved-state { color: var(--muted); line-height: 1.5; }
+.setup-group { min-width: 0; margin: 0; padding: 0; border: 0; }
+.setup-group legend { margin-bottom: 10px; font-weight: 650; }
+.setup-choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.setup-choice {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid #455478;
+  border-radius: 8px;
+  background: #10192c;
+  cursor: pointer;
+}
+.setup-choice:has(input:checked) { border-color: #9aaaff; background: #233562; }
+.setup-choice input { width: 17px; height: 17px; accent-color: #9aaaff; }
+.setup-card { display: grid; gap: 14px; padding: 16px; border: 1px solid #394963; border-radius: 10px; }
+.setup-card img { width: 85px; height: 85px; object-fit: cover; border-radius: 8px; }
+.setup-card input[type="file"] { max-width: 100%; }
+.setup-card button, #setup-controls > button { justify-self: start; }
+.setup-range { display: grid; gap: 10px; }
+.setup-range input { width: min(100%, 350px); accent-color: #889aff; }
+.setup-range p { margin: 0; }
+.setup-actions { margin-top: 24px; }
+.setup-actions button:first-child { margin-right: auto; }
+.setup-actions button:disabled, .setup-chat-form button:disabled { opacity: .6; cursor: default; }
+#setup-direct { margin: 20px 0 0; }
+#setup-direct[open] #setup-controls { margin-top: 16px; }
+#setup-direct summary { width: fit-content; min-height: 44px; padding: 10px 0; cursor: pointer; color: #bec9ff; }
+#setup-appearance { margin-top: 20px; }
+#setup-appearance > summary { cursor: pointer; }
+.setup-thread { display: grid; gap: 10px; max-height: 320px; padding: 3px; overflow-y: auto; }
+.setup-message { max-width: min(100%, 56ch); width: fit-content; margin: 0; padding: 11px 14px; border-radius: 12px; background: #1b2846; white-space: pre-wrap; overflow-wrap: anywhere; }
+.setup-message.owner { justify-self: end; background: #263c72; }
+.setup-chat-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 8px; margin-top: 12px; }
+.setup-chat-form textarea { min-height: 57px; }
+.setup-review { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; align-items: start; border-top: 1px solid #394963; padding-top: 14px; }
+.setup-review ul { margin: 0; padding-left: 20px; overflow-wrap: anywhere; }
+.setup-review button { grid-column: 2; grid-row: 1 / span 2; }
+.setup-review-meta { margin: 0; }
+.onboarding [hidden] { display: none !important; }
+@media (max-width: 560px) {
+  .setup-paths { grid-template-columns: 1fr; }
+  .setup-path { min-height: 100px; }
+  #setup-progress ol { gap: 0 12px; }
+  #setup-progress button { font-size: .8rem; }
+  .setup-chat-form { grid-template-columns: 1fr; }
+  .setup-chat-form button { justify-self: start; }
+}

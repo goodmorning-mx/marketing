@@ -58,6 +58,7 @@
   const fontInput = document.querySelector("#font-files");
   const fontList = document.querySelector("#brand-font-list");
   const removePaletteButton = document.querySelector("#remove-custom-palette");
+  const onboarding = Boolean(form.closest("#setup-appearance"));
   let etag = null;
   let currentLogo = false;
   let removeLogo = false;
@@ -98,17 +99,15 @@
   }
 
   function setTemplate(templateKey, colors = null) {
-    const key = templateKey || "goodmarketing";
-    const button = [...document.querySelectorAll("[data-template-choice]")].find((item) => item.dataset.templateChoice === key);
-    if (!button) return;
-    templateColors = colors || button.dataset.colors.split(",");
+    const button = [...document.querySelectorAll("[data-template-choice]")].find((item) => item.dataset.templateChoice === templateKey);
+    templateColors = button ? colors || button.dataset.colors.split(",") : [];
     currentColors = templateColors;
     document.querySelectorAll("[data-template-choice]").forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
     const name = document.querySelector("#template-preview-name");
     const tone = document.querySelector("#template-preview-tone");
     const swatch = document.querySelector("#template-preview-swatch");
-    if (name) name.textContent = button.dataset.templateName;
-    if (tone) tone.textContent = button.dataset[`tone${language() === "es" ? "Es" : "En"}`];
+    if (name) name.textContent = button?.dataset.templateName || (language() === "es" ? "Sin paleta seleccionada" : "No palette selected");
+    if (tone) tone.textContent = button?.dataset[`tone${language() === "es" ? "Es" : "En"}`] || "";
     paintTemplateSwatch(swatch, templateColors);
     if (paletteSource === "template") { effectiveColors = templateColors; paintSwatches(paletteSwatches, templateColors); }
   }
@@ -231,7 +230,7 @@
     if (!nextEtag) throw new Error("Saved asset version is missing.");
     etag = nextEtag;
     const assets = data.assets;
-    setTemplate(assets?.template_key || "goodmarketing", assets?.template_colors);
+    setTemplate(assets ? assets.template_key : onboarding ? null : "goodmarketing", assets?.template_colors);
     paletteSource = assets?.palette_source || "template";
     customPalette = assets?.custom_palette || null;
     effectiveColors = assets?.colors || templateColors;
@@ -276,7 +275,9 @@
     const file = logoInput?.files?.[0];
     const logoAction = removeLogo ? "remove" : file ? "replace" : "keep";
     const selected = [...document.querySelectorAll("[data-template-choice]")].find((button) => button.getAttribute("aria-pressed") === "true");
-    const payload = { template_key: selected?.dataset.templateChoice || null, logo_action: logoAction };
+    const payload = selected
+      ? { template_key: selected.dataset.templateChoice, logo_action: logoAction }
+      : { leave_template_unset: true, logo_action: logoAction };
     try {
       payload.palette_source = paletteSource;
       payload.palette_action = paletteDraft ? "replace" : customPalette?._remove ? "remove" : "keep";
@@ -313,6 +314,7 @@
       const data = await result.json();
       if (!data.assets || !result.headers.get("ETag")) throw new Error("Saved asset response is incomplete.");
       etag = result.headers.get("ETag");
+      document.dispatchEvent(new CustomEvent("goodmarketing:brand-assets-saved", { detail: { assets: data.assets } }));
       paletteSource = data.assets.palette_source || "template";
       customPalette = data.assets.custom_palette || null;
       paletteDraft = null;
@@ -324,7 +326,7 @@
       if (removePaletteButton) removePaletteButton.hidden = !customPalette;
       fontState = (data.assets.fonts || []).map((font) => ({ ...font, action: "keep" }));
       drawFonts();
-      setTemplate(data.assets.template_key || "goodmarketing", data.assets.template_colors);
+      setTemplate(data.assets.template_key, data.assets.template_colors);
       effectiveColors = data.assets.colors || templateColors;
       paintEffectiveColors();
       removeLogo = false;
@@ -403,7 +405,7 @@
     setFileName();
     if (paletteName) paletteName.textContent = paletteDraft?.filename || customPalette?.filename || (language() === "es" ? "Ninguna paleta seleccionada" : "No palette selected");
     const selected = [...document.querySelectorAll("[data-template-choice]")].find((button) => button.getAttribute("aria-pressed") === "true");
-    if (selected) setTemplate(selected.dataset.templateChoice, templateColors);
+    setTemplate(selected?.dataset.templateChoice, templateColors);
     paintEffectiveColors();
     drawFonts();
     if (!logoPreview.hidden) logoPreview.alt = logoInput?.files?.[0]

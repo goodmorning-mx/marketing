@@ -59,7 +59,7 @@
       if (chosen && !workspaces.some((workspace) => workspace.organization_id === chosen)) throw new Error();
       const response = await fetch(api + '/auth/session/login', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...credentials, ...(chosen ? { organization_id: chosen } : {}) }) });
       if (!response.ok) throw new Error();
-      location.replace(next || '/workspace/');
+      location.replace(next || (query.has('registered') ? '/workspace/onboarding/' : '/workspace/'));
     } catch { notice.textContent = messages.failed[lang()]; button.disabled = false; }
   });
 })();

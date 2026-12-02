@@ -13,6 +13,10 @@ METHODS = ("unified", "facebook_page")
 INSTAGRAM_SCOPES = {"instagram_basic", "instagram_content_publish", "instagram_manage_insights"}
 PAGE_SCOPES = {"pages_show_list", "pages_read_engagement"}
 DEFAULT_SCOPES = {"public_profile"}
+# Meta may include the existing Facebook Page grant in the token inspection
+# response for Page-linked Instagram authorization. This is safe to inherit only
+# when the caller proves the same workspace already has that connected grant.
+FACEBOOK_PAGE_INHERITED_SCOPES = {"pages_manage_posts"}
 # These names may be reported to the DEV operator. They are still rejected.
 DIAGNOSTIC_PERMISSIONS = {
     "ads_management", "ads_read", "business_management", "email", "instagram_manage_comments",
@@ -75,7 +79,7 @@ def _expiry(debug, field):
     return expiry
 
 
-def _inspect(fetch, access, client, secret, expected, method):
+def _inspect(fetch, access, client, secret, expected, method, inherited_scopes=()):
     debug = graph(fetch, "debug_token", input_token=access, bearer=f"{client}|{secret}").get("data")
     if not isinstance(debug, dict) or debug.get("is_valid") is not True or str(debug.get("app_id")) != client:
         raise HTTPException(400, "Meta did not return authorization for this configuration.")
@@ -83,7 +87,8 @@ def _inspect(fetch, access, client, secret, expected, method):
     if not isinstance(scopes, list) or any(not isinstance(scope, str) for scope in scopes) or not expected.issubset(scopes):
         raise HTTPException(400, {"code": "permissions_missing", "message": "Required Instagram permissions were not granted."})
     # Reject scopes beyond the user's approved Instagram and Page access.
-    extras = set(scopes) - expected - DEFAULT_SCOPES
+    inherited = set(inherited_scopes) & FACEBOOK_PAGE_INHERITED_SCOPES if method == "facebook_page" else set()
+    extras = set(scopes) - expected - DEFAULT_SCOPES - inherited
     if extras:
         detail = {"code": "permissions_unsupported", "message": "The Instagram configuration requested an unsupported permission."}
         if method == "facebook_page" and get_settings().app_env == "dev":
@@ -107,7 +112,7 @@ def _inspect(fetch, access, client, secret, expected, method):
     return sorted(expected), min(expiries, default=None), restrictions
 
 
-def discover(fetch, method, client, secret, config, redirect, code):
+def discover(fetch, method, client, secret, config, redirect, code, inherited_scopes=()):
     if method not in METHODS:
         raise HTTPException(400, "Unsupported Instagram authorization method.")
     expected = INSTAGRAM_SCOPES | (PAGE_SCOPES if method == "facebook_page" else set())
@@ -116,7 +121,7 @@ def discover(fetch, method, client, secret, config, redirect, code):
     if method == "facebook_page":
         access = token(graph(fetch, "oauth/access_token", grant_type="fb_exchange_token",
                              client_id=client, client_secret=secret, fb_exchange_token=access))
-    scopes, expires, restrictions = _inspect(fetch, access, client, secret, expected, method)
+    scopes, expires, restrictions = _inspect(fetch, access, client, secret, expected, method, inherited_scopes)
     credentials = {"config_id": config}
     if method == "unified":
         business = identifier(graph(fetch, "me", bearer=access, fields="client_business_id").get("client_business_id"))

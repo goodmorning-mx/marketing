@@ -288,8 +288,11 @@ def test_facebook_does_not_request_unapproved_insights_scope(meta_stack, monkeyp
 
 def test_instagram_graph_paths_are_isolated_and_require_disconnect_to_switch(meta_stack, monkeypatch):
     from datetime import datetime, timezone
+    from types import SimpleNamespace
 
     engine, owner, other, workspace, _ = meta_stack
+    monkeypatch.setattr(meta, "get_settings", lambda: SimpleNamespace(
+        app_env="dev", allowed_origins={"https://dev.marketing.goodmorning.mx"}))
     monkeypatch.setenv("META_IG_UNIFIED_LOGIN_CONFIG_ID", "ci-unified")
     monkeypatch.setenv("META_IG_PAGE_LOGIN_CONFIG_ID", "ci-linked-page")
     monkeypatch.delenv("META_IG_UNIFIED_MINIMAL_SCOPES_CONFIRMED", raising=False)
@@ -300,6 +303,12 @@ def test_instagram_graph_paths_are_isolated_and_require_disconnect_to_switch(met
     now = datetime.now(timezone.utc)
     expires = int(now.timestamp()) + 3600
     mode = "unified"
+    with engine.begin() as db:
+        db.execute(text("""INSERT INTO platform_connections
+          (workspace_id, platform, remote_account_id, name, status, token_ciphertext, scopes)
+          VALUES (:workspace, 'facebook', '801', 'GoodMarketing', 'connected', :token, :scopes)"""),
+          {"workspace": workspace, "token": meta._seal({"access_token": "preserved-facebook-token"}),
+           "scopes": list(meta.FB_SCOPES)})
     def provider(url, data=None, *, bearer=None):
         parsed = urlsplit(url)
         assert parsed.hostname == "graph.facebook.com"
@@ -312,7 +321,7 @@ def test_instagram_graph_paths_are_isolated_and_require_disconnect_to_switch(met
             assert bearer == "ci-facebook-app|ci-facebook-secret" and "access_token" not in query
             scopes = list(meta.instagram_onboarding.INSTAGRAM_SCOPES)
             if mode == "facebook_page":
-                scopes += list(meta.instagram_onboarding.PAGE_SCOPES)
+                scopes += [*meta.instagram_onboarding.PAGE_SCOPES, "pages_manage_posts"]
             return {"data": {"app_id": "ci-facebook-app", "is_valid": True, "scopes": scopes, "expires_at": expires,
                              "type": "SYSTEM_USER" if mode == "unified" else "USER"}}
         if path == "me" and mode == "unified":
@@ -366,11 +375,14 @@ def test_instagram_graph_paths_are_isolated_and_require_disconnect_to_switch(met
     second = authorize(mode, "124")
     assert owner.post(base + "/instagram/accounts", headers=ORIGIN_HEADERS, json=second).status_code == 200
     with engine.begin() as db:
-        row = db.execute(text("SELECT * FROM platform_connections WHERE workspace_id=:workspace"), {"workspace": workspace}).mappings().one()
+        row = db.execute(text("SELECT * FROM platform_connections WHERE workspace_id=:workspace AND platform='instagram'"), {"workspace": workspace}).mappings().one()
         assert row["onboarding_method"] == mode and "synthetic-page" not in row["token_ciphertext"]
         assert meta.open_publish_token(row, now) == "synthetic-page"
         assert meta.open_publish_token(row, now, purpose="insights_token") == "synthetic-facebook_page"
         assert meta.refresh_publish_token(row, now) is None
+        facebook = db.execute(text("SELECT status, remote_account_id FROM platform_connections WHERE workspace_id=:workspace AND platform='facebook'"),
+                              {"workspace": workspace}).mappings().one()
+        assert facebook == {"status": "connected", "remote_account_id": "801"}
         db.execute(text("UPDATE platform_connections SET token_expires_at=now()-interval '1 second' WHERE id=:id"), {"id": row["id"]})
     assert owner.get(base).json()["connections"][0]["status"] == "reconnect_required"
     third = authorize(mode, "124")

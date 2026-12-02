@@ -56,8 +56,10 @@ def test_base_migrations_run_without_auth_and_runtime_auth_migrations_apply_late
         assert versions == {
             "marketing:adapters-models:189869c", "demo-requests:1",
             "marketing:strategy-fields:1", "marketing:primary-brand-brief:1",
+            "marketing:meta-integration-settings:1",
         }
         assert {"brands", "campaigns", "content_items", "platform_connections", "publish_jobs", "demo_requests"} <= tables
+        assert "goodmarketing_meta_integration_config" in tables
         assert {"gm_auth_users", "goodmarketing_invitations", "goodmarketing_email_verifications",
                 "goodmarketing_account_limits", "goodmarketing_dev_enrollment"}.isdisjoint(tables)
 
@@ -228,6 +230,7 @@ def test_existing_adapters_schema_keeps_rows_and_gains_missing_fields(monkeypatc
                     "marketing:instagram-onboarding-paths:1",
                     "marketing:primary-brand-identity:1",
                     "marketing:analytics-period-ranges:1",
+                    "marketing:meta-integration-settings:1",
                 }
                 if ledger is not None:
                     assert current_ledger == ledger

@@ -24,6 +24,7 @@ from psycopg.rows import dict_row
 from app.account_email import AccountEmail
 from app.config import get_settings
 from app import data_deletion, self_service
+from app import meta_settings
 from app.brand_assets import MAX_OUTPUT_BYTES, decode_logo
 from app.brand_fonts import validate_font
 from app.brand_palette import MAX_PALETTE_BYTES, parse_gpl
@@ -117,7 +118,7 @@ app.include_router(create_auth_router(_LazyAuthService()))
 
 @app.exception_handler(RequestValidationError)
 async def redact_auth_validation(request: Request, exc: RequestValidationError):
-    if request.url.path.startswith(("/auth/", "/workspace/meta/connections")):
+    if request.url.path.startswith(("/auth/", "/workspace/meta/connections", "/admin/meta-integration")):
         return JSONResponse(status_code=422, content={"detail": "Invalid account request."},
                             headers={"Cache-Control": "no-store"})
     return await request_validation_exception_handler(request, exc)
@@ -258,6 +259,7 @@ def startup_database():
                 ("demo-requests:1", "003_demo_requests.sql"),
                 ("marketing:strategy-fields:1", "004_marketing_strategy_fields.sql"),
                 ("marketing:primary-brand-brief:1", "006_primary_brand_brief.sql"),
+                ("marketing:meta-integration-settings:1", "022_meta_integration_settings.sql"),
             ]
             if os.getenv("AUTH_JWT_SECRET"):
                 migrations.insert(0, ("gm-auth:0.1.5", lambda: gm_auth_metadata.create_all(schema_engine)))
@@ -1797,3 +1799,50 @@ def update_demo_request(request_id: uuid.UUID, update: RequestUpdate, _admin: st
         if row is None:
             raise HTTPException(status_code=404, detail="Request not found.")
     return row
+
+
+class MetaIntegrationInput(BaseModel):
+    client_id: str = Field(min_length=1, max_length=64)
+    client_secret: str = Field(min_length=1, max_length=512)
+    fb_config_id: str = Field(min_length=1, max_length=64)
+    ig_page_config_id: str = Field(min_length=1, max_length=64)
+    fb_redirect_uri: str = Field(min_length=1, max_length=512)
+    ig_redirect_uri: str = Field(min_length=1, max_length=512)
+
+
+def _meta_setup_operator(request: Request, identity: AuthIdentity, db: Session) -> None:
+    if settings.app_env != "dev":
+        raise HTTPException(status_code=404, detail="Not found.")
+    require_allowed_origin(request)
+    if not meta_settings.operator_allowed(identity.email):
+        raise HTTPException(status_code=403, detail="Meta integration setup is not permitted.")
+    # A Marketing identity is accepted only if it was provisioned through the
+    # verified account flow or the one-time DEV enrollment and remains active.
+    verified = db.scalar(text("""SELECT 1 FROM gm_auth_users u
+        JOIN goodmarketing_account_consents c ON c.user_id=u.id
+        WHERE u.id=:user AND lower(u.email)=:email AND u.is_active"""),
+        {"user": identity.user_id, "email": identity.email.lower() if identity.email else ""})
+    if not verified:
+        raise HTTPException(status_code=403, detail="Meta integration setup is not permitted.")
+
+
+@app.get("/admin/meta-integration")
+def read_meta_integration(request: Request, response: Response,
+                          identity: AuthIdentity = Depends(current_customer),
+                          db: Session = Depends(get_db)):
+    _meta_setup_operator(request, identity, db)
+    response.headers["Cache-Control"] = "no-store"
+    return meta_settings.status(db)
+
+
+@app.put("/admin/meta-integration")
+def save_meta_integration(payload: MetaIntegrationInput, request: Request, response: Response,
+                          identity: AuthIdentity = Depends(current_customer),
+                          db: Session = Depends(get_db)):
+    _meta_setup_operator(request, identity, db)
+    meta_settings.save(db, client_id=payload.client_id, client_secret=payload.client_secret,
+                       fb_config_id=payload.fb_config_id, ig_page_config_id=payload.ig_page_config_id,
+                       fb_redirect_uri=payload.fb_redirect_uri, ig_redirect_uri=payload.ig_redirect_uri)
+    db.commit()
+    response.headers["Cache-Control"] = "no-store"
+    return meta_settings.status(db)

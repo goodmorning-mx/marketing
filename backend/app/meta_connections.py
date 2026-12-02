@@ -16,18 +16,14 @@ from sqlalchemy.orm import Session
 
 from app import instagram_onboarding
 from app.adapters import require_marketing_write
-from app.analytics import analytics_configured
 from app.config import get_settings
 from app.database import get_db
 from app.publish_jobs import active_owner
+from app import meta_settings
 
 router = APIRouter()
 GRAPH_VERSION = "v27.0"
-FB_SCOPES = (
-    "pages_show_list", "pages_manage_posts", "pages_read_engagement",
-    "pages_manage_metadata", "pages_messaging",
-)
-FB_INSIGHTS_SCOPE = "read_insights"
+FB_SCOPES = ("pages_show_list", "pages_manage_posts", "pages_read_engagement")
 IG_SCOPES = ("instagram_business_basic", "instagram_business_content_publish", "instagram_business_manage_insights")
 MAX_PROVIDER_RESPONSE = 256 * 1024
 
@@ -38,13 +34,7 @@ class _NoRedirect(HTTPRedirectHandler):
 
 
 def _cipher() -> Fernet:
-    key = os.getenv("META_TOKEN_ENCRYPTION_KEY", "")
-    if not key:
-        raise HTTPException(503, {"code": "setup_unavailable", "message": "Meta credential encryption is not configured."})
-    try:
-        return Fernet(key.encode())
-    except (ValueError, TypeError) as exc:
-        raise HTTPException(503, {"code": "setup_unavailable", "message": "Meta credential encryption is not configured."}) from exc
+    return meta_settings.token_fernet()
 
 
 def _seal(value: dict) -> str:
@@ -133,19 +123,24 @@ def _instagram_short_data(payload: dict) -> dict:
     return rows[0]
 
 
-def _credentials(platform: str, method: str = "legacy"):
+def _credentials(platform: str, method: str = "legacy", db: Session | None = None):
     graph_login = platform == "facebook" or method in instagram_onboarding.METHODS
-    client_id = os.getenv("META_CLIENT_ID" if graph_login else "META_IG_CLIENT_ID", "")
-    client_secret = os.getenv("META_CLIENT_SECRET" if graph_login else "META_IG_CLIENT_SECRET", "")
-    redirect_uri = os.getenv("META_REDIRECT_URI" if platform == "facebook" else "META_IG_REDIRECT_URI", "")
+    if graph_login and db is not None:
+        shared = meta_settings.resolve(db)
+        client_id, client_secret = shared.client_id, shared.client_secret
+        redirect_uri = shared.fb_redirect_uri if platform == "facebook" else shared.ig_redirect_uri
+    else:
+        client_id = os.getenv("META_CLIENT_ID" if graph_login else "META_IG_CLIENT_ID", "")
+        client_secret = os.getenv("META_CLIENT_SECRET" if graph_login else "META_IG_CLIENT_SECRET", "")
+        redirect_uri = os.getenv("META_REDIRECT_URI" if platform == "facebook" else "META_IG_REDIRECT_URI", "")
     if platform == "facebook":
-        config_id = os.getenv("META_FB_LOGIN_CONFIG_ID", "")
+        config_id = shared.fb_config_id if graph_login and db is not None else os.getenv("META_FB_LOGIN_CONFIG_ID", "")
     elif method == "unified":
         config_id = os.getenv("META_IG_UNIFIED_LOGIN_CONFIG_ID", "")
         if os.getenv("META_IG_UNIFIED_MINIMAL_SCOPES_CONFIRMED") != "true":
             raise HTTPException(503, {"code": "setup_unavailable", "message": "Instagram Unified Login permissions are not configured."})
     elif method == "facebook_page":
-        config_id = os.getenv("META_IG_PAGE_LOGIN_CONFIG_ID", "")
+        config_id = shared.ig_page_config_id if db is not None else os.getenv("META_IG_PAGE_LOGIN_CONFIG_ID", "")
     else:
         config_id = ""
     if not client_id or not client_secret or not redirect_uri or (graph_login and not config_id):
@@ -195,9 +190,9 @@ def _workspace_platform_lock(db: Session, workspace: str, platform: str):
     db.execute(text("SELECT pg_advisory_xact_lock(hashtext(:key)::bigint)"), {"key": f"meta-connection:{workspace}:{platform}"})
 
 
-def _secure_redirect(platform: str, method: str = "legacy") -> bool:
+def _secure_redirect(platform: str, method: str = "legacy", db: Session | None = None) -> bool:
     try:
-        _credentials(platform, method)
+        _credentials(platform, method, db)
     except HTTPException:
         return False
     return True
@@ -234,9 +229,9 @@ def list_connections(response: Response, identity=Depends(require_marketing_writ
     rows = db.execute(text("""SELECT id, platform, remote_account_id, name, status, scopes, token_expires_at, generation, onboarding_method
       FROM platform_connections WHERE workspace_id=:workspace ORDER BY platform"""), {"workspace": identity.organization_id}).mappings().all()
     encryption = _encryption_configured()
-    fb = encryption and bool(os.getenv("META_FB_LOGIN_CONFIG_ID")) and _secure_redirect("facebook")
-    methods = {method: encryption and _secure_redirect("instagram", method) for method in instagram_onboarding.METHODS}
-    ig = any(methods.values()) or (encryption and _secure_redirect("instagram"))
+    fb = encryption and _secure_redirect("facebook", db=db)
+    methods = {method: encryption and _secure_redirect("instagram", method, db) for method in instagram_onboarding.METHODS}
+    ig = any(methods.values()) or (encryption and _secure_redirect("instagram", db=db))
     connections = []
     now = datetime.now(timezone.utc)
     for row in rows:
@@ -256,7 +251,7 @@ def start_oauth(platform: str, response: Response, identity=Depends(require_mark
     if platform not in ("facebook", "instagram") or (platform == "facebook" and method != "legacy"):
         raise HTTPException(404, "Unknown platform.")
     _require_active_owner(db, identity)
-    client_id, _, redirect_uri, config_id = _credentials(platform, method)
+    client_id, _, redirect_uri, config_id = _credentials(platform, method, db)
     _cipher()
     now = datetime.now(timezone.utc)
     db.execute(text("DELETE FROM meta_oauth_states WHERE expires_at < :now"), {"now": now})
@@ -275,8 +270,6 @@ def start_oauth(platform: str, response: Response, identity=Depends(require_mark
             raise HTTPException(409, {"code": "connection_conflict", "message": "Disconnect the current Instagram account before changing sign-in method."})
     state = secrets.token_urlsafe(32)
     scopes = FB_SCOPES if platform == "facebook" else IG_SCOPES
-    if platform == "facebook" and analytics_configured():
-        scopes = (*scopes, FB_INSIGHTS_SCOPE)
     db.execute(text("""INSERT INTO meta_oauth_states(state_digest, workspace_id, owner_user_id, platform, expires_at, onboarding_method)
       VALUES (:digest,:workspace,:user,:platform,:expires,:method)"""), {"digest": hashlib.sha256(state.encode()).hexdigest(),
       "workspace": identity.organization_id, "user": identity.user_id, "platform": platform, "expires": now + timedelta(minutes=10), "method": method})
@@ -305,15 +298,15 @@ def complete_oauth(payload: OAuthCompletion, response: Response, identity=Depend
     _require_active_owner(db, identity)
     state = _state_row(db, payload.state, identity.organization_id, identity.user_id, payload.platform)
     method = state["onboarding_method"]
-    client, secret, redirect_uri, config = _credentials(payload.platform, method)
+    client, secret, redirect_uri, config = _credentials(payload.platform, method, db)
     _cipher()
     db.execute(text("UPDATE meta_oauth_states SET consumed_at=now() WHERE state_digest=:digest"), {"digest": state["state_digest"]})
     db.commit()  # The authorization code is burned even if any provider operation fails.
     token_host = "graph.facebook.com" if payload.platform == "facebook" else "api.instagram.com"
     if payload.platform == "facebook":
-        short = _provider_json(f"https://{token_host}/{GRAPH_VERSION}/oauth/access_token?" + urlencode({"client_id": os.getenv("META_CLIENT_ID"), "client_secret": secret, "redirect_uri": redirect_uri, "code": payload.code}))
+        short = _provider_json(f"https://{token_host}/{GRAPH_VERSION}/oauth/access_token?" + urlencode({"client_id": client, "client_secret": secret, "redirect_uri": redirect_uri, "code": payload.code}))
         short_token = _provider_token(short)
-        token = _provider_json(f"https://{token_host}/{GRAPH_VERSION}/oauth/access_token?" + urlencode({"grant_type": "fb_exchange_token", "client_id": os.getenv("META_CLIENT_ID"), "client_secret": secret, "fb_exchange_token": short_token}))
+        token = _provider_json(f"https://{token_host}/{GRAPH_VERSION}/oauth/access_token?" + urlencode({"grant_type": "fb_exchange_token", "client_id": client, "client_secret": secret, "fb_exchange_token": short_token}))
         access = _provider_token(token)
         graph = f"https://{token_host}/{GRAPH_VERSION}"
         permissions = _provider_json(graph + "/me/permissions", bearer=access).get("data", [])
@@ -322,6 +315,8 @@ def complete_oauth(payload: OAuthCompletion, response: Response, identity=Depend
         granted = {item.get("permission") for item in permissions if item.get("status") == "granted"}
         if not set(FB_SCOPES).issubset(granted):
             raise HTTPException(400, {"code": "permissions_missing", "message": "Required Facebook Page permissions were not granted."})
+        if not granted.issubset(set(FB_SCOPES) | {"public_profile"}):
+            raise HTTPException(400, {"code": "permissions_unsupported", "message": "The Facebook configuration requested an unsupported permission."})
         pages = instagram_onboarding.bounded_assets(_provider_json, "me/accounts", access, "id,name,access_token,tasks")
         pages = [p for p in pages if instagram_onboarding.identifier(p.get("id")) and isinstance(p.get("name"), str)
                  and p["name"].strip() and isinstance(p.get("access_token"), str)
@@ -329,10 +324,10 @@ def complete_oauth(payload: OAuthCompletion, response: Response, identity=Depend
                  and isinstance(p.get("tasks"), list)
                  and {"CREATE_CONTENT", "MESSAGING"}.issubset(t for t in p["tasks"] if isinstance(t, str))]
         if not pages:
-            raise HTTPException(400, {"code": "no_eligible_asset", "message": "No eligible Page with content and messaging access was shared."})
+            raise HTTPException(400, {"code": "no_eligible_asset", "message": "No eligible Page with content publishing and messaging access was shared."})
         _require_active_owner(db, identity)
         _lock_current_state(db, state["state_digest"], identity.organization_id, identity.user_id, payload.platform)
-        db.execute(text("UPDATE meta_oauth_states SET pending_ciphertext=:pending WHERE state_digest=:digest AND consumed_at IS NOT NULL AND invalidated_at IS NULL"), {"pending": _seal({"pages": pages, "read_insights": FB_INSIGHTS_SCOPE in granted}), "digest": state["state_digest"]})
+        db.execute(text("UPDATE meta_oauth_states SET pending_ciphertext=:pending WHERE state_digest=:digest AND consumed_at IS NOT NULL AND invalidated_at IS NULL"), {"pending": _seal({"pages": pages}), "digest": state["state_digest"]})
         db.commit()
         response.headers["Cache-Control"] = "private, no-store"
         return {"platform": "facebook", "pages": [{"id": str(p["id"]), "name": p["name"][:255]} for p in pages], "state": payload.state}
@@ -379,8 +374,6 @@ def select_page(payload: PageSelection, response: Response, identity=Depends(req
     if page is None:
         raise HTTPException(400, {"code": "asset_not_authorized", "message": "Selected Page was not consented for this workspace."})
     scopes = list(FB_SCOPES)
-    if consent.get("read_insights"):
-        scopes.append(FB_INSIGHTS_SCOPE)
     return _save_connection(db, response, identity.organization_id, "facebook", page["id"],
                             page.get("name", "Facebook Page"), page["access_token"], scopes, None,
                             row["state_digest"], page_can_analyze="ANALYZE" in page.get("tasks", []))
@@ -394,7 +387,7 @@ def select_instagram(payload: InstagramSelection, response: Response,
     method = row["onboarding_method"]
     if method not in instagram_onboarding.METHODS:
         raise HTTPException(400, {"code": "asset_not_authorized", "message": "This Instagram account was not authorized."})
-    _, _, _, config = _credentials("instagram", method)
+    _, _, _, config = _credentials("instagram", method, db)
     consent = _open(row["pending_ciphertext"])
     selected = consent["choices"].get(payload.account_id)
     if not selected or selected["credentials"]["config_id"] != config:

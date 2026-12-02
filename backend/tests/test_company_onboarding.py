@@ -190,19 +190,26 @@ def test_staff_controls_independent_caps_and_chat_enforces_them(onboarding_clien
         assert len(calls) == 1
         assert staff.get(url, auth=credentials).json()["used_generations"] == 1
 
+        raised = staff.put(url, auth=credentials, json={"monthly_generation_cap": 2})
+        assert raised.status_code == 200, raised.text
+        assert raised.json()["used_generations"] == 1
+        resumed = first.post(chat_path, headers=headers, json={"revision": 2, "message": "Hello again"})
+        assert resumed.status_code == 200, resumed.text
+        assert staff.get(url, auth=credentials).json()["used_generations"] == 2
+
         other = second.post(chat_path, headers=headers, json={"revision": 1, "message": "Hola"})
         assert other.status_code == 200, other.text
-        assert len(calls) == 2
+        assert len(calls) == 3
         other_usage = staff.get(other_url, auth=credentials).json()
         assert other_usage["monthly_generation_cap"] is None
         assert other_usage["used_generations"] == 1
 
-        draft = updated.json()["draft"]
+        draft = resumed.json()["draft"]
         draft.update(mode="guided", name="Manual name")
-        edited = first.put("/workspace/onboarding", headers=headers, json={"revision": 2, "draft": draft})
+        edited = first.put("/workspace/onboarding", headers=headers, json={"revision": 3, "draft": draft})
         assert edited.status_code == 200, edited.text
         assert edited.json()["draft"]["name"] == "Manual name"
         uncapped = staff.put(url, auth=credentials, json={"monthly_generation_cap": None})
         assert uncapped.status_code == 200, uncapped.text
         assert uncapped.json()["monthly_generation_cap"] is None
-        assert uncapped.json()["used_generations"] == 1
+        assert uncapped.json()["used_generations"] == 2

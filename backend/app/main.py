@@ -24,7 +24,7 @@ from psycopg.rows import dict_row
 from app.account_email import AccountEmail
 from app.config import get_settings
 from app import data_deletion, self_service
-from app import meta_settings, onboarding, onboarding_assistant
+from app import meta_settings, onboarding, onboarding_assistant, onboarding_quota
 from app.brand_assets import MAX_OUTPUT_BYTES, decode_logo
 from app.brand_fonts import validate_font
 from app.brand_palette import MAX_PALETTE_BYTES, parse_gpl
@@ -285,6 +285,7 @@ def startup_database():
                     ("marketing:analytics-period-ranges:1", "021_analytics_period_ranges.sql"),
                     ("marketing:company-onboarding:1", "023_company_onboarding.sql"),
                     ("marketing:onboarding-usage:1", "024_onboarding_usage.sql"),
+                    ("marketing:onboarding-usage-limits:1", "025_onboarding_usage_limits.sql"),
                 ))
             for version, migration in migrations:
                 found = connection.execute("SELECT 1 FROM goodmarketing_schema_migrations WHERE version = %s", (version,)).fetchone()
@@ -1670,6 +1671,32 @@ def write_brand_brief(payload: BrandBriefInput, request: Request, response: Resp
     response.headers["ETag"] = _brief_etag(identity.organization_id, saved)
     response.headers["Cache-Control"] = "private, no-store"
     return {"brief": saved}
+
+
+class OnboardingQuotaInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    monthly_generation_cap: int | None = Field(strict=True, ge=0, le=2_147_483_647)
+
+
+@app.get("/admin/workspaces/{organization_id}/ai-usage")
+def read_workspace_ai_usage(
+    response: Response,
+    organization_id: str = Path(min_length=1, max_length=128),
+    _staff: str = Depends(require_staff),
+):
+    response.headers["Cache-Control"] = "private, no-store"
+    return onboarding_quota.read_quota(organization_id)
+
+
+@app.put("/admin/workspaces/{organization_id}/ai-usage")
+def set_workspace_ai_usage_cap(
+    payload: OnboardingQuotaInput,
+    response: Response,
+    organization_id: str = Path(min_length=1, max_length=128),
+    _staff: str = Depends(require_staff),
+):
+    response.headers["Cache-Control"] = "private, no-store"
+    return onboarding_quota.set_quota(organization_id, payload.monthly_generation_cap)
 
 
 @app.get("/workspace/onboarding")

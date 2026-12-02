@@ -16,6 +16,7 @@ from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.onboarding import TONES, OnboardingDraft, read_draft, require_owner, save_draft
+from app.onboarding_quota import generation_slot
 from app.onboarding_usage import ObservedUsage, record_usage
 
 DEFAULT_MODEL = "nvidia/nemotron-3.5-super-vl:free"
@@ -220,21 +221,22 @@ def router(current_customer):
     @routes.post("/workspace/onboarding/chat")
     def chat(payload: ChatInput, response: Response, identity=Depends(current_customer)):
         require_owner(identity)
-        record = read_draft(identity.organization_id)
-        draft = OnboardingDraft.model_validate(record["draft"])
-        if record["revision"] != payload.revision or draft.mode != "chat" or draft.step >= 4 or draft.complete:
-            raise HTTPException(status_code=412, detail="The onboarding draft changed. Reload before retrying.")
-        reply, model = ask_assistant(
-            draft_context(draft, record.get("primary_brand")),
-            payload.message,
-            payload.previous_question,
-            on_completion=partial(record_usage, identity.organization_id, identity.user_id),
-        )
-        try:
-            updated = apply_reply(draft, reply)
-        except ValueError as exc:
-            raise HTTPException(status_code=503, detail="The assistant returned an invalid update.") from exc
-        saved = save_draft(identity.organization_id, payload.revision, updated)
+        with generation_slot(identity.organization_id):
+            record = read_draft(identity.organization_id)
+            draft = OnboardingDraft.model_validate(record["draft"])
+            if record["revision"] != payload.revision or draft.mode != "chat" or draft.step >= 4 or draft.complete:
+                raise HTTPException(status_code=412, detail="The onboarding draft changed. Reload before retrying.")
+            reply, model = ask_assistant(
+                draft_context(draft, record.get("primary_brand")),
+                payload.message,
+                payload.previous_question,
+                on_completion=partial(record_usage, identity.organization_id, identity.user_id),
+            )
+            try:
+                updated = apply_reply(draft, reply)
+            except ValueError as exc:
+                raise HTTPException(status_code=503, detail="The assistant returned an invalid update.") from exc
+            saved = save_draft(identity.organization_id, payload.revision, updated)
         response.headers["Cache-Control"] = "private, no-store"
         return {**saved, "reply": reply.reply.strip(), "model": model}
 

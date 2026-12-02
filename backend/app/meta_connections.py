@@ -355,7 +355,15 @@ def complete_oauth(payload: OAuthCompletion, response: Response, identity=Depend
         return {"platform": "facebook", "pages": [{"id": str(p["id"]), "name": p["name"][:255]} for p in pages], "state": payload.state}
     if method in instagram_onboarding.METHODS:
         try:
-            consent = instagram_onboarding.discover(_provider_json, method, client, secret, config, redirect_uri, payload.code)
+            inherited_scopes = ()
+            if method == "facebook_page" and get_settings().app_env == "dev":
+                facebook = db.execute(text("""SELECT scopes FROM platform_connections
+                    WHERE workspace_id=:workspace AND platform='facebook' AND status='connected'"""),
+                    {"workspace": identity.organization_id}).first()
+                if facebook and isinstance(facebook.scopes, (list, tuple, set)):
+                    inherited_scopes = set(facebook.scopes) & instagram_onboarding.FACEBOOK_PAGE_INHERITED_SCOPES
+            consent = instagram_onboarding.discover(_provider_json, method, client, secret, config,
+                                                   redirect_uri, payload.code, inherited_scopes)
         except HTTPException as exc:
             detail = exc.detail if isinstance(exc.detail, dict) else {}
             diagnostic = detail.get("permission_diagnostic")

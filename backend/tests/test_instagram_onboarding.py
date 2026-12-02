@@ -69,6 +69,36 @@ def test_page_linked_setup_rejects_unapproved_extra_scopes(extra_scope):
     assert failure.value.detail["code"] == "permissions_unsupported"
 
 
+def test_page_linked_setup_accepts_only_existing_facebook_page_grant():
+    scopes = [*INSTAGRAM_SCOPES, "pages_show_list", "pages_read_engagement", "pages_manage_posts"]
+    def fetch(url, *, bearer=None):
+        path = urlsplit(url).path.removeprefix("/v27.0/")
+        if path == "oauth/access_token":
+            return {"access_token": "synthetic"}
+        if path == "debug_token":
+            return {"data": {"scopes": scopes, "app_id": "app", "is_valid": True}}
+        if path == "me/accounts":
+            return {"data": [{"id": "201", "tasks": ["CREATE_CONTENT", "ANALYZE", "MESSAGING"],
+                              "access_token": "page-token",
+                              "instagram_business_account": {"id": "124", "username": "synthetic_linked"}}]}
+        pytest.fail("unexpected Graph request")
+
+    with pytest.raises(HTTPException) as rejected:
+        discover(fetch, "facebook_page", "app", "secret", "configuration",
+                 "https://example.net/callback", "synthetic-code")
+    assert rejected.value.detail["code"] == "permissions_unsupported"
+    accepted = discover(fetch, "facebook_page", "app", "secret", "configuration",
+                        "https://example.net/callback", "synthetic-code", {"pages_manage_posts"})
+    assert accepted["scopes"] == sorted(INSTAGRAM_SCOPES | {"pages_show_list", "pages_read_engagement"})
+    assert list(accepted["choices"]) == ["124"]
+    scopes.append("business_management")
+    with pytest.raises(HTTPException) as unrelated:
+        discover(fetch, "facebook_page", "app", "secret", "configuration",
+                 "https://example.net/callback", "synthetic-code",
+                 {"pages_manage_posts", "business_management"})
+    assert unrelated.value.detail["code"] == "permissions_unsupported"
+
+
 @pytest.mark.parametrize("env,method,diagnostic", [
     ("dev", "facebook_page", {"recognized": ["email", "pages_manage_posts"], "unknown_count": 1}),
     ("production", "facebook_page", None),

@@ -48,6 +48,7 @@ jobs:
       - name: Check scheduling and connection scripts
         run: |
           node --check frontend/auth.js
+          node --check frontend/workspace/dev-data-mode.js
           node --check frontend/workspace/onboarding/copy.js
           node --check frontend/workspace/onboarding/setup.js
           node --check frontend/workspace/deliveries.js
@@ -57,6 +58,7 @@ jobs:
           node --check frontend/workspace/campaign-content.js
           node --check frontend/workspace/campaigns.js
           node --check frontend/workspace/analytics.js
+          node --test frontend/workspace/dev-data-mode.test.cjs frontend/workspace/products-services/data.test.cjs
       - name: Check backend syntax
         run: python -m compileall -q backend/app backend/tests
       - name: Build clean backend image
@@ -77,6 +79,12 @@ jobs:
           curl --fail --silent http://127.0.0.1:8080/activate/ | grep -q 'id="activate-form"'
           curl --fail --silent http://127.0.0.1:8080/register/ | grep -q 'id="register-form"'
           curl --fail --silent http://127.0.0.1:8080/verify-email/ | grep -q 'id="verify-form"'
+          curl --fail --silent http://127.0.0.1:8080/workspace/ | grep -q 'data-dev-data-mode-control'
+          products_services_html=$(curl --fail --silent http://127.0.0.1:8080/workspace/products-services/)
+          grep -q 'data-dev-data-mode-control' <<< "$products_services_html"
+          grep -q 'Browse' <<< "$products_services_html"
+          curl --fail --silent http://127.0.0.1:8080/workspace/dev-data-mode.js | grep -q 'payloadFor'
+          curl --fail --silent http://127.0.0.1:8080/workspace/dev-data-mode.css | grep -q 'dev-data-mode-control'
           curl --fail --silent http://127.0.0.1:8080/forgot-password/ | grep -q 'id="forgot-form"'
           curl --fail --silent http://127.0.0.1:8080/reset-password/ | grep -q 'id="reset-form"'
           curl --fail --silent http://127.0.0.1:8080/workspace/channels/oauth/ | grep -q 'id="meta-oauth-callback"'

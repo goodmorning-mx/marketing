@@ -43,7 +43,11 @@
       if (campaignsLoadFailed) throw new Error("list unavailable");
       const open = campaigns.filter((campaign) => !campaign.archived_at);
       const recent = open[0];
-      host.innerHTML = `<p>${es() ? `${open.length} campaña${open.length === 1 ? "" : "s"} abierta${open.length === 1 ? "" : "s"}` : `${open.length} open saved campaign${open.length === 1 ? "" : "s"}`}</p>${recent ? `<a class="subtle-link" href="${detailUrl(recent.id)}">${es() ? "Abrir " : "Open "}${esc(recent.name)}</a>` : `<p>${es() ? "Aún no hay planes guardados." : "No saved campaign plans yet."}</p>`}`;
+      const recentPlan = recent ? recent.is_dev_demo
+        ? `<p class="subtle-link">${es() ? "Ejemplo: " : "Example: "}${esc(recent.name)}</p>`
+        : `<a class="subtle-link" href="${detailUrl(recent.id)}">${es() ? "Abrir " : "Open "}${esc(recent.name)}</a>`
+        : `<p>${es() ? "Aún no hay planes guardados." : "No saved campaign plans yet."}</p>`;
+      host.innerHTML = `<p>${es() ? `${open.length} campaña${open.length === 1 ? "" : "s"} abierta${open.length === 1 ? "" : "s"}` : `${open.length} open saved campaign${open.length === 1 ? "" : "s"}`}</p>${recentPlan}`;
     } catch { host.textContent = es() ? "Los planes guardados no están disponibles." : "Saved campaign plans are unavailable."; }
   }
   async function renderDetail() {

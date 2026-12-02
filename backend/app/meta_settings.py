@@ -124,7 +124,8 @@ def save(db: Session, *, client_id: str, client_secret: str, fb_config_id: str,
          ig_page_config_id: str, fb_redirect_uri: str, ig_redirect_uri: str) -> dict:
     values = (client_id.strip(), client_secret, fb_config_id.strip(), ig_page_config_id.strip(),
               fb_redirect_uri.strip(), ig_redirect_uri.strip())
-    if (not _ID.fullmatch(values[0]) or not _ID.fullmatch(values[2]) or not _ID.fullmatch(values[3])
+    if (not _ID.fullmatch(values[0]) or not _ID.fullmatch(values[2])
+            or (values[3] and not _ID.fullmatch(values[3]))
             or not values[1] or len(values[1]) > 512
             or values[4] != REDIRECT_URI or values[5] != REDIRECT_URI):
         raise HTTPException(422, {"code": "invalid_setup", "message": "Check the Meta app IDs and exact DEV redirect."})

@@ -4,11 +4,35 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="noindex,nofollow" />
-  <meta http-equiv="refresh" content="0;url=/workspace/channels/#meta-integration-setup" />
-  <title>Meta setup moved — GoodMarketing</title>
+  <title>DEV Meta setup — GoodMarketing</title>
+  <link rel="stylesheet" href="/workspace/workspace.css?v=channels-inline-meta-2" />
+  <style>main.content{margin-inline:auto}</style>
+  <script src="/language.js" defer></script>
+  <script src="/admin/meta-setup/setup.js" defer></script>
 </head>
 <body>
-  <p>Meta setup has moved to <a href="/workspace/channels/#meta-integration-setup">Channels</a>. Sign in there to continue.</p>
-  <script>location.replace('/workspace/channels/#meta-integration-setup');</script>
+  <main class="content">
+    <p class="form-feedback" id="meta-operator-access-status" role="status" aria-live="polite" data-i18n data-en="Checking operator access…" data-es="Comprobando el acceso del operador…">Checking operator access…</p>
+    <p id="meta-operator-signin" hidden><a class="subtle-link" href="/login/" data-i18n data-en="Sign in" data-es="Iniciar sesión">Sign in</a></p>
+    <section class="panel meta-operator-setup" id="meta-integration-setup" aria-labelledby="meta-setup-title" hidden>
+      <div class="panel-heading"><div><p class="eyebrow">DEV</p><h2 id="meta-setup-title" data-i18n data-en="Meta connection setup" data-es="Configuración de conexión de Meta">Meta connection setup</h2></div></div>
+      <p class="panel-copy" data-i18n data-en="Operator access only. Enter shared app settings here; only readiness indicators are shown after saving." data-es="Solo para el operador. Ingresa aquí la configuración compartida; después de guardar solo se muestran indicadores de estado.">Operator access only. Enter shared app settings here; only readiness indicators are shown after saving.</p>
+      <dl class="meta-setup-status">
+        <dt>App ID</dt><dd data-setup-status="client-id">—</dd>
+        <dt>App secret</dt><dd data-setup-status="secret">—</dd>
+        <dt>Facebook</dt><dd data-setup-status="facebook">—</dd>
+        <dt>Instagram</dt><dd data-setup-status="instagram">—</dd>
+      </dl>
+      <form id="meta-operator-form" class="meta-operator-form" method="post" autocomplete="off">
+        <label class="field"><span>Meta app ID</span><input name="client_id" inputmode="numeric" required /></label>
+        <label class="field"><span>Meta app secret</span><input name="client_secret" type="password" autocomplete="new-password" required /></label>
+        <label class="field"><span>Facebook Login config ID</span><input name="fb_config_id" inputmode="numeric" value="1666377884860360" required /></label>
+        <label class="field"><span>Page-linked Instagram config ID</span><input name="ig_page_config_id" inputmode="numeric" aria-describedby="meta-ig-config-help" /><small id="meta-ig-config-help" class="field-hint" data-i18n data-en="Optional until a compatible Instagram configuration exists. Instagram stays not ready while this is blank." data-es="Opcional hasta que exista una configuración de Instagram compatible. Instagram seguirá sin estar listo mientras esté vacío.">Optional until a compatible Instagram configuration exists. Instagram stays not ready while this is blank.</small></label>
+        <button class="connect-button" type="submit">Save DEV settings</button>
+        <p id="meta-operator-status" class="form-feedback" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+    <p><a class="subtle-link" href="/workspace/channels/" data-i18n data-en="Return to Channels" data-es="Volver a Canales">Return to Channels</a></p>
+  </main>
 </body>
 </html>

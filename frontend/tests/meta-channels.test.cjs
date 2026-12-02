@@ -6,6 +6,8 @@ const vm = require('node:vm');
 
 const workspace = path.join(__dirname, '..', 'workspace');
 const source = fs.readFileSync(path.join(workspace, 'meta-channels.js'), 'utf8');
+const admin = path.join(__dirname, '..', 'admin', 'meta-setup');
+const setupSource = fs.readFileSync(path.join(admin, 'setup.js'), 'utf8');
 
 test('Channels mounts the real workspace connection controls', () => {
   const html = fs.readFileSync(path.join(workspace, 'channels', 'index.html'), 'utf8');
@@ -14,75 +16,155 @@ test('Channels mounts the real workspace connection controls', () => {
   assert.match(html, /id="meta-connection-feedback"[^>]*role="status"/);
   assert.match(html, /data-inline-signin/);
   assert.match(html, /id="channels-signin-form"/);
-  assert.match(html, /id="meta-integration-setup"[^>]*hidden/);
-  assert.match(html, /id="meta-operator-access-status"[^>]*role="status"[^>]*hidden/);
+  assert.doesNotMatch(html, /meta-integration-setup|meta-operator|Meta app secret|Save DEV settings|\/admin\/meta-setup\//);
+  assert.doesNotMatch(source, /\/admin\/meta-integration|meta-operator/);
   assert.match(source, /facebook\.png/);
   assert.match(source, /instagram-gradient\.png/);
-  assert.match(source, /\/workspace\/channels\/oauth\//);
   assert.match(source, /link\.href = "\/workspace\/connections-guide\/"/);
 });
 
-async function operatorAccess(statusCode, detail = {}) {
-  const accessStatus = {hidden: true, textContent: ''};
+test('Channels loads customer connections only even for a designated operator with owner access', async () => {
+  const calls = [];
+  const events = {};
+  const element = (tagName) => ({
+    tagName,
+    children: [],
+    append(...children) { this.children.push(...children); },
+    replaceChildren(...children) { this.children = children; },
+    addEventListener() {},
+  });
+  const host = element('div');
+  vm.runInNewContext(source, {
+    window: {GMAuth: {
+      identity: {email: 'dev-operator@example.test', roles: ['owner'], permissions: ['marketing:write']},
+      async request(route) {
+        calls.push(route);
+        return {ok: true, async json() {
+          return {connections: [], configured: {facebook: true, instagram: true}, instagram_methods: {facebook_page: true}};
+        }};
+      },
+    }},
+    document: {
+      documentElement: {lang: 'en'},
+      querySelector(selector) {
+        return {'#meta-connection-list': host, '#meta-connection-feedback': element('div')}[selector] || null;
+      },
+      createElement: element,
+      addEventListener(name, callback) { (events[name] ||= []).push(callback); },
+    },
+  });
+  await Promise.all(events['goodmarketing:account-ready'].map((ready) => ready()));
+  assert.deepEqual(calls, ['/workspace/meta/connections']);
+  const facebook = host.children[0].children[2].children[0];
+  const instagram = host.children[1].children[2].children[1];
+  assert.equal(facebook.textContent, 'Connect Facebook');
+  assert.equal(instagram.textContent, 'Connect Instagram · Linked Facebook Page');
+  assert.equal(facebook.disabled, undefined);
+  assert.equal(instagram.disabled, undefined);
+});
+
+test('the existing dedicated admin route hosts the operator form directly', () => {
+  const html = fs.readFileSync(path.join(admin, 'index.html'), 'utf8');
+  assert.match(html, /<script src="\/admin\/meta-setup\/setup\.js" defer/);
+  assert.match(html, /id="meta-integration-setup"[^>]*hidden/);
+  assert.match(html, /id="meta-operator-access-status"[^>]*role="status"/);
+  assert.match(html, /<form[^>]*id="meta-operator-form"[^>]*method="post"/);
+  assert.match(html, /name="client_secret"[^>]*type="password"/);
+  assert.match(html, /name="ig_page_config_id"[^>]*aria-describedby="meta-ig-config-help"/);
+  assert.match(html, /Instagram stays not ready while this is blank/);
+  assert.doesNotMatch(html, /http-equiv="refresh"|\/workspace\/channels\/#meta-integration-setup/);
+});
+
+async function operatorAccess(responses) {
+  const accessStatus = {hidden: false, textContent: ''};
+  const signIn = {hidden: true};
+  const saveStatus = {textContent: ''};
   const setupStatus = {};
   const panel = {
     hidden: true,
     querySelector(selector) {
       const match = selector.match(/data-setup-status="([^"]+)"/);
-      return setupStatus[match?.[1]] ||= {textContent: ''};
+      return setupStatus[match[1]] ||= {textContent: ''};
     },
-    scrollIntoView() {},
   };
-  const events = {};
-  const host = {replaceChildren() {}};
-  const response = {
-    status: statusCode,
-    ok: statusCode >= 200 && statusCode < 300,
-    async json() { return this.ok ? {
-      client_id_present: true, client_secret_present: true,
-      facebook_ready: true, instagram_page_ready: true,
-    } : {detail}; },
+  const submit = {disabled: false};
+  let submitForm;
+  const form = {
+    elements: {
+      client_id: {value: '123'}, client_secret: {value: 'synthetic-form-value'},
+      fb_config_id: {value: '456'}, ig_page_config_id: {value: ''},
+    },
+    querySelector() { return submit; },
+    addEventListener(_event, callback) { submitForm = () => callback({preventDefault() {}}); },
+    reset() {},
   };
-  vm.runInNewContext(source, {
-    window: {GMAuth: {identity: {email: 'TheSkyeWilson@gmail.com'}, async request() { return response; }}},
-    location: {search: '', hash: '#meta-integration-setup'},
+  const calls = [];
+  vm.runInNewContext(setupSource, {
+    window: {},
+    location: {host: 'dev.marketing.goodmorning.mx'},
     document: {
       documentElement: {lang: 'en'},
       querySelector(selector) {
         return {
-          '#meta-oauth-callback': null,
-          '#meta-connection-list': host,
-          '#meta-integration-setup': panel,
-          '#meta-operator-access-status': accessStatus,
-          '#meta-operator-form': null,
-          '#meta-connection-feedback': null,
-          '#channels-signin-form': null,
-        }[selector] ?? null;
+          '#meta-integration-setup': panel, '#meta-operator-access-status': accessStatus,
+          '#meta-operator-signin': signIn, '#meta-operator-form': form, '#meta-operator-status': saveStatus,
+        }[selector];
       },
-      addEventListener(name, callback) { (events[name] ||= []).push(callback); },
     },
-    URLSearchParams,
+    async fetch(url, options) {
+      calls.push({url, options});
+      const [status, data] = responses.shift();
+      return {status, ok: status >= 200 && status < 300, async json() { return data; }};
+    },
   });
-  await events['goodmarketing:account-ready'][0]();
-  return {accessStatus, panel, setupStatus};
+  await new Promise(setImmediate);
+  return {accessStatus, signIn, panel, setupStatus, saveStatus, form, calls, submitForm};
 }
 
-test('operator access denial identifies the signed-in account without exposing settings', async () => {
-  const {accessStatus, panel} = await operatorAccess(403, {code: 'operator_not_designated'});
+test('operator access denial leaves the form hidden and prevents submission', async () => {
+  const {accessStatus, panel, calls, submitForm} = await operatorAccess([[403, {detail: {code: 'operator_not_designated'}}]]);
   assert.equal(accessStatus.hidden, false);
-  assert.match(accessStatus.textContent, /TheSkyeWilson@gmail\.com/);
   assert.match(accessStatus.textContent, /not designated/i);
   assert.equal(panel.hidden, true);
+  assert.equal(calls.length, 1);
+  await submitForm();
+  assert.equal(calls.length, 1);
 });
 
-test('eligible operator sees individual readiness indicators and secure setup panel', async () => {
-  const {accessStatus, panel, setupStatus} = await operatorAccess(200);
+test('a signed-out operator can sign in and return to the dedicated page', async () => {
+  const {accessStatus, signIn, panel, calls} = await operatorAccess([[401, {}], [401, {}]]);
+  assert.equal(panel.hidden, true);
+  assert.equal(signIn.hidden, false);
+  assert.match(accessStatus.textContent, /return to this page/i);
+  assert.equal(calls[1].options.method, 'POST');
+  assert.equal(new URL(calls[1].url).pathname, '/auth/session/refresh');
+});
+
+test('eligible operator saves Facebook-only settings with the exact DEV callback and sees readiness', async () => {
+  const {accessStatus, panel, setupStatus, saveStatus, form, calls, submitForm} = await operatorAccess([
+    [401, {}], [200, {}],
+    [200, {client_id_present: false, client_secret_present: false, facebook_ready: false, instagram_page_ready: false}],
+    [200, {client_id_present: true, client_secret_present: true, facebook_ready: true, instagram_page_ready: false}],
+  ]);
   assert.equal(accessStatus.hidden, true);
   assert.equal(panel.hidden, false);
+  assert.equal(setupStatus.facebook.textContent, 'Not ready');
+  await submitForm();
+  const {url, options} = calls.at(-1);
+  assert.equal(url, 'https://api.dev.marketing.goodmorning.mx/admin/meta-integration');
+  assert.equal(options.method, 'PUT');
+  assert.equal(options.credentials, 'include');
+  assert.equal(options.cache, 'no-store');
+  const payload = JSON.parse(options.body);
+  assert.equal(payload.ig_page_config_id, '');
+  assert.equal(payload.fb_redirect_uri, 'https://dev.marketing.goodmorning.mx/workspace/channels/oauth/');
+  assert.equal(payload.ig_redirect_uri, payload.fb_redirect_uri);
+  assert.equal(form.elements.client_secret.value, '');
+  assert.match(saveStatus.textContent, /Settings saved/i);
   assert.equal(setupStatus['client-id'].textContent, 'Ready');
   assert.equal(setupStatus.secret.textContent, 'Ready');
   assert.equal(setupStatus.facebook.textContent, 'Ready');
-  assert.equal(setupStatus.instagram.textContent, 'Ready');
+  assert.equal(setupStatus.instagram.textContent, 'Not ready');
 });
 
 function callback(search, platform, language = 'en') {

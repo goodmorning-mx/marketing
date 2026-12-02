@@ -1832,7 +1832,7 @@ class MetaIntegrationInput(BaseModel):
     client_id: str = Field(min_length=1, max_length=64)
     client_secret: str = Field(min_length=1, max_length=512)
     fb_config_id: str = Field(min_length=1, max_length=64)
-    ig_page_config_id: str = Field(min_length=1, max_length=64)
+    ig_page_config_id: str = Field(default="", max_length=64)
     fb_redirect_uri: str = Field(min_length=1, max_length=512)
     ig_redirect_uri: str = Field(min_length=1, max_length=512)
 
@@ -1843,14 +1843,17 @@ def _meta_setup_operator(request: Request, identity: AuthIdentity, db: Session) 
     require_allowed_origin(request)
     if not meta_settings.operator_allowed(identity.email):
         raise HTTPException(status_code=403, detail={"code": "operator_not_designated"})
-    # A Marketing identity is accepted only if it was provisioned through the
-    # verified account flow or the one-time DEV enrollment and remains active.
-    verified = db.scalar(text("""SELECT 1 FROM gm_auth_users u
-        JOIN goodmarketing_account_consents c ON c.user_id=u.id
-        WHERE u.id=:user AND lower(u.email)=:email AND u.is_active"""),
+    # Customer policy consent governs account creation; it is not an operator
+    # credential. This boundary requires the authenticated designated identity
+    # to remain active, while preserving DEV and Origin protections above.
+    account = db.execute(text("""SELECT u.is_active FROM gm_auth_users u
+        WHERE u.id=:user AND lower(u.email)=:email"""),
         {"user": identity.user_id, "email": identity.email.lower() if identity.email else ""})
-    if not verified:
-        raise HTTPException(status_code=403, detail={"code": "operator_account_not_eligible"})
+    active = account.scalar()
+    if active is None:
+        raise HTTPException(status_code=403, detail={"code": "operator_account_not_found"})
+    if not active:
+        raise HTTPException(status_code=403, detail={"code": "operator_account_inactive"})
 
 
 @app.get("/admin/meta-integration")

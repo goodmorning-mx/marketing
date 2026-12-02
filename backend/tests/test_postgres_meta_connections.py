@@ -43,8 +43,9 @@ def meta_stack(account_stack, monkeypatch):
             browser.close()
 
 
-def started(browser, platform="facebook"):
-    response = browser.post(f"/workspace/meta/connections/{platform}/start", headers=ORIGIN_HEADERS, json={})
+def started(browser, platform="facebook", method=None):
+    query = f"?method={method}" if method else ""
+    response = browser.post(f"/workspace/meta/connections/{platform}/start{query}", headers=ORIGIN_HEADERS, json={})
     assert response.status_code == 200, response.text
     result = response.json()
     query = parse_qs(urlsplit(result["authorization_url"]).query)
@@ -178,6 +179,64 @@ def test_instagram_business_login_scopes_exchange_and_v27_profile_readback(meta_
     assert row["name"] == "pilot_creator" and row["status"] == "connected"
     assert set(row["scopes"]) == set(meta.IG_SCOPES)
     assert "long-ig" not in row["token_ciphertext"] and row["token_expires_at"] is not None
+
+
+def test_dev_page_linked_rejection_is_available_as_owner_scoped_sanitized_diagnostic(meta_stack, monkeypatch):
+    _, owner, other, _, _ = meta_stack
+    from types import SimpleNamespace
+    from app import instagram_onboarding
+
+    dev_settings = lambda: SimpleNamespace(app_env="dev", allowed_origins=["https://dev.marketing.goodmorning.mx"])
+    monkeypatch.setattr(meta, "get_settings", dev_settings)
+    monkeypatch.setattr(instagram_onboarding, "get_settings", dev_settings)
+    monkeypatch.setattr(meta.meta_settings, "operator_allowed", lambda email: True)
+    monkeypatch.setenv("META_IG_PAGE_LOGIN_CONFIG_ID", "ci-linked-page")
+    expected = instagram_onboarding.INSTAGRAM_SCOPES | instagram_onboarding.PAGE_SCOPES
+
+    def provider(url, data=None, *, bearer=None):
+        parsed = urlsplit(url)
+        query = parse_qs(parsed.query)
+        if "code" in query:
+            return {"access_token": "short-page-ig" if query["code"] == ["synthetic-instagram-code"] else "short-fb"}
+        if query.get("grant_type") == ["fb_exchange_token"]:
+            token = query.get("fb_exchange_token", [""])[0]
+            return {"access_token": "long-fb" if token == "short-fb" else "long-page-ig"}
+        if parsed.path.endswith("/me/permissions"):
+            return {"data": [{"permission": scope, "status": "granted"} for scope in meta.FB_SCOPES]}
+        if parsed.path.endswith("/me/accounts"):
+            return {"data": [{"id": "801", "name": "GoodMarketing", "access_token": "synthetic-page-token",
+                              "tasks": ["CREATE_CONTENT", "ANALYZE", "MESSAGING"]}]}
+        if parsed.path.endswith("/debug_token"):
+            return {"data": {"is_valid": True, "app_id": "ci-facebook-app",
+                             "scopes": sorted(expected | {"synthetic_extra_permission"})}}
+        raise AssertionError("unexpected provider request")
+
+    monkeypatch.setattr(meta, "_provider_json", provider)
+    facebook_state = started(owner)
+    facebook_oauth = owner.post("/workspace/meta/connections/oauth", headers=ORIGIN_HEADERS,
+                                json={"platform": "facebook", "state": facebook_state, "code": "synthetic-facebook-code"})
+    assert facebook_oauth.status_code == 200
+    facebook_connected = owner.post("/workspace/meta/connections/facebook/pages", headers=ORIGIN_HEADERS,
+                                    json={"state": facebook_state, "page_id": "801"})
+    assert facebook_connected.status_code == 200
+
+    state = started(owner, "instagram", "facebook_page")
+    rejected = owner.post("/workspace/meta/connections/oauth", headers=ORIGIN_HEADERS,
+                          json={"platform": "instagram", "state": state, "code": "synthetic-instagram-code"})
+    assert rejected.status_code == 400
+    assert rejected.json()["detail"]["code"] == "permissions_unsupported"
+
+    diagnostic = owner.get("/workspace/meta/connections/instagram-diagnostic", headers=ORIGIN_HEADERS)
+    assert diagnostic.status_code == 200
+    assert diagnostic.json() == {"error_category": "permissions_unsupported", "recognized": [], "unknown_count": 1}
+    assert diagnostic.headers["cache-control"] == "private, no-store"
+    assert other.get("/workspace/meta/connections/instagram-diagnostic", headers=ORIGIN_HEADERS).status_code == 404
+    monkeypatch.setattr(meta.meta_settings, "operator_allowed", lambda email: False)
+    assert owner.get("/workspace/meta/connections/instagram-diagnostic", headers=ORIGIN_HEADERS).status_code == 404
+    facebook = owner.get("/workspace/meta/connections", headers=ORIGIN_HEADERS).json()["connections"]
+    assert [(row["platform"], row["remote_account_id"], row["name"]) for row in facebook] == [
+        ("facebook", "801", "GoodMarketing")
+    ]
 
 
 def test_owner_membership_is_rechecked_and_expired_instagram_is_reconnect_required(meta_stack):

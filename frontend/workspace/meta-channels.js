@@ -179,7 +179,9 @@
   const operatorAccessStatus = document.querySelector("#meta-operator-access-status");
   const operatorAccessMessages = {
     operator_not_designated: (email) => t(`Signed in as ${email}. This account is not designated for DEV Meta setup.`, `Sesión iniciada como ${email}. Esta cuenta no está designada para configurar Meta en DEV.`),
-    operator_account_not_eligible: (email) => t(`Signed in as ${email}. The DEV operator account is inactive or lacks required account consent.`, `Sesión iniciada como ${email}. La cuenta operadora de DEV está inactiva o no tiene el consentimiento requerido.`),
+    operator_account_inactive: (email) => t(`Signed in as ${email}. This DEV operator account is inactive; account support must restore it before Meta setup can open.`, `Sesión iniciada como ${email}. Esta cuenta operadora de DEV está inactiva; soporte debe restaurarla antes de abrir la configuración de Meta.`),
+    operator_account_consent_required: (email) => t(`Signed in as ${email}. This account has no recorded Terms and Privacy consent. Meta setup stays closed until approved documents are available and you accept them.`, `Sesión iniciada como ${email}. Esta cuenta no tiene consentimiento registrado de Términos y Privacidad. La configuración de Meta seguirá cerrada hasta que haya documentos aprobados y los aceptes.`),
+    operator_account_not_found: (email) => t(`Signed in as ${email}, but the account record is no longer available. Account support is required.`, `Sesión iniciada como ${email}, pero el registro de la cuenta ya no está disponible. Se requiere soporte de cuenta.`),
     setup_not_available: () => t("Meta setup is available only in the DEV environment.", "La configuración de Meta solo está disponible en el entorno DEV."),
     session: () => t("Sign in again to check DEV Meta setup access.", "Inicia sesión de nuevo para comprobar el acceso a la configuración de Meta en DEV."),
     unavailable: () => t("Could not check DEV Meta setup access. Retry after the service is available.", "No se pudo comprobar el acceso a la configuración de Meta en DEV. Vuelve a intentarlo cuando el servicio esté disponible."),

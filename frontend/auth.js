@@ -17,6 +17,14 @@
     }
     if (response.status >= 500) return showWorkspaceError(true);
     if (!response.ok) {
+      const inline = document.querySelector('[data-inline-signin]');
+      if (inline) {
+        inline.hidden = false;
+        document.documentElement.classList.remove('auth-pending');
+        document.documentElement.classList.add('auth-required');
+        document.dispatchEvent(new CustomEvent('goodmarketing:auth-required'));
+        return;
+      }
       const next = location.pathname + location.search;
       location.replace('/login/?next=' + encodeURIComponent(next));
       return;

@@ -556,11 +556,22 @@ footer{border-color:var(--surface-hairline);color:#a1a1aa}
 .delivery-form fieldset { display: flex; flex-wrap: wrap; gap: 1rem; }
 .delivery-form .field[hidden] { display: none; }
 
-#meta-connection-list .account-row { grid-template-columns: minmax(0, 1fr) auto; }
+#meta-connection-list .account-row { grid-template-columns: 42px minmax(0, 1fr) auto; }
+#meta-connection-list .channel-mark.meta img{width:28px;height:28px}
 .meta-connection-actions { display: grid; gap: .5rem; justify-items: end; }
+.channels-signin-form,.meta-operator-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px;max-width:720px}
+.channels-signin-form>.connect-button,.channels-signin-form>.form-feedback,.meta-operator-form>.connect-button,.meta-operator-form>.form-feedback{grid-column:1/-1;justify-self:start}
+.channels-workspace-choice[hidden]{display:none}
+.meta-setup-status{display:grid;grid-template-columns:1fr auto;gap:8px 18px;max-width:480px;margin:18px 0;color:var(--type-muted);font-size:.82rem}
+.meta-setup-status dd{margin:0;color:var(--type-main);font-weight:650}
+.meta-operator-setup{scroll-margin-top:20px}
+html.auth-required .accounts-panel{display:none}
 @media (max-width: 640px) {
-  #meta-connection-list .account-row { grid-template-columns: minmax(0, 1fr); }
+  #meta-connection-list .account-row { grid-template-columns: 42px minmax(0, 1fr); }
   .meta-connection-actions { justify-items: start; }
+  .meta-connection-actions,.meta-connection-actions>*{grid-column:2}
+  .channels-signin-form,.meta-operator-form{grid-template-columns:minmax(0,1fr)}
+  .channels-signin-form>.connect-button,.channels-signin-form>.form-feedback,.meta-operator-form>.connect-button,.meta-operator-form>.form-feedback{grid-column:1}
 }
 
 /* Disabled channel connections use a neutral state. */

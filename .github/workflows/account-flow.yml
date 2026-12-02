@@ -47,6 +47,7 @@ jobs:
         run: node --check frontend/workspace/brand-brief-flow.js && node --check frontend/workspace/workspace.js
       - name: Check scheduling and connection scripts
         run: |
+          node --check frontend/auth.js
           node --check frontend/workspace/deliveries.js
           node --check frontend/workspace/meta-channels.js
           node --test frontend/tests/meta-channels.test.cjs
@@ -76,5 +77,8 @@ jobs:
           curl --fail --silent http://127.0.0.1:8080/forgot-password/ | grep -q 'id="forgot-form"'
           curl --fail --silent http://127.0.0.1:8080/reset-password/ | grep -q 'id="reset-form"'
           curl --fail --silent http://127.0.0.1:8080/workspace/channels/oauth/ | grep -q 'id="meta-oauth-callback"'
-          curl --fail --silent http://127.0.0.1:8080/admin/meta-setup/ | grep -q 'DEV Meta integration setup'
+          curl --fail --silent http://127.0.0.1:8080/workspace/channels/ | grep -q 'id="channels-signin-form"'
+          curl --fail --silent http://127.0.0.1:8080/workspace/workspace.css | grep -q 'auth-required'
+          curl --fail --silent http://127.0.0.1:8080/workspace/workspace.js | grep -q 'goodmarketing:account-ready'
+          curl --fail --silent http://127.0.0.1:8080/admin/meta-setup/ | grep -q '/workspace/channels/#meta-integration-setup'
           docker rm --force goodmarketing-frontend-ci

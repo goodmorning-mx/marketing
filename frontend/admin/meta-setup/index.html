@@ -1,90 +1,14 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="noindex,nofollow" />
-    <title>DEV Meta setup — GoodMarketing</title>
-    <link rel="stylesheet" href="/site.css" />
-    <style>
-      main{max-width:760px;margin:4rem auto;padding:0 1rem}.card{padding:2rem;background:#fff;border:1px solid #dce2e8;border-radius:16px}label{display:block;margin:1rem 0 .35rem;font-weight:600}input{box-sizing:border-box;width:100%;padding:.7rem;border:1px solid #aab5c0;border-radius:8px}button{margin-top:1.25rem;padding:.8rem 1.2rem;border:0;border-radius:8px;background:#173c5b;color:#fff;font-weight:700}#message{min-height:1.5rem}dl{display:grid;grid-template-columns:1fr auto;gap:.7rem}dd{margin:0;font-weight:700}
-    </style>
-  </head>
-  <body>
-    <main><section class="card">
-      <h1>DEV Meta integration setup</h1>
-      <p>This page is restricted to the designated GoodMarketing operator. Sign in with that account first, then return here. The shared app credentials enable workspace owners to authorize their own assets.</p>
-      <p id="message" role="status" aria-live="polite">Checking operator access…</p>
-      <dl aria-label="Configuration status">
-        <dt>App ID saved</dt><dd id="client-id-status">—</dd>
-        <dt>App secret saved</dt><dd id="secret-status">—</dd>
-        <dt>Facebook Login config ready</dt><dd id="facebook-status">—</dd>
-        <dt>Page-linked Instagram config ready</dt><dd id="instagram-status">—</dd>
-      </dl>
-      <form id="setup" autocomplete="off" hidden>
-        <label for="client-id">Meta app ID</label><input id="client-id" inputmode="numeric" required />
-        <label for="client-secret">Meta app secret</label><input id="client-secret" type="password" autocomplete="new-password" required />
-        <label for="fb-config">Facebook Login for Business config ID</label><input id="fb-config" inputmode="numeric" value="1666377884860360" required />
-        <label for="ig-config">Page-linked Instagram config ID</label><input id="ig-config" inputmode="numeric" required />
-        <input id="fb-redirect" type="hidden" value="https://dev.marketing.goodmorning.mx/workspace/channels/oauth/" />
-        <input id="ig-redirect" type="hidden" value="https://dev.marketing.goodmorning.mx/workspace/channels/oauth/" />
-        <button type="submit">Save DEV configuration</button>
-      </form>
-      <p><a href="/workspace/channels/">Return to Channels</a> · <a href="/login/">Sign in</a></p>
-    </section></main>
-    <script>
-      (() => {
-        const api = window.GM_API_URL || `https://api.${location.host}`;
-        const form = document.querySelector('#setup');
-        const message = document.querySelector('#message');
-        const yesNo = value => value ? 'Ready' : 'Not ready';
-        async function status() {
-          try {
-            const response = await fetch(api + '/admin/meta-integration', { credentials: 'include', cache: 'no-store' });
-            if (!response.ok) throw new Error();
-            const s = await response.json();
-            document.querySelector('#client-id-status').textContent = yesNo(s.client_id_present);
-            document.querySelector('#secret-status').textContent = yesNo(s.client_secret_present);
-            document.querySelector('#facebook-status').textContent = yesNo(s.facebook_ready);
-            document.querySelector('#instagram-status').textContent = yesNo(s.instagram_page_ready);
-            form.hidden = false;
-            message.textContent = 'Operator access confirmed. Enter or replace the shared DEV settings below.';
-          } catch {
-            form.hidden = true;
-            message.textContent = 'Sign in with the designated operator account. If access is still denied, this account is not eligible for setup.';
-          }
-        }
-        form.addEventListener('submit', async event => {
-          event.preventDefault();
-          const secret = document.querySelector('#client-secret');
-          const payload = {
-            client_id: document.querySelector('#client-id').value,
-            client_secret: secret.value,
-            fb_config_id: document.querySelector('#fb-config').value,
-            ig_page_config_id: document.querySelector('#ig-config').value,
-            fb_redirect_uri: document.querySelector('#fb-redirect').value,
-            ig_redirect_uri: document.querySelector('#ig-redirect').value
-          };
-          secret.value = '';
-          message.textContent = 'Saving securely…';
-          try {
-            const response = await fetch(api + '/admin/meta-integration', {
-              method: 'PUT', credentials: 'include', cache: 'no-store',
-              headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
-            });
-            if (!response.ok) throw new Error();
-            const s = await response.json();
-            document.querySelector('#client-id-status').textContent = yesNo(s.client_id_present);
-            document.querySelector('#secret-status').textContent = yesNo(s.client_secret_present);
-            document.querySelector('#facebook-status').textContent = yesNo(s.facebook_ready);
-            document.querySelector('#instagram-status').textContent = yesNo(s.instagram_page_ready);
-            message.textContent = 'Settings saved. Secret field cleared; only status is shown.';
-          } catch {
-            message.textContent = 'Save failed. Check the app IDs and exact DEV redirect, then try again.';
-          } finally { secret.value = ''; }
-        });
-        status();
-      })();
-    </script>
-  </body>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex,nofollow" />
+  <meta http-equiv="refresh" content="0;url=/workspace/channels/#meta-integration-setup" />
+  <title>Meta setup moved — GoodMarketing</title>
+</head>
+<body>
+  <p>Meta setup has moved to <a href="/workspace/channels/#meta-integration-setup">Channels</a>. Sign in there to continue.</p>
+  <script>location.replace('/workspace/channels/#meta-integration-setup');</script>
+</body>
 </html>

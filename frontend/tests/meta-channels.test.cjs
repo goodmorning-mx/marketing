@@ -12,6 +12,12 @@ test('Channels mounts the real workspace connection controls', () => {
   assert.match(html, /<script\s+src="\/workspace\/meta-channels\.js(?:\?[^"]*)?"\s+defer/);
   assert.match(html, /id="meta-connection-list"/);
   assert.match(html, /id="meta-connection-feedback"[^>]*role="status"/);
+  assert.match(html, /data-inline-signin/);
+  assert.match(html, /id="channels-signin-form"/);
+  assert.match(html, /id="meta-integration-setup"[^>]*hidden/);
+  assert.match(source, /facebook\.png/);
+  assert.match(source, /instagram-gradient\.png/);
+  assert.match(source, /\/workspace\/channels\/oauth\//);
   assert.match(source, /link\.href = "\/workspace\/connections-guide\/"/);
 });
 

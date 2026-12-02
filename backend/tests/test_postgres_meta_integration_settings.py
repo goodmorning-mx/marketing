@@ -24,11 +24,12 @@ def test_meta_operator_setup_is_authenticated_origin_checked_and_secret_safe(acc
     monkeypatch.delenv("META_IG_PAGE_LOGIN_CONFIG_ID", raising=False)
     monkeypatch.delenv("META_REDIRECT_URI", raising=False)
     monkeypatch.delenv("META_IG_REDIRECT_URI", raising=False)
-    register(mailbox, "TheSkyeWilson@gmail.com")
+    operator_email = "theskyewilson@gmail.com"
+    register(mailbox, operator_email)
     register(mailbox, "ordinary-workspace-owner@example.net")
     operator = client()
     assert operator.post("/auth/session/login", headers=ORIGIN_HEADERS,
-                          json={"email": "TheSkyeWilson@gmail.com", "password": PASSWORD}).status_code == 200
+                          json={"email": operator_email, "password": PASSWORD}).status_code == 200
     ordinary = client()
     assert ordinary.post("/auth/session/login", headers=ORIGIN_HEADERS,
                           json={"email": "ordinary-workspace-owner@example.net", "password": PASSWORD}).status_code == 200

@@ -78,17 +78,6 @@ def operator_allowed(email: str | None) -> bool:
     return digest == DEV_OPERATOR_EMAIL_SHA256
 
 
-def operator_account_ineligibility(*, is_active: bool | None, has_consent: bool) -> str | None:
-    """Return a narrowly scoped, non-secret reason for a designated account denial."""
-    if is_active is None:
-        return "operator_account_not_found"
-    if not is_active:
-        return "operator_account_inactive"
-    if not has_consent:
-        return "operator_account_consent_required"
-    return None
-
-
 def _saved(db: Session):
     try:
         return db.execute(text("""SELECT client_id, client_secret_ciphertext, fb_config_id,

@@ -56,10 +56,10 @@
     return;
   }
   const devHost = isDevelopmentHost(location.hostname);
+  if (!devHost) return;
   const controls = [...document.querySelectorAll("[data-dev-data-mode-control]")];
   let mode = "real";
   try { const saved = localStorage.getItem(KEY); if (validModes.has(saved)) mode = saved; } catch { /* Use real data. */ }
-  if (!devHost) return;
   controls.forEach((control) => {
     control.hidden = false;
     const select = control.querySelector("select");

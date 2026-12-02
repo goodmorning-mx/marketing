@@ -61,6 +61,17 @@ def test_meta_operator_setup_is_authenticated_origin_checked_and_secret_safe(acc
                 {"email": operator_email}).scalar_one() == 0
 
         secret = "synthetic-only-meta-secret-do-not-log"
+        facebook_only = operator.put("/admin/meta-integration", headers=ORIGIN_HEADERS, json={
+            "client_id": "2387965598670838", "client_secret": secret,
+            "fb_config_id": "1666377884860360", "ig_page_config_id": "",
+            "fb_redirect_uri": meta_settings.REDIRECT_URI,
+            "ig_redirect_uri": meta_settings.REDIRECT_URI,
+        })
+        assert facebook_only.status_code == 200, facebook_only.text
+        assert secret not in facebook_only.text
+        assert facebook_only.json()["facebook_ready"] is True
+        assert facebook_only.json()["instagram_page_ready"] is False
+
         saved = operator.put("/admin/meta-integration", headers=ORIGIN_HEADERS, json={
             "client_id": "1234567890", "client_secret": secret,
             "fb_config_id": "1666377884860360", "ig_page_config_id": "9988776655",

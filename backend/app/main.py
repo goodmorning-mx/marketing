@@ -1706,6 +1706,31 @@ def read_company_onboarding(identity: AuthIdentity = Depends(current_customer)):
         return onboarding.read_draft(identity.organization_id, connection)
 
 
+@app.get("/workspace/offerings")
+def read_workspace_offerings(response: Response, identity: AuthIdentity = Depends(current_customer)):
+    if "workspace:read" not in identity.permissions:
+        raise HTTPException(status_code=403, detail="Workspace access is not permitted.")
+    with database_connection() as connection:
+        draft = onboarding.read_draft(identity.organization_id, connection)["draft"]
+    response.headers["Cache-Control"] = "private, no-store"
+    return {"offerings": [{key: value for key, value in offering.items() if key != "photo"}
+                          for offering in draft.get("offerings", [])]}
+
+
+@app.get("/workspace/offerings/{offering_id}")
+def read_workspace_offering(offering_id: uuid.UUID, response: Response,
+                            identity: AuthIdentity = Depends(current_customer)):
+    if "workspace:read" not in identity.permissions:
+        raise HTTPException(status_code=403, detail="Workspace access is not permitted.")
+    with database_connection() as connection:
+        offerings = onboarding.read_draft(identity.organization_id, connection)["draft"].get("offerings", [])
+    offering = next((item for item in offerings if item.get("id") == str(offering_id)), None)
+    if offering is None:
+        raise HTTPException(status_code=404, detail="Offering not found.")
+    response.headers["Cache-Control"] = "private, no-store"
+    return {"offering": offering}
+
+
 @app.put("/workspace/onboarding")
 async def write_company_onboarding(request: Request, identity: AuthIdentity = Depends(current_customer)):
     onboarding.require_owner(identity)

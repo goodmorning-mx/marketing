@@ -85,7 +85,22 @@
           result = await request(base + "/oauth", "POST", { platform: pending.platform, state, code });
         }
         const data = await result.json().catch(() => ({}));
-        if (!result.ok) { status.textContent = failureMessage(result, data); return; }
+        if (!result.ok) {
+          const detail = data?.detail;
+          const diagnostic = detail?.permission_diagnostic;
+          if (location.hostname === "dev.marketing.goodmorning.mx" && pending.platform === "instagram" &&
+              pending.method === "facebook_page" && detail?.code === "permissions_unsupported" && diagnostic) {
+            const known = ["ads_management", "ads_read", "business_management", "email", "instagram_manage_comments",
+              "instagram_manage_messages", "leads_retrieval", "pages_manage_engagement", "pages_manage_metadata",
+              "pages_manage_posts", "pages_messaging", "pages_read_user_content", "read_insights"];
+            if (Array.isArray(diagnostic.recognized) && Number.isSafeInteger(diagnostic.unknown_count) && diagnostic.unknown_count >= 0) {
+              const recognized = known.filter(name => diagnostic.recognized.includes(name));
+              console.info("DEV Instagram extra permissions", recognized.join(", "), "Unrecognized count", diagnostic.unknown_count);
+            }
+          }
+          status.textContent = failureMessage(result, data);
+          return;
+        }
         const instagram = pending.platform === "instagram";
         if (instagram && !pending.method && data.status === "connected") {
           location.replace(returnPath);

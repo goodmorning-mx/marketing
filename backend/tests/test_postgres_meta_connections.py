@@ -303,12 +303,6 @@ def test_instagram_graph_paths_are_isolated_and_require_disconnect_to_switch(met
     now = datetime.now(timezone.utc)
     expires = int(now.timestamp()) + 3600
     mode = "unified"
-    with engine.begin() as db:
-        db.execute(text("""INSERT INTO platform_connections
-          (workspace_id, platform, remote_account_id, name, status, token_ciphertext, scopes)
-          VALUES (:workspace, 'facebook', '801', 'GoodMarketing', 'connected', :token, :scopes)"""),
-          {"workspace": workspace, "token": meta._seal({"access_token": "preserved-facebook-token"}),
-           "scopes": list(meta.FB_SCOPES)})
     def provider(url, data=None, *, bearer=None):
         parsed = urlsplit(url)
         assert parsed.hostname == "graph.facebook.com"
@@ -371,6 +365,12 @@ def test_instagram_graph_paths_are_isolated_and_require_disconnect_to_switch(met
     assert owner.delete(f"{base}/{connection_id}", headers=ORIGIN_HEADERS).status_code == 200
     assert owner.post(base + "/instagram/accounts", headers=ORIGIN_HEADERS, json=competing).status_code == 400
 
+    with engine.begin() as db:
+        db.execute(text("""INSERT INTO platform_connections
+          (workspace_id, platform, remote_account_id, name, status, token_ciphertext, scopes)
+          VALUES (:workspace, 'facebook', '801', 'GoodMarketing', 'connected', :token, :scopes)"""),
+          {"workspace": workspace, "token": meta._seal({"access_token": "preserved-facebook-token"}),
+           "scopes": list(meta.FB_SCOPES)})
     mode = "facebook_page"
     second = authorize(mode, "124")
     assert owner.post(base + "/instagram/accounts", headers=ORIGIN_HEADERS, json=second).status_code == 200

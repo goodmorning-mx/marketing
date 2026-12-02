@@ -99,6 +99,36 @@ def test_page_linked_setup_accepts_only_existing_facebook_page_grant():
     assert unrelated.value.detail["code"] == "permissions_unsupported"
 
 
+def test_page_linked_asset_failure_records_only_bounded_counts():
+    expected = INSTAGRAM_SCOPES | {"pages_show_list", "pages_read_engagement"}
+
+    def fetch(url, *, bearer=None):
+        path = urlsplit(url).path.removeprefix("/v27.0/")
+        if path == "oauth/access_token":
+            return {"access_token": "synthetic"}
+        if path == "debug_token":
+            return {"data": {"scopes": sorted(expected), "app_id": "app", "is_valid": True}}
+        if path == "me/accounts":
+            return {"data": [{"id": "201", "tasks": ["CREATE_CONTENT", "MESSAGING"],
+                              "access_token": "page-token",
+                              "instagram_business_account": {"id": "124", "username": "synthetic_linked"}}]}
+        pytest.fail("unexpected Graph request")
+
+    diagnostic = {}
+    with pytest.raises(HTTPException) as failure:
+        discover(fetch, "facebook_page", "app", "secret", "configuration",
+                 "https://example.net/callback", "synthetic-code", asset_diagnostic=diagnostic)
+    assert failure.value.detail["code"] == "no_eligible_asset"
+    assert "asset_diagnostic" not in failure.value.detail
+    assert diagnostic == {
+        "pages_returned": 1,
+        "pages_with_linked_instagram": 1,
+        "pages_with_required_tasks": 0,
+        "accounts_with_valid_profile": 0,
+        "accounts_after_scope_targets": 0,
+    }
+
+
 @pytest.mark.parametrize("env,method,diagnostic", [
     ("dev", "facebook_page", {"recognized": ["email", "pages_manage_posts"], "unknown_count": 1}),
     ("production", "facebook_page", None),

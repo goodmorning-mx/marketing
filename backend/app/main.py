@@ -1812,10 +1812,10 @@ class MetaIntegrationInput(BaseModel):
 
 def _meta_setup_operator(request: Request, identity: AuthIdentity, db: Session) -> None:
     if settings.app_env != "dev":
-        raise HTTPException(status_code=404, detail="Not found.")
+        raise HTTPException(status_code=404, detail={"code": "setup_not_available"})
     require_allowed_origin(request)
     if not meta_settings.operator_allowed(identity.email):
-        raise HTTPException(status_code=403, detail="Meta integration setup is not permitted.")
+        raise HTTPException(status_code=403, detail={"code": "operator_not_designated"})
     # A Marketing identity is accepted only if it was provisioned through the
     # verified account flow or the one-time DEV enrollment and remains active.
     verified = db.scalar(text("""SELECT 1 FROM gm_auth_users u
@@ -1823,7 +1823,7 @@ def _meta_setup_operator(request: Request, identity: AuthIdentity, db: Session) 
         WHERE u.id=:user AND lower(u.email)=:email AND u.is_active"""),
         {"user": identity.user_id, "email": identity.email.lower() if identity.email else ""})
     if not verified:
-        raise HTTPException(status_code=403, detail="Meta integration setup is not permitted.")
+        raise HTTPException(status_code=403, detail={"code": "operator_account_not_eligible"})
 
 
 @app.get("/admin/meta-integration")

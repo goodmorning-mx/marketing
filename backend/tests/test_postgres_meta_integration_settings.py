@@ -35,7 +35,9 @@ def test_meta_operator_setup_is_authenticated_origin_checked_and_secret_safe(acc
                           json={"email": "ordinary-workspace-owner@example.net", "password": PASSWORD}).status_code == 200
     try:
         assert client().get("/admin/meta-integration", headers=ORIGIN_HEADERS).status_code == 401
-        assert ordinary.get("/admin/meta-integration", headers=ORIGIN_HEADERS).status_code == 403
+        denied = ordinary.get("/admin/meta-integration", headers=ORIGIN_HEADERS)
+        assert denied.status_code == 403
+        assert denied.json()["detail"] == {"code": "operator_not_designated"}
         assert operator.get("/admin/meta-integration", headers={"Origin": "https://evil.example"}).status_code == 403
         before = operator.get("/admin/meta-integration", headers=ORIGIN_HEADERS)
         assert before.status_code == 200

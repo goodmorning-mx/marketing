@@ -112,7 +112,8 @@ def _inspect(fetch, access, client, secret, expected, method, inherited_scopes=(
     return sorted(expected), min(expiries, default=None), restrictions
 
 
-def discover(fetch, method, client, secret, config, redirect, code, inherited_scopes=(), asset_diagnostic=None):
+def discover(fetch, method, client, secret, config, redirect, code, inherited_scopes=(),
+             asset_diagnostic=None, connected_page=None):
     if method not in METHODS:
         raise HTTPException(400, "Unsupported Instagram authorization method.")
     expected = INSTAGRAM_SCOPES | (PAGE_SCOPES if method == "facebook_page" else set())
@@ -131,7 +132,18 @@ def discover(fetch, method, client, secret, config, redirect, code, inherited_sc
         assets = bounded_assets(fetch, "me/assigned_instagram_accounts", access, "id,username")
     else:
         credentials["insights_token"] = access
-        pages = bounded_assets(fetch, "me/accounts", access, "id,tasks,access_token,instagram_business_account{id,username}")
+        known_page_id = identifier(connected_page.get("id")) if isinstance(connected_page, dict) else None
+        known_page_token = connected_page.get("access_token") if isinstance(connected_page, dict) else None
+        use_connected_page = bool(known_page_id and isinstance(known_page_token, str) and known_page_token)
+        if use_connected_page:
+            # Meta no longer lists some business-owned Pages on /me/accounts
+            # without business_management. Query only the already connected,
+            # workspace-owned Page using this OAuth user's token instead.
+            page = graph(fetch, known_page_id, bearer=access,
+                         fields="id,tasks,instagram_business_account{id,username}")
+            pages = [page] if isinstance(page, dict) else []
+        else:
+            pages = bounded_assets(fetch, "me/accounts", access, "id,tasks,access_token,instagram_business_account{id,username}")
         assets = []
         linked_pages, task_pages = 0, 0
         for page in pages:
@@ -140,12 +152,14 @@ def discover(fetch, method, client, secret, config, redirect, code, inherited_sc
             page_id = identifier(page.get("id"))
             if isinstance(account, dict):
                 linked_pages += 1
-            if (not page_id or not isinstance(account, dict) or not isinstance(tasks, list)):
+            if (not page_id or use_connected_page and page_id != known_page_id
+                    or not isinstance(account, dict) or not isinstance(tasks, list)):
                 continue
             if not {"CREATE_CONTENT", "ANALYZE", "MESSAGING"}.issubset(t for t in tasks if isinstance(t, str)):
                 continue
             task_pages += 1
-            assets.append({**account, "page_id": page_id, "access_token": token(page)})
+            page_access = known_page_token if use_connected_page else token(page)
+            assets.append({**account, "page_id": page_id, "access_token": page_access})
     choices = {}
     valid_profiles = 0
     for asset in assets:

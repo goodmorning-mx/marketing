@@ -129,6 +129,40 @@ def test_page_linked_asset_failure_records_only_bounded_counts():
     }
 
 
+def test_page_linked_discovery_uses_only_the_connected_workspace_page():
+    expected = INSTAGRAM_SCOPES | {"pages_show_list", "pages_read_engagement"}
+    returned_id = "201"
+
+    def fetch(url, *, bearer=None):
+        path = urlsplit(url).path.removeprefix("/v27.0/")
+        if path == "oauth/access_token":
+            return {"access_token": "synthetic"}
+        if path == "debug_token":
+            return {"data": {"scopes": sorted(expected), "app_id": "app", "is_valid": True}}
+        if path == "201":
+            assert bearer == "synthetic"
+            query = dict(item.split("=", 1) for item in urlsplit(url).query.split("&"))
+            assert query["fields"] == "id%2Ctasks%2Cinstagram_business_account%7Bid%2Cusername%7D"
+            return {"id": returned_id, "tasks": ["CREATE_CONTENT", "ANALYZE", "MESSAGING"],
+                    "instagram_business_account": {"id": "124", "username": "synthetic_linked"}}
+        pytest.fail("Page-linked connected-Page discovery must not enumerate /me/accounts")
+
+    connected_page = {"id": "201", "access_token": "existing-page-token"}
+    accepted = discover(fetch, "facebook_page", "app", "secret", "configuration",
+                        "https://example.net/callback", "synthetic-code", connected_page=connected_page)
+    assert list(accepted["choices"]) == ["124"]
+    assert accepted["choices"]["124"]["credentials"]["access_token"] == "existing-page-token"
+
+    returned_id = "202"
+    diagnostic = {}
+    with pytest.raises(HTTPException) as failure:
+        discover(fetch, "facebook_page", "app", "secret", "configuration",
+                 "https://example.net/callback", "synthetic-code", asset_diagnostic=diagnostic,
+                 connected_page=connected_page)
+    assert failure.value.detail["code"] == "no_eligible_asset"
+    assert diagnostic["pages_with_required_tasks"] == 0
+
+
 @pytest.mark.parametrize("env,method,diagnostic", [
     ("dev", "facebook_page", {"recognized": ["email", "pages_manage_posts"], "unknown_count": 1}),
     ("production", "facebook_page", None),

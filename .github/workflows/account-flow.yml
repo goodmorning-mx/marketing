@@ -50,6 +50,7 @@ jobs:
           node --check frontend/auth.js
           node --check frontend/workspace/deliveries.js
           node --check frontend/workspace/meta-channels.js
+          node --check frontend/admin/meta-setup/setup.js
           node --test frontend/tests/meta-channels.test.cjs
           node --check frontend/workspace/campaign-content.js
           node --check frontend/workspace/campaigns.js
@@ -77,8 +78,14 @@ jobs:
           curl --fail --silent http://127.0.0.1:8080/forgot-password/ | grep -q 'id="forgot-form"'
           curl --fail --silent http://127.0.0.1:8080/reset-password/ | grep -q 'id="reset-form"'
           curl --fail --silent http://127.0.0.1:8080/workspace/channels/oauth/ | grep -q 'id="meta-oauth-callback"'
-          curl --fail --silent http://127.0.0.1:8080/workspace/channels/ | grep -q 'id="channels-signin-form"'
+          channels_html=$(curl --fail --silent http://127.0.0.1:8080/workspace/channels/)
+          grep -q 'id="channels-signin-form"' <<< "$channels_html"
+          if grep -Eq 'meta-integration-setup|meta-operator' <<< "$channels_html"; then
+            exit 1
+          fi
           curl --fail --silent http://127.0.0.1:8080/workspace/workspace.css | grep -q 'auth-required'
           curl --fail --silent http://127.0.0.1:8080/workspace/workspace.js | grep -q 'goodmarketing:account-ready'
-          curl --fail --silent http://127.0.0.1:8080/admin/meta-setup/ | grep -q '/workspace/channels/#meta-integration-setup'
+          curl --fail --silent http://127.0.0.1:8080/admin/meta-setup/ | grep -q 'id="meta-operator-form"'
+          curl --fail --silent --head http://127.0.0.1:8080/admin/meta-setup/ | grep -qi '^cache-control: private, no-store'
+          curl --fail --silent http://127.0.0.1:8080/admin/meta-setup/setup.js | grep -q '/admin/meta-integration'
           docker rm --force goodmarketing-frontend-ci

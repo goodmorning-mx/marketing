@@ -384,7 +384,8 @@ def test_instagram_graph_paths_are_isolated_and_require_disconnect_to_switch(met
                               {"workspace": workspace}).mappings().one()
         assert facebook == {"status": "connected", "remote_account_id": "801"}
         db.execute(text("UPDATE platform_connections SET token_expires_at=now()-interval '1 second' WHERE id=:id"), {"id": row["id"]})
-    assert owner.get(base).json()["connections"][0]["status"] == "reconnect_required"
+    instagram = next(row for row in owner.get(base).json()["connections"] if row["platform"] == "instagram")
+    assert instagram["status"] == "reconnect_required"
     third = authorize(mode, "124")
     assert owner.post(base + "/instagram/accounts", headers=ORIGIN_HEADERS, json=third).status_code == 200
 

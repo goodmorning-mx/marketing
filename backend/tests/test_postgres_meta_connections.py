@@ -204,6 +204,10 @@ def test_dev_page_linked_rejection_is_available_as_owner_scoped_sanitized_diagno
             return {"access_token": "long-fb" if token == "short-fb" else "long-page-ig"}
         if parsed.path.endswith("/me/permissions"):
             return {"data": [{"permission": scope, "status": "granted"} for scope in meta.FB_SCOPES]}
+        if parsed.path.endswith("/801"):
+            assert bearer in {"long-page-ig", "synthetic-page-token"}
+            return {"id": "801", "tasks": response_state["tasks"],
+                    "instagram_business_account": {"id": "912", "username": "synthetic_linked"}}
         if parsed.path.endswith("/me/accounts"):
             return {"data": [{"id": "801", "name": "GoodMarketing", "access_token": "synthetic-page-token",
                               "tasks": response_state["tasks"],
@@ -343,14 +347,11 @@ def test_instagram_graph_paths_are_isolated_and_require_disconnect_to_switch(met
             return {"client_business_id": "2001"}
         if path == "me/assigned_instagram_accounts" and mode == "unified":
             return {"data": [{"id": "123", "username": "synthetic_portfolio"}]}
-        if path == "me/accounts" and mode == "facebook_page":
+        if path == "801" and mode == "facebook_page":
             assert bearer == "synthetic-facebook_page" and "access_token" not in query
-            return {"data": [
-                {"id": "201", "tasks": ["CREATE_CONTENT", "ANALYZE", "MESSAGING"], "access_token": "synthetic-page",
-                 "instagram_business_account": {"id": "124", "username": "synthetic_linked"}},
-                {"id": "202", "tasks": ["ANALYZE"], "access_token": "wrong-page",
-                 "instagram_business_account": {"id": "125", "username": "not_eligible"}},
-            ]}
+            assert query["fields"] == ["id,tasks,instagram_business_account{id,username}"]
+            return {"id": "801", "tasks": ["CREATE_CONTENT", "ANALYZE", "MESSAGING"],
+                    "instagram_business_account": {"id": "124", "username": "synthetic_linked"}}
         raise AssertionError("unexpected provider endpoint")
     monkeypatch.setattr(meta, "_provider_json", provider)
 
@@ -396,7 +397,7 @@ def test_instagram_graph_paths_are_isolated_and_require_disconnect_to_switch(met
     with engine.begin() as db:
         row = db.execute(text("SELECT * FROM platform_connections WHERE workspace_id=:workspace AND platform='instagram'"), {"workspace": workspace}).mappings().one()
         assert row["onboarding_method"] == mode and "synthetic-page" not in row["token_ciphertext"]
-        assert meta.open_publish_token(row, now) == "synthetic-page"
+        assert meta.open_publish_token(row, now) == "preserved-facebook-token"
         assert meta.open_publish_token(row, now, purpose="insights_token") == "synthetic-facebook_page"
         assert meta.refresh_publish_token(row, now) is None
         facebook = db.execute(text("SELECT status, remote_account_id FROM platform_connections WHERE workspace_id=:workspace AND platform='facebook'"),

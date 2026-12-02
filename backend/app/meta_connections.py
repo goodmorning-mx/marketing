@@ -368,14 +368,23 @@ def complete_oauth(payload: OAuthCompletion, response: Response, identity=Depend
         asset_diagnostic = {}
         try:
             inherited_scopes = ()
+            connected_page = None
             if method == "facebook_page" and get_settings().app_env == "dev":
-                facebook = db.execute(text("""SELECT scopes FROM platform_connections
+                facebook = db.execute(text("""SELECT platform, remote_account_id, status, token_ciphertext,
+                          token_expires_at, scopes FROM platform_connections
                     WHERE workspace_id=:workspace AND platform='facebook' AND status='connected'"""),
-                    {"workspace": identity.organization_id}).first()
-                if facebook and isinstance(facebook.scopes, (list, tuple, set)):
-                    inherited_scopes = set(facebook.scopes) & instagram_onboarding.FACEBOOK_PAGE_INHERITED_SCOPES
+                    {"workspace": identity.organization_id}).mappings().first()
+                if facebook and isinstance(facebook["scopes"], (list, tuple, set)):
+                    inherited_scopes = set(facebook["scopes"]) & instagram_onboarding.FACEBOOK_PAGE_INHERITED_SCOPES
+                    page_access = open_publish_token(facebook, datetime.now(timezone.utc))
+                    page_id = instagram_onboarding.identifier(facebook["remote_account_id"])
+                    if (page_id and page_access and set(FB_SCOPES).issubset(set(facebook["scopes"]))):
+                        connected_page = {"id": page_id, "access_token": page_access}
             consent = instagram_onboarding.discover(_provider_json, method, client, secret, config,
-                                                   redirect_uri, payload.code, inherited_scopes, asset_diagnostic)
+                                                   redirect_uri, payload.code,
+                                                   inherited_scopes=inherited_scopes,
+                                                   asset_diagnostic=asset_diagnostic,
+                                                   connected_page=connected_page)
         except HTTPException as exc:
             detail = exc.detail if isinstance(exc.detail, dict) else {}
             diagnostic = detail.get("permission_diagnostic")

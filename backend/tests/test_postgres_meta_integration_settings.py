@@ -1,6 +1,7 @@
 import os
 
 import pytest
+from cryptography.fernet import Fernet
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
@@ -12,9 +13,10 @@ pytestmark = pytest.mark.skipif(not os.getenv("TEST_DATABASE_URL"), reason="requ
 
 def test_meta_operator_setup_is_authenticated_origin_checked_and_secret_safe(account_stack, monkeypatch):
     engine, mailbox = account_stack
-    # The isolated database connection is already open; this synthetic URL is
-    # only the key-derivation input and is never used to connect to PostgreSQL.
-    monkeypatch.setenv("DATABASE_URL", "postgresql://isolated:synthetic-test-root-credential-0123456789@127.0.0.1/isolated")
+    # Keep the PostgreSQL service's short CI password for DB connectivity; the
+    # pure-unit test separately verifies derivation from a synthetic strong root.
+    test_key = Fernet.generate_key()
+    monkeypatch.setattr(meta_settings, "_settings_fernet", lambda: Fernet(test_key))
     monkeypatch.setattr(main.settings, "app_env", "dev")
     monkeypatch.delenv("META_CLIENT_ID", raising=False)
     monkeypatch.delenv("META_CLIENT_SECRET", raising=False)

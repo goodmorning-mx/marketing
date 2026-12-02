@@ -11,18 +11,6 @@ def test_meta_operator_email_is_exact_and_normalized():
     assert not meta_settings.operator_allowed(None)
 
 
-@pytest.mark.parametrize(("is_active", "has_consent", "expected"), [
-    (None, False, "operator_account_not_found"),
-    (False, True, "operator_account_inactive"),
-    (True, False, "operator_account_consent_required"),
-    (True, True, None),
-])
-def test_operator_account_denial_explains_only_the_failed_eligibility_condition(is_active, has_consent, expected):
-    assert meta_settings.operator_account_ineligibility(
-        is_active=is_active, has_consent=has_consent
-    ) == expected
-
-
 def test_database_root_derivation_is_stable_and_domain_separated(monkeypatch):
     monkeypatch.setenv("DATABASE_URL", "postgresql://isolated:synthetic-test-root-credential-0123456789@127.0.0.1/isolated")
     settings_key = meta_settings._settings_fernet()

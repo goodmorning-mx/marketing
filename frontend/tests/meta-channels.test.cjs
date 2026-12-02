@@ -23,7 +23,7 @@ test('Channels mounts the real workspace connection controls', () => {
   assert.match(source, /link\.href = "\/workspace\/connections-guide\/"/);
 });
 
-test('Channels loads customer connections only even for a designated operator with owner access', async () => {
+async function renderChannels(responses = []) {
   const calls = [];
   const events = {};
   const element = (tagName) => ({
@@ -31,36 +31,77 @@ test('Channels loads customer connections only even for a designated operator wi
     children: [],
     append(...children) { this.children.push(...children); },
     replaceChildren(...children) { this.children = children; },
-    addEventListener() {},
+    addEventListener(name, callback) { this[name] = callback; },
   });
   const host = element('div');
+  const feedback = element('div');
+  const navigations = [];
+  const storage = new Map();
   vm.runInNewContext(source, {
     window: {GMAuth: {
       identity: {email: 'dev-operator@example.test', roles: ['owner'], permissions: ['marketing:write']},
-      async request(route) {
-        calls.push(route);
+      async request(route, options = {}) {
+        calls.push([route, options.method || 'GET']);
+        if (options.method === 'POST') return responses.shift();
         return {ok: true, async json() {
           return {connections: [], configured: {facebook: true, instagram: true}, instagram_methods: {facebook_page: true}};
         }};
       },
     }},
+    URL,
+    sessionStorage: {setItem: (key, value) => storage.set(key, value)},
+    location: {assign: url => navigations.push(url)},
     document: {
       documentElement: {lang: 'en'},
       querySelector(selector) {
-        return {'#meta-connection-list': host, '#meta-connection-feedback': element('div')}[selector] || null;
+        return {'#meta-connection-list': host, '#meta-connection-feedback': feedback}[selector] || null;
       },
       createElement: element,
       addEventListener(name, callback) { (events[name] ||= []).push(callback); },
     },
   });
   await Promise.all(events['goodmarketing:account-ready'].map((ready) => ready()));
-  assert.deepEqual(calls, ['/workspace/meta/connections']);
   const facebook = host.children[0].children[2].children[0];
   const instagram = host.children[1].children[2].children[1];
+  return {facebook, instagram, calls, feedback, storage, navigations};
+}
+
+test('Channels loads customer connections only even for a designated operator with owner access', async () => {
+  const {facebook, instagram, calls} = await renderChannels();
+  assert.deepEqual(calls, [['/workspace/meta/connections', 'GET']]);
   assert.equal(facebook.textContent, 'Connect Facebook');
   assert.equal(instagram.textContent, 'Connect Instagram · Linked Facebook Page');
   assert.equal(facebook.disabled, undefined);
   assert.equal(instagram.disabled, undefined);
+});
+
+const linkedStart = ['/workspace/meta/connections/instagram/start?method=facebook_page', 'POST'];
+const refresh = ['/auth/session/refresh', 'POST'];
+const expired = {status: 401, ok: false, json: async () => ({})};
+
+test('an idle Instagram Connect refreshes the session and starts the same linked Page login', async () => {
+  const url = 'https://www.facebook.com/dialog/oauth';
+  const state = 'A'.repeat(43);
+  const {instagram, calls, storage, navigations} = await renderChannels([
+    expired, {ok: true}, {ok: true, json: async () => ({authorization_url: url, state})},
+  ]);
+  await instagram.click();
+  assert.deepEqual(calls.slice(1), [linkedStart, refresh, linkedStart]);
+  assert.deepEqual(navigations, [url]);
+  assert.deepEqual(JSON.parse(storage.get('gm-meta-connection-attempt')), {platform: 'instagram', method: 'facebook_page', state});
+});
+
+test('an expired Instagram session returns the button to retry without starting authorization', async () => {
+  for (const responses of [[expired, expired], [expired, {ok: true}, expired]]) {
+    const expected = responses.length === 2 ? [linkedStart, refresh] : [linkedStart, refresh, linkedStart];
+    const {instagram, calls, storage, navigations, feedback} = await renderChannels(responses);
+    await instagram.click();
+    assert.deepEqual(calls.slice(1), expected);
+    assert.deepEqual(navigations, []);
+    assert.equal(storage.size, 0);
+    assert.equal(instagram.disabled, false);
+    assert.match(feedback.textContent, /session expired/i);
+  }
 });
 
 test('the existing dedicated admin route hosts the operator form directly', () => {

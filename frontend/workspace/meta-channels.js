@@ -219,7 +219,12 @@
             action.disabled = true;
             try {
               const query = method ? "?method=" + encodeURIComponent(method) : "";
-              const result = await auth.request(base + "/" + platform + "/start" + query, { method: "POST" });
+              const startPath = base + "/" + platform + "/start" + query;
+              let result = await auth.request(startPath, { method: "POST" });
+              if (result.status === 401) {
+                const refreshed = await auth.request("/auth/session/refresh", { method: "POST" });
+                if (refreshed.ok) result = await auth.request(startPath, { method: "POST" });
+              }
               if (!result.ok) {
                 const data = await result.json().catch(() => ({}));
                 feedback.textContent = failureMessage(result, data);

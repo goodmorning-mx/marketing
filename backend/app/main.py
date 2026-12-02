@@ -1805,7 +1805,7 @@ class MetaIntegrationInput(BaseModel):
     client_id: str = Field(min_length=1, max_length=64)
     client_secret: str = Field(min_length=1, max_length=512)
     fb_config_id: str = Field(min_length=1, max_length=64)
-    ig_page_config_id: str = Field(min_length=1, max_length=64)
+    ig_page_config_id: str = Field(default="", max_length=64)
     fb_redirect_uri: str = Field(min_length=1, max_length=512)
     ig_redirect_uri: str = Field(min_length=1, max_length=512)
 

@@ -20,6 +20,8 @@ test('Channels mounts the real workspace connection controls', () => {
   assert.match(source, /instagram-gradient\.png/);
   assert.match(source, /\/workspace\/channels\/oauth\//);
   assert.match(source, /link\.href = "\/workspace\/connections-guide\/"/);
+  assert.match(html, /name="ig_page_config_id"[^>]*aria-describedby="meta-ig-config-help"/);
+  assert.match(html, /Instagram stays not ready while this is blank/);
 });
 
 async function operatorAccess(statusCode, detail = {}) {

@@ -85,6 +85,8 @@ def test_base_migrations_run_without_auth_and_runtime_auth_migrations_apply_late
             "marketing:instagram-onboarding-paths:1",
             "marketing:primary-brand-identity:1",
             "marketing:analytics-period-ranges:1",
+            "marketing:company-onboarding:1",
+            "marketing:onboarding-usage:1",
         }
         assert {"gm_auth_users", "gm_auth_organizations", "goodmarketing_invitations",
                 "goodmarketing_email_verifications", "goodmarketing_account_limits",
@@ -230,6 +232,8 @@ def test_existing_adapters_schema_keeps_rows_and_gains_missing_fields(monkeypatc
                     "marketing:instagram-onboarding-paths:1",
                     "marketing:primary-brand-identity:1",
                     "marketing:analytics-period-ranges:1",
+                    "marketing:company-onboarding:1",
+                    "marketing:onboarding-usage:1",
                     "marketing:meta-integration-settings:1",
                 }
                 if ledger is not None:

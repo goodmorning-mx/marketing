@@ -1,0 +1,135 @@
+import os
+from urllib.parse import parse_qs, urlparse
+from uuid import uuid4
+
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine, text
+from sqlalchemy.orm import sessionmaker
+
+from app.onboarding import OnboardingDraft, Offering
+
+
+def test_draft_defaults_are_empty_and_contract_is_strict():
+    draft = OnboardingDraft()
+    assert draft.model_dump(mode="json") == {
+        "mode": None, "language": "en", "step": 0, "name": "", "description": "",
+        "business_types": [], "tone": None, "formality": None, "offerings": [],
+        "location_modes": [], "address": "", "service_area": "", "skipped": [],
+        "not_applicable": [], "complete": False,
+    }
+    with pytest.raises(ValueError):
+        OnboardingDraft.model_validate({"unrequested": True})
+
+
+def test_offering_rejects_fake_or_oversized_photo():
+    with pytest.raises(ValueError):
+        Offering(id=str(uuid4()), kind="product", name="Item", photo="data:image/png;base64,ZmFrZQ==")
+    with pytest.raises(ValueError):
+        Offering(id=str(uuid4()), kind="product", name="Item", photo="data:image/png;base64," + "A" * 1_400_000)
+
+
+@pytest.mark.skipif(not os.getenv("TEST_DATABASE_URL"), reason="requires the PostgreSQL 16 validation database")
+def test_onboarding_tenant_isolation_stale_revision_and_completion_sync(monkeypatch):
+    from app import main
+    from app.database import get_db
+
+    monkeypatch.setattr(main.settings, "cors_origins", "https://dev.marketing.goodmorning.mx")
+    database_url = os.environ["TEST_DATABASE_URL"]
+    monkeypatch.setenv("DATABASE_URL", database_url)
+    monkeypatch.setenv("AUTH_JWT_SECRET", "candidate-only-signing-secret-with-32-bytes")
+    monkeypatch.setenv("AUTH_COOKIE_DOMAIN", "dev.marketing.goodmorning.mx")
+    monkeypatch.setenv("ADMIN_USERNAME", "candidate-staff")
+    monkeypatch.setenv("ADMIN_PASSWORD", "candidate-only-staff-password")
+    monkeypatch.setattr(main, "auth_service", None)
+    pg_engine = create_engine(database_url)
+    pg_sessions = sessionmaker(bind=pg_engine, autoflush=False, autocommit=False)
+    previous_override = main.app.dependency_overrides.get(get_db)
+
+    def override_db():
+        session = pg_sessions()
+        try:
+            yield session
+        finally:
+            session.close()
+
+    main.app.dependency_overrides[get_db] = override_db
+    main.startup_database()
+    origin = "https://dev.marketing.goodmorning.mx"
+    password = "Candidate-only-account-password"
+
+    def activate(email, name):
+        with TestClient(main.app, base_url=origin, raise_server_exceptions=False) as staff:
+            invite = staff.post("/admin/invitations", auth=("candidate-staff", "candidate-only-staff-password"),
+                                json={"email": email, "brand_name": name, "role": "owner"})
+        assert invite.status_code == 200, invite.text
+        token = parse_qs(urlparse(invite.json()["invitation_url"]).fragment)["token"][0]
+        client = TestClient(main.app, base_url=origin, raise_server_exceptions=False)
+        activation = client.post("/auth/activate", headers={"Origin": origin}, json={
+            "email": email, "name": "Synthetic", "password": password, "token": token,
+            "consent": True, "terms_version": "synthetic-terms-v1", "privacy_version": "synthetic-privacy-v1",
+        })
+        assert activation.status_code == 200, activation.text
+        return client
+
+    first = activate(f"onboarding-{uuid4()}@example.test", "Org One")
+    second = activate(f"onboarding-{uuid4()}@example.test", "Org Two")
+    try:
+        empty = first.get("/workspace/onboarding")
+        assert empty.status_code == 200
+        assert empty.json()["revision"] == 0
+        assert empty.json()["draft"]["name"] == ""
+        payload = {"revision": 0, "draft": {
+            "mode": "guided", "language": "en", "step": 4, "name": "Completed One",
+            "description": "Company description", "business_types": ["service"], "tone": "friendly",
+            "formality": 2, "offerings": [], "location_modes": ["online"], "address": "",
+            "service_area": "", "skipped": [], "not_applicable": [], "complete": False,
+        }}
+        saved = first.put("/workspace/onboarding", headers={"Origin": origin}, json=payload)
+        assert saved.status_code == 200, saved.text
+        assert saved.json()["revision"] == 1
+        assert first.get("/workspace/onboarding").json()["draft"] == saved.json()["draft"]
+        assert second.get("/workspace/onboarding").json()["revision"] == 0
+        latest = second.get("/workspace/brand-brief")
+        seed = second.put("/workspace/brand-brief", headers={"Origin": origin, "If-Match": latest.headers["ETag"]}, json={
+            "brand_name": "Returning Company", "description": "Stored description",
+            "audience": "Stored audience", "voice_tone": "Existing voice", "primary_goal": "Stored goal",
+        })
+        assert seed.status_code == 200, seed.text
+        returning = second.get("/workspace/onboarding").json()
+        assert returning["revision"] == 0
+        assert returning["draft"]["name"] == "Returning Company"
+        assert returning["draft"]["description"] == "Stored description"
+        assert returning["primary_brand"]["voice_tone"] == "Existing voice"
+        stale = first.put("/workspace/onboarding", headers={"Origin": origin}, json=payload)
+        assert stale.status_code == 412
+
+        brief = first.get("/workspace/brand-brief")
+        brief = first.put("/workspace/brand-brief", headers={"Origin": origin, "If-Match": brief.headers["ETag"]}, json={
+            "brand_name": "Existing brief", "description": "Original summary",
+            "audience": "keep-audience", "voice_tone": "Legacy tone", "primary_goal": "keep-goal",
+        })
+        assert brief.status_code == 200, brief.text
+        org_id = first.get("/auth/session/me").json()["organization_id"]
+        with pg_engine.begin() as connection:
+            connection.execute(text("UPDATE brands SET website='keep.example', industry='keep-industry' WHERE tenant_id=:org AND is_primary=true"), {"org": org_id})
+
+        complete = {**payload["draft"], "complete": True}
+        completion = first.put("/workspace/onboarding", headers={"Origin": origin}, json={"revision": 1, "draft": complete})
+        assert completion.status_code == 200, completion.text
+        with pg_engine.connect() as connection:
+            row = connection.execute(text("SELECT b.name,b.summary,b.tone,b.website,b.industry,b.audience,b.goal,o.name AS org_name FROM brands b JOIN gm_auth_organizations o ON o.id=b.tenant_id WHERE b.tenant_id=:org AND b.is_primary=true"), {"org": org_id}).mappings().one()
+        assert dict(row) == {"name": "Completed One", "summary": "Company description", "tone": "friendly",
+                             "website": "keep.example", "industry": "keep-industry", "audience": "keep-audience",
+                             "goal": "keep-goal", "org_name": "Completed One"}
+    finally:
+        first.close()
+        second.close()
+        if main.auth_service is not None:
+            main.auth_service.engine.dispose()
+            main.auth_service = None
+        if previous_override is None:
+            main.app.dependency_overrides.pop(get_db, None)
+        else:
+            main.app.dependency_overrides[get_db] = previous_override
+        pg_engine.dispose()

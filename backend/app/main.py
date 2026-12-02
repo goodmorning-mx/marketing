@@ -24,7 +24,7 @@ from psycopg.rows import dict_row
 from app.account_email import AccountEmail
 from app.config import get_settings
 from app import data_deletion, self_service
-from app import meta_settings
+from app import meta_settings, onboarding, onboarding_assistant
 from app.brand_assets import MAX_OUTPUT_BYTES, decode_logo
 from app.brand_fonts import validate_font
 from app.brand_palette import MAX_PALETTE_BYTES, parse_gpl
@@ -65,7 +65,7 @@ app.include_router(publish_router)
 async def private_workspace_content_responses(request: Request, call_next):
     response = await call_next(request)
     path = request.url.path
-    if path.startswith("/workspace/content/") or re.fullmatch(r"/workspace/campaigns/[^/]+/content", path):
+    if path.startswith(("/workspace/content/", "/workspace/onboarding")) or re.fullmatch(r"/workspace/campaigns/[^/]+/content", path):
         response.headers["Cache-Control"] = "private, no-store"
     return response
 
@@ -118,7 +118,7 @@ app.include_router(create_auth_router(_LazyAuthService()))
 
 @app.exception_handler(RequestValidationError)
 async def redact_auth_validation(request: Request, exc: RequestValidationError):
-    if request.url.path.startswith(("/auth/", "/workspace/meta/connections", "/admin/meta-integration")):
+    if request.url.path.startswith(("/auth/", "/workspace/meta/connections", "/workspace/onboarding", "/admin/meta-integration")):
         return JSONResponse(status_code=422, content={"detail": "Invalid account request."},
                             headers={"Cache-Control": "no-store"})
     return await request_validation_exception_handler(request, exc)
@@ -141,6 +141,9 @@ def current_customer(request: Request, credentials=Depends(bearer), service: Aut
         return service.identity_from_access_token(token)
     except ValueError as exc:
         raise HTTPException(status_code=401, detail="Sign-in required.") from exc
+
+
+app.include_router(onboarding_assistant.router(current_customer))
 
 
 def require_staff(credentials: HTTPBasicCredentials | None = Depends(basic_auth)):
@@ -280,6 +283,8 @@ def startup_database():
                     ("marketing:instagram-onboarding-paths:1", "019_instagram_onboarding_paths.sql"),
                     ("marketing:primary-brand-identity:1", "020_primary_brand_identity.sql"),
                     ("marketing:analytics-period-ranges:1", "021_analytics_period_ranges.sql"),
+                    ("marketing:company-onboarding:1", "023_company_onboarding.sql"),
+                    ("marketing:onboarding-usage:1", "024_onboarding_usage.sql"),
                 ))
             for version, migration in migrations:
                 found = connection.execute("SELECT 1 FROM goodmarketing_schema_migrations WHERE version = %s", (version,)).fetchone()
@@ -716,6 +721,7 @@ class BrandFontChange(BaseModel):
 class BrandAssetsInput(BaseModel):
     model_config = {"extra": "forbid"}
     template_key: str | None = None
+    leave_template_unset: bool = False
     logo_action: Literal["keep", "replace", "remove"] = "keep"
     logo_media_type: Literal["image/png", "image/jpeg", "image/webp", "image/svg+xml"] | None = None
     logo_base64: str | None = None
@@ -739,7 +745,9 @@ def _appearance_dict(row):
         "template_colors": [row[f"color_{index}"].strip() for index in range(1, 6)],
         "palette_source": palette_source,
         "custom_palette": ({"filename": row.get("custom_palette_filename"), "colors": custom_palette} if custom_palette else None),
-        "colors": custom_palette if palette_source == "custom" and custom_palette else [row[f"color_{index}"].strip() for index in range(1, 6)],
+        "colors": custom_palette if palette_source == "custom" and custom_palette else (
+            [row[f"color_{index}"].strip() for index in range(1, 6)] if row["template_key"] else []
+        ),
         "fonts": row.get("fonts", []),
         "revision": row["revision"],
         "logo": ({"media_type": "image/png", "sha256": row["logo_sha256"], "size": row["logo_size"], "width": row["logo_width"], "height": row["logo_height"]} if logo_present else None),
@@ -782,15 +790,15 @@ def _validate_appearance(payload: BrandAssetsInput) -> tuple[list[str], bytes | 
     return colors, logo.data if logo else None, logo_metadata
 
 
-async def _read_bounded_body(request: Request) -> bytes:
+async def _read_bounded_body(request: Request, *, limit: int = MAX_ASSET_REQUEST_BYTES) -> bytes:
     content_length = request.headers.get("content-length")
-    if content_length and (not content_length.isdigit() or int(content_length) > MAX_ASSET_REQUEST_BYTES):
-        raise HTTPException(status_code=413, detail="Brand assets request is too large.")
+    if content_length and (not content_length.isdigit() or int(content_length) > limit):
+        raise HTTPException(status_code=413, detail="Request is too large.")
     body = bytearray()
     async for chunk in request.stream():
         body.extend(chunk)
-        if len(body) > MAX_ASSET_REQUEST_BYTES:
-            raise HTTPException(status_code=413, detail="Brand assets request is too large.")
+        if len(body) > limit:
+            raise HTTPException(status_code=413, detail="Request is too large.")
     return bytes(body)
 
 
@@ -856,7 +864,9 @@ def _save_brand_assets(body: bytes, validator: str, organization_id: str) -> tup
             if final_count > 3:
                 raise HTTPException(status_code=422, detail="Choose up to three brand fonts.")
         effective_template_key = payload.template_key if "template_key" in payload.model_fields_set else (current_row["template_key"] if current_row is not None else "goodmarketing")
-        if effective_template_key is None:
+        if payload.leave_template_unset:
+            effective_template_key = None
+        elif effective_template_key is None and "template_key" in payload.model_fields_set:
             effective_template_key = "goodmarketing"
         if "template_key" not in payload.model_fields_set and current_row is not None:
             colors = [current_row[f"color_{index}"].strip() for index in range(1, 6)]
@@ -1660,6 +1670,24 @@ def write_brand_brief(payload: BrandBriefInput, request: Request, response: Resp
     response.headers["ETag"] = _brief_etag(identity.organization_id, saved)
     response.headers["Cache-Control"] = "private, no-store"
     return {"brief": saved}
+
+
+@app.get("/workspace/onboarding")
+def read_company_onboarding(identity: AuthIdentity = Depends(current_customer)):
+    onboarding.require_owner(identity)
+    with database_connection() as connection:
+        return onboarding.read_draft(identity.organization_id, connection)
+
+
+@app.put("/workspace/onboarding")
+async def write_company_onboarding(request: Request, identity: AuthIdentity = Depends(current_customer)):
+    onboarding.require_owner(identity)
+    body = await _read_bounded_body(request, limit=3 * 1024 * 1024)
+    try:
+        payload = await run_in_threadpool(onboarding.OnboardingWrite.model_validate_json, body)
+    except ValidationError as exc:
+        raise HTTPException(status_code=422, detail="Invalid company setup request.") from exc
+    return await run_in_threadpool(onboarding.save_draft, identity.organization_id, payload.revision, payload.draft)
 
 
 @app.get("/workspace/brand-assets")

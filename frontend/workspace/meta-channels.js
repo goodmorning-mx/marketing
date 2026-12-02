@@ -5,8 +5,8 @@
   const returnPath = "/workspace/channels/";
   const pendingKey = "gm-meta-connection-attempt";
   const providers = {
-    facebook: { name: "Facebook Page", spanish: "Página de Facebook", host: "www.facebook.com" },
-    instagram: { name: "Instagram professional account", spanish: "Cuenta profesional de Instagram", host: "www.instagram.com" },
+    facebook: { name: "Facebook Page", spanish: "Página de Facebook", host: "www.facebook.com", logo: "/assets/brand/social/facebook.png" },
+    instagram: { name: "Instagram professional account", spanish: "Cuenta profesional de Instagram", host: "www.instagram.com", logo: "/assets/brand/social/instagram-gradient.png" },
   };
   const instagramMethods = {
     unified: () => t("Meta business portfolio", "Portafolio comercial de Meta"),
@@ -131,6 +131,100 @@
   const host = document.querySelector("#meta-connection-list");
   if (!host) return;
   const feedback = document.querySelector("#meta-connection-feedback");
+  const signInForm = document.querySelector("#channels-signin-form");
+  if (signInForm) signInForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const status = document.querySelector("#channels-signin-status");
+    const buttonEl = signInForm.querySelector("button[type=submit]");
+    const password = signInForm.elements.password;
+    const credentials = { email: signInForm.elements.email.value, password: password.value };
+    const chosen = signInForm.elements.organization_id?.value;
+    buttonEl.disabled = true;
+    status.textContent = "";
+    try {
+      const workspacesResponse = await fetch((window.GM_API_URL || "https://api." + location.host) + "/auth/workspaces", {
+        method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify(credentials),
+      });
+      if (!workspacesResponse.ok) throw Error();
+      const { workspaces } = await workspacesResponse.json();
+      const choice = signInForm.querySelector(".channels-workspace-choice");
+      if (workspaces.length > 1 && !chosen) {
+        signInForm.elements.organization_id.replaceChildren(...workspaces.map((workspace) => {
+          const option = document.createElement("option");
+          option.value = workspace.organization_id;
+          option.textContent = workspace.name;
+          return option;
+        }));
+        choice.hidden = false;
+        status.textContent = t("Choose your workspace, then sign in again.", "Elige tu espacio de trabajo e inicia sesión de nuevo.");
+        buttonEl.disabled = false;
+        return;
+      }
+      if (chosen && !workspaces.some((workspace) => workspace.organization_id === chosen)) throw Error();
+      const response = await fetch((window.GM_API_URL || "https://api." + location.host) + "/auth/session/login", {
+        method: "POST", credentials: "include", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...credentials, ...(chosen ? { organization_id: chosen } : {}) }),
+      });
+      if (!response.ok) throw Error();
+      password.value = "";
+      location.reload();
+    } catch {
+      password.value = "";
+      status.textContent = t("Sign-in failed. Check your email and password, then try again.", "No se pudo iniciar sesión. Revisa tu correo y contraseña e inténtalo de nuevo.");
+      buttonEl.disabled = false;
+    }
+  });
+
+  const operatorPanel = document.querySelector("#meta-integration-setup");
+  async function loadOperatorSetup() {
+    const auth = window.GMAuth;
+    if (!auth?.identity || !operatorPanel) return;
+    try {
+      const response = await auth.request("/admin/meta-integration", { cache: "no-store" });
+      if (!response.ok) return;
+      const state = await response.json();
+      operatorPanel.hidden = false;
+      const value = (key, ready) => { operatorPanel.querySelector(`[data-setup-status="${key}"]`).textContent = ready ? t("Ready", "Listo") : t("Not ready", "No listo"); };
+      value("client-id", state.client_id_present);
+      value("secret", state.client_secret_present);
+      value("facebook", state.facebook_ready);
+      value("instagram", state.instagram_page_ready);
+      if (location.hash === "#meta-integration-setup") operatorPanel.scrollIntoView({ block: "start" });
+    } catch { /* Keep the operator-only form hidden if access cannot be verified. */ }
+  }
+  const setupForm = document.querySelector("#meta-operator-form");
+  if (setupForm) setupForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const status = document.querySelector("#meta-operator-status");
+    const submit = setupForm.querySelector("button[type=submit]");
+    const secret = setupForm.elements.client_secret;
+    const payload = {
+      client_id: setupForm.elements.client_id.value,
+      client_secret: secret.value,
+      fb_config_id: setupForm.elements.fb_config_id.value,
+      ig_page_config_id: setupForm.elements.ig_page_config_id.value,
+      fb_redirect_uri: "https://dev.marketing.goodmorning.mx/workspace/channels/oauth/",
+      ig_redirect_uri: "https://dev.marketing.goodmorning.mx/workspace/channels/oauth/",
+    };
+    secret.value = "";
+    submit.disabled = true;
+    status.textContent = t("Saving securely…", "Guardando de forma segura…");
+    try {
+      const response = await window.GMAuth.request("/admin/meta-integration", { method: "PUT", cache: "no-store", body: JSON.stringify(payload) });
+      if (!response.ok) throw Error();
+      const state = await response.json();
+      const value = (key, ready) => { operatorPanel.querySelector(`[data-setup-status="${key}"]`).textContent = ready ? t("Ready", "Listo") : t("Not ready", "No listo"); };
+      value("client-id", state.client_id_present);
+      value("secret", state.client_secret_present);
+      value("facebook", state.facebook_ready);
+      value("instagram", state.instagram_page_ready);
+      status.textContent = t("Settings saved. Only readiness is displayed.", "Configuración guardada. Solo se muestra el estado.");
+      setupForm.reset();
+    } catch {
+      status.textContent = t("Save failed. Check the IDs and exact DEV redirect, then try again.", "No se pudo guardar. Revisa los ID y la URL de retorno DEV exacta e inténtalo de nuevo.");
+    } finally { secret.value = ""; submit.disabled = false; }
+  });
+  document.addEventListener("goodmarketing:account-ready", loadOperatorSetup);
   async function render() {
     const auth = window.GMAuth;
     if (!auth) return;
@@ -144,6 +238,12 @@
         const configured = result.configured?.[platform] === true;
         const card = document.createElement("article");
         card.className = "account-row";
+        const mark = document.createElement("span");
+        mark.className = "channel-mark meta";
+        const logo = document.createElement("img");
+        logo.src = provider.logo;
+        logo.alt = "";
+        mark.append(logo);
         const copy = document.createElement("div");
         const name = document.createElement("strong");
         name.textContent = t(provider.name, provider.spanish);
@@ -153,7 +253,7 @@
         description.textContent = active ? connection.name : reconnect ? t("Reconnect required", "Requiere reconexión") :
           (configured ? t("Disconnected", "Sin conexión") : t("Unavailable in this environment", "No disponible en este entorno"));
         copy.append(name, description);
-        card.append(copy);
+        card.append(mark, copy);
         if (!owner) {
           const note = document.createElement("small");
           note.textContent = t("Ask the workspace owner to manage this connection.", "Pide al propietario del espacio que administre esta conexión.");

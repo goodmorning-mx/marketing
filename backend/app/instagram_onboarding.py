@@ -9,11 +9,7 @@ from fastapi import HTTPException
 GRAPH = "https://graph.facebook.com/v27.0"
 METHODS = ("unified", "facebook_page")
 INSTAGRAM_SCOPES = {"instagram_basic", "instagram_content_publish", "instagram_manage_insights"}
-IG_MESSAGING_SCOPES = {"instagram_manage_messages"}
-PAGE_SCOPES = {
-    "pages_show_list", "pages_read_engagement", "pages_manage_metadata", "pages_messaging",
-}
-BUSINESS_SCOPES = {"business_management"}
+PAGE_SCOPES = {"pages_show_list", "pages_read_engagement"}
 DEFAULT_SCOPES = {"public_profile"}
 
 
@@ -78,8 +74,7 @@ def _inspect(fetch, access, client, secret, expected, allowed):
     scopes = debug.get("scopes")
     if not isinstance(scopes, list) or any(not isinstance(scope, str) for scope in scopes) or not expected.issubset(scopes):
         raise HTTPException(400, {"code": "permissions_missing", "message": "Required Instagram permissions were not granted."})
-    # Only the Page-linked Facebook Login path is approved to request messaging.
-    # Unified Login remains gated until its minimum permission set is confirmed.
+    # Reject scopes beyond the user's approved Instagram and Page access.
     if not set(scopes).issubset(allowed):
         raise HTTPException(400, {"code": "permissions_unsupported", "message": "The Instagram configuration requested an unsupported permission."})
     expiries = [x for field in ("expires_at", "data_access_expires_at") if (x := _expiry(debug, field))]
@@ -88,8 +83,7 @@ def _inspect(fetch, access, client, secret, expected, allowed):
     if not isinstance(granular, list):
         raise HTTPException(502, "Meta returned invalid Instagram permission targets.")
     for item in granular:
-        if (not isinstance(item, dict) or item.get("scope") not in expected
-                or item.get("scope") in BUSINESS_SCOPES or "target_ids" not in item):
+        if not isinstance(item, dict) or item.get("scope") not in expected or "target_ids" not in item:
             continue
         targets = item["target_ids"]
         if not isinstance(targets, list) or any(identifier(target) is None for target in targets):
@@ -101,8 +95,7 @@ def _inspect(fetch, access, client, secret, expected, allowed):
 def discover(fetch, method, client, secret, config, redirect, code):
     if method not in METHODS:
         raise HTTPException(400, "Unsupported Instagram authorization method.")
-    expected = INSTAGRAM_SCOPES | (IG_MESSAGING_SCOPES | PAGE_SCOPES | BUSINESS_SCOPES
-                                    if method == "facebook_page" else set())
+    expected = INSTAGRAM_SCOPES | (PAGE_SCOPES if method == "facebook_page" else set())
     allowed = expected | DEFAULT_SCOPES
     access = token(graph(fetch, "oauth/access_token", client_id=client, client_secret=secret,
                          redirect_uri=redirect, code=code))

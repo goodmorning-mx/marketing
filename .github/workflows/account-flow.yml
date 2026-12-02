@@ -76,4 +76,5 @@ jobs:
           curl --fail --silent http://127.0.0.1:8080/forgot-password/ | grep -q 'id="forgot-form"'
           curl --fail --silent http://127.0.0.1:8080/reset-password/ | grep -q 'id="reset-form"'
           curl --fail --silent http://127.0.0.1:8080/workspace/channels/oauth/ | grep -q 'id="meta-oauth-callback"'
+          curl --fail --silent http://127.0.0.1:8080/admin/meta-setup/ | grep -q 'DEV Meta integration setup'
           docker rm --force goodmarketing-frontend-ci

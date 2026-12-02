@@ -48,3 +48,22 @@ def test_page_linked_setup_rejects_missing_page_scope_before_asset_discovery():
         discover(fetch, "facebook_page", "app", "secret", "configuration",
                  "https://example.net/callback", "synthetic-code")
     assert failure.value.detail["code"] == "permissions_missing"
+
+
+@pytest.mark.parametrize("extra_scope", [
+    "instagram_manage_messages", "pages_manage_metadata", "pages_messaging", "business_management",
+])
+def test_page_linked_setup_rejects_unapproved_extra_scopes(extra_scope):
+    def fetch(url, *, bearer=None):
+        path = urlsplit(url).path.removeprefix("/v27.0/")
+        if path == "oauth/access_token":
+            return {"access_token": "synthetic"}
+        if path == "debug_token":
+            return {"data": {"scopes": [*INSTAGRAM_SCOPES, "pages_show_list", "pages_read_engagement", extra_scope],
+                             "app_id": "app", "is_valid": True}}
+        pytest.fail("Unapproved authorization reached Page discovery")
+
+    with pytest.raises(HTTPException) as failure:
+        discover(fetch, "facebook_page", "app", "secret", "configuration",
+                 "https://example.net/callback", "synthetic-code")
+    assert failure.value.detail["code"] == "permissions_unsupported"

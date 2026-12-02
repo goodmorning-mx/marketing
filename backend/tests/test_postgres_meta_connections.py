@@ -48,7 +48,9 @@ def started(browser, platform="facebook"):
     assert response.status_code == 200, response.text
     result = response.json()
     query = parse_qs(urlsplit(result["authorization_url"]).query)
-    assert query["config_id"] == ["ci-login-config"] if platform == "facebook" else True
+    if platform == "facebook":
+        assert query["config_id"] == ["ci-login-config"]
+        assert set(query["scope"][0].split(",")) == set(meta.FB_SCOPES)
     return result["state"]
 
 
@@ -124,6 +126,23 @@ def test_consumed_state_expiry_and_incomplete_facebook_scopes(meta_stack, monkey
     assert owner.post("/workspace/meta/connections/oauth", headers=ORIGIN_HEADERS, json=body).status_code == 400
 
 
+def test_facebook_rejects_permissions_outside_the_authorized_set(meta_stack, monkeypatch):
+    _, owner, _, _, _ = meta_stack
+    state = started(owner)
+
+    def provider(url, data=None, *, bearer=None):
+        result = facebook_provider(url, data, bearer=bearer)
+        if "/me/permissions" in url:
+            result["data"].append({"permission": "pages_messaging", "status": "granted"})
+        return result
+
+    monkeypatch.setattr(meta, "_provider_json", provider)
+    result = owner.post("/workspace/meta/connections/oauth", headers=ORIGIN_HEADERS,
+                       json={"platform": "facebook", "state": state, "code": "synthetic-extra-permission"})
+    assert result.status_code == 400
+    assert result.json()["detail"]["code"] == "permissions_unsupported"
+
+
 def test_instagram_missing_scopes_is_rejected_and_state_is_consumed(meta_stack, monkeypatch):
     _, owner, _, _, _ = meta_stack
     state = started(owner, "instagram")
@@ -179,21 +198,16 @@ def test_owner_membership_is_rechecked_and_expired_instagram_is_reconnect_requir
     assert listed.status_code == 403
 
 
-def test_facebook_insights_opt_in_preserves_publishing_consent(meta_stack, monkeypatch):
+def test_facebook_does_not_request_unapproved_insights_scope(meta_stack, monkeypatch):
     engine, owner, _, organization, _ = meta_stack
     url = "/workspace/meta/connections/facebook/start"
-    monkeypatch.delenv("MARKETING_META_ANALYTICS_ENABLED", raising=False)
-    response = owner.post(url, headers=ORIGIN_HEADERS, json={})
-    assert "read_insights" not in parse_qs(urlsplit(response.json()["authorization_url"]).query)["scope"][0]
     monkeypatch.setenv("MARKETING_META_ANALYTICS_ENABLED", "true")
     response = owner.post(url, headers=ORIGIN_HEADERS, json={})
-    assert "read_insights" in parse_qs(urlsplit(response.json()["authorization_url"]).query)["scope"][0]
+    assert set(parse_qs(urlsplit(response.json()["authorization_url"]).query)["scope"][0].split(",")) == set(meta.FB_SCOPES)
     state = response.json()["state"]
 
     def provider(url, data=None, *, bearer=None):
         result = facebook_provider(url, data, bearer=bearer)
-        if "/me/permissions" in url:
-            result["data"].append({"permission": "read_insights", "status": "granted"})
         if "/me/accounts?" in url:
             result["data"][0]["tasks"].append("ANALYZE")
         return result
@@ -210,7 +224,7 @@ def test_facebook_insights_opt_in_preserves_publishing_consent(meta_stack, monke
             SELECT scopes,page_can_analyze FROM platform_connections WHERE workspace_id=:workspace
         """), {"workspace": organization}).one()
     assert set(meta.FB_SCOPES).issubset(row.scopes)
-    assert "read_insights" in row.scopes and row.page_can_analyze
+    assert "read_insights" not in row.scopes and row.page_can_analyze
 
 
 def test_instagram_graph_paths_are_isolated_and_require_disconnect_to_switch(meta_stack, monkeypatch):
@@ -239,9 +253,7 @@ def test_instagram_graph_paths_are_isolated_and_require_disconnect_to_switch(met
             assert bearer == "ci-facebook-app|ci-facebook-secret" and "access_token" not in query
             scopes = list(meta.instagram_onboarding.INSTAGRAM_SCOPES)
             if mode == "facebook_page":
-                scopes += list(meta.instagram_onboarding.IG_MESSAGING_SCOPES)
                 scopes += list(meta.instagram_onboarding.PAGE_SCOPES)
-                scopes += list(meta.instagram_onboarding.BUSINESS_SCOPES)
             return {"data": {"app_id": "ci-facebook-app", "is_valid": True, "scopes": scopes, "expires_at": expires,
                              "type": "SYSTEM_USER" if mode == "unified" else "USER"}}
         if path == "me" and mode == "unified":

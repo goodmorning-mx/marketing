@@ -112,7 +112,7 @@ def _inspect(fetch, access, client, secret, expected, method, inherited_scopes=(
     return sorted(expected), min(expiries, default=None), restrictions
 
 
-def discover(fetch, method, client, secret, config, redirect, code, inherited_scopes=()):
+def discover(fetch, method, client, secret, config, redirect, code, inherited_scopes=(), asset_diagnostic=None):
     if method not in METHODS:
         raise HTTPException(400, "Unsupported Instagram authorization method.")
     expected = INSTAGRAM_SCOPES | (PAGE_SCOPES if method == "facebook_page" else set())
@@ -133,19 +133,26 @@ def discover(fetch, method, client, secret, config, redirect, code, inherited_sc
         credentials["insights_token"] = access
         pages = bounded_assets(fetch, "me/accounts", access, "id,tasks,access_token,instagram_business_account{id,username}")
         assets = []
+        linked_pages, task_pages = 0, 0
         for page in pages:
             tasks = page.get("tasks")
             account = page.get("instagram_business_account")
             page_id = identifier(page.get("id"))
-            if (not page_id or not isinstance(account, dict) or not isinstance(tasks, list)
-                    or not {"CREATE_CONTENT", "ANALYZE", "MESSAGING"}.issubset(t for t in tasks if isinstance(t, str))):
+            if isinstance(account, dict):
+                linked_pages += 1
+            if (not page_id or not isinstance(account, dict) or not isinstance(tasks, list)):
                 continue
+            if not {"CREATE_CONTENT", "ANALYZE", "MESSAGING"}.issubset(t for t in tasks if isinstance(t, str)):
+                continue
+            task_pages += 1
             assets.append({**account, "page_id": page_id, "access_token": token(page)})
     choices = {}
+    valid_profiles = 0
     for asset in assets:
         account_id, username = identifier(asset.get("id")), asset.get("username")
         if not account_id or not isinstance(username, str) or not username.strip():
             continue
+        valid_profiles += 1
         page_id = asset.get("page_id")
         if any(not (targets & ({page_id} if scope in PAGE_SCOPES else {account_id, page_id}))
                for scope, targets in restrictions.items()):
@@ -157,5 +164,13 @@ def discover(fetch, method, client, secret, config, redirect, code, inherited_sc
             selection.update(access_token=asset["access_token"], page_id=asset["page_id"])
         choices[account_id] = {"name": username[:255], "credentials": selection}
     if not choices:
+        if method == "facebook_page" and isinstance(asset_diagnostic, dict):
+            asset_diagnostic.update({
+                "pages_returned": len(pages),
+                "pages_with_linked_instagram": linked_pages,
+                "pages_with_required_tasks": task_pages,
+                "accounts_with_valid_profile": valid_profiles,
+                "accounts_after_scope_targets": len(choices),
+            })
         raise HTTPException(400, {"code": "no_eligible_asset", "message": "No eligible Instagram professional account was shared."})
     return {"choices": choices, "scopes": scopes, "expires": expires.isoformat() if expires else None}

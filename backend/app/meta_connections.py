@@ -247,24 +247,35 @@ def list_connections(response: Response, identity=Depends(require_marketing_writ
 
 @router.get("/workspace/meta/connections/instagram-diagnostic")
 def instagram_permission_diagnostic(response: Response, identity=Depends(require_marketing_write), db: Session = Depends(get_db)):
-    """Return only the latest sanitized Page-linked Instagram permission rejection in DEV."""
+    """Return the latest sanitized Page-linked Instagram callback rejection in DEV."""
     response.headers["Cache-Control"] = "private, no-store"
     if get_settings().app_env != "dev" or not meta_settings.operator_allowed(identity.email):
         raise HTTPException(404, "Diagnostic not found.")
     _require_active_owner(db, identity)
     row = db.execute(text("""SELECT diagnostic_error_category, diagnostic_recognized_permissions,
-          diagnostic_unknown_count FROM meta_oauth_states
+          diagnostic_unknown_count, diagnostic_pages_returned, diagnostic_pages_with_linked_instagram,
+          diagnostic_pages_with_required_tasks, diagnostic_accounts_with_valid_profile,
+          diagnostic_accounts_after_scope_targets FROM meta_oauth_states
         WHERE workspace_id=:workspace AND owner_user_id=:user AND platform='instagram'
           AND onboarding_method='facebook_page' AND diagnostic_error_category IS NOT NULL
         ORDER BY created_at DESC LIMIT 1"""),
         {"workspace": identity.organization_id, "user": identity.user_id}).mappings().first()
     if row is None:
         raise HTTPException(404, "Diagnostic not found.")
-    return {
+    result = {
         "error_category": row["diagnostic_error_category"],
         "recognized": row["diagnostic_recognized_permissions"] or [],
         "unknown_count": row["diagnostic_unknown_count"],
     }
+    if row["diagnostic_error_category"] == "no_eligible_asset":
+        result["asset_counts"] = {
+            "pages_returned": row["diagnostic_pages_returned"],
+            "pages_with_linked_instagram": row["diagnostic_pages_with_linked_instagram"],
+            "pages_with_required_tasks": row["diagnostic_pages_with_required_tasks"],
+            "accounts_with_valid_profile": row["diagnostic_accounts_with_valid_profile"],
+            "accounts_after_scope_targets": row["diagnostic_accounts_after_scope_targets"],
+        }
+    return result
 
 
 @router.post("/workspace/meta/connections/{platform}/start")
@@ -354,6 +365,7 @@ def complete_oauth(payload: OAuthCompletion, response: Response, identity=Depend
         response.headers["Cache-Control"] = "private, no-store"
         return {"platform": "facebook", "pages": [{"id": str(p["id"]), "name": p["name"][:255]} for p in pages], "state": payload.state}
     if method in instagram_onboarding.METHODS:
+        asset_diagnostic = {}
         try:
             inherited_scopes = ()
             if method == "facebook_page" and get_settings().app_env == "dev":
@@ -363,12 +375,11 @@ def complete_oauth(payload: OAuthCompletion, response: Response, identity=Depend
                 if facebook and isinstance(facebook.scopes, (list, tuple, set)):
                     inherited_scopes = set(facebook.scopes) & instagram_onboarding.FACEBOOK_PAGE_INHERITED_SCOPES
             consent = instagram_onboarding.discover(_provider_json, method, client, secret, config,
-                                                   redirect_uri, payload.code, inherited_scopes)
+                                                   redirect_uri, payload.code, inherited_scopes, asset_diagnostic)
         except HTTPException as exc:
             detail = exc.detail if isinstance(exc.detail, dict) else {}
             diagnostic = detail.get("permission_diagnostic")
-            if (get_settings().app_env == "dev" and method == "facebook_page"
-                    and detail.get("code") == "permissions_unsupported" and isinstance(diagnostic, dict)):
+            if get_settings().app_env == "dev" and method == "facebook_page" and detail.get("code") == "permissions_unsupported" and isinstance(diagnostic, dict):
                 allowed = instagram_onboarding.DIAGNOSTIC_PERMISSIONS
                 reported = diagnostic.get("recognized")
                 reported = reported if isinstance(reported, (list, tuple, set)) else []
@@ -387,6 +398,29 @@ def complete_oauth(payload: OAuthCompletion, response: Response, identity=Depend
                         db.commit()
                     except Exception:
                         db.rollback()
+            elif (get_settings().app_env == "dev" and method == "facebook_page"
+                  and detail.get("code") == "no_eligible_asset" and asset_diagnostic):
+                try:
+                    db.execute(text("""UPDATE meta_oauth_states SET diagnostic_error_category=:category,
+                          diagnostic_recognized_permissions=NULL, diagnostic_unknown_count=NULL,
+                          diagnostic_pages_returned=:pages_returned,
+                          diagnostic_pages_with_linked_instagram=:linked_pages,
+                          diagnostic_pages_with_required_tasks=:task_pages,
+                          diagnostic_accounts_with_valid_profile=:valid_accounts,
+                          diagnostic_accounts_after_scope_targets=:target_accounts
+                        WHERE state_digest=:digest AND workspace_id=:workspace AND owner_user_id=:user
+                          AND platform='instagram' AND onboarding_method='facebook_page'"""),
+                        {"category": "no_eligible_asset",
+                         "pages_returned": asset_diagnostic["pages_returned"],
+                         "linked_pages": asset_diagnostic["pages_with_linked_instagram"],
+                         "task_pages": asset_diagnostic["pages_with_required_tasks"],
+                         "valid_accounts": asset_diagnostic["accounts_with_valid_profile"],
+                         "target_accounts": asset_diagnostic["accounts_after_scope_targets"],
+                         "digest": state["state_digest"], "workspace": identity.organization_id,
+                         "user": identity.user_id})
+                    db.commit()
+                except Exception:
+                    db.rollback()
             raise
         _require_active_owner(db, identity)
         _lock_current_state(db, state["state_digest"], identity.organization_id, identity.user_id, payload.platform)

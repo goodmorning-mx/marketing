@@ -192,6 +192,7 @@ def test_dev_page_linked_rejection_is_available_as_owner_scoped_sanitized_diagno
     monkeypatch.setattr(meta.meta_settings, "operator_allowed", lambda email: True)
     monkeypatch.setenv("META_IG_PAGE_LOGIN_CONFIG_ID", "ci-linked-page")
     expected = instagram_onboarding.INSTAGRAM_SCOPES | instagram_onboarding.PAGE_SCOPES
+    response_state = {"extra": "synthetic_extra_permission", "tasks": ["CREATE_CONTENT", "ANALYZE", "MESSAGING"]}
 
     def provider(url, data=None, *, bearer=None):
         parsed = urlsplit(url)
@@ -205,10 +206,11 @@ def test_dev_page_linked_rejection_is_available_as_owner_scoped_sanitized_diagno
             return {"data": [{"permission": scope, "status": "granted"} for scope in meta.FB_SCOPES]}
         if parsed.path.endswith("/me/accounts"):
             return {"data": [{"id": "801", "name": "GoodMarketing", "access_token": "synthetic-page-token",
-                              "tasks": ["CREATE_CONTENT", "ANALYZE", "MESSAGING"]}]}
+                              "tasks": response_state["tasks"],
+                              "instagram_business_account": {"id": "912", "username": "synthetic_linked"}}]}
         if parsed.path.endswith("/debug_token"):
             return {"data": {"is_valid": True, "app_id": "ci-facebook-app",
-                             "scopes": sorted(expected | {"synthetic_extra_permission"})}}
+                             "scopes": sorted(expected | ({response_state["extra"]} if response_state["extra"] else set()))}}
         raise AssertionError("unexpected provider request")
 
     monkeypatch.setattr(meta, "_provider_json", provider)
@@ -233,6 +235,23 @@ def test_dev_page_linked_rejection_is_available_as_owner_scoped_sanitized_diagno
     assert other.get("/workspace/meta/connections/instagram-diagnostic", headers=ORIGIN_HEADERS).status_code == 404
     monkeypatch.setattr(meta.meta_settings, "operator_allowed", lambda email: False)
     assert owner.get("/workspace/meta/connections/instagram-diagnostic", headers=ORIGIN_HEADERS).status_code == 404
+    monkeypatch.setattr(meta.meta_settings, "operator_allowed", lambda email: True)
+
+    response_state.update(extra=None, tasks=["CREATE_CONTENT", "MESSAGING"])
+    no_account_state = started(owner, "instagram", "facebook_page")
+    no_account = owner.post("/workspace/meta/connections/oauth", headers=ORIGIN_HEADERS,
+                            json={"platform": "instagram", "state": no_account_state,
+                                  "code": "synthetic-instagram-code"})
+    assert no_account.status_code == 400
+    assert no_account.json()["detail"]["code"] == "no_eligible_asset"
+    no_account_diagnostic = owner.get("/workspace/meta/connections/instagram-diagnostic", headers=ORIGIN_HEADERS)
+    assert no_account_diagnostic.status_code == 200
+    assert no_account_diagnostic.json() == {
+        "error_category": "no_eligible_asset", "recognized": [], "unknown_count": None,
+        "asset_counts": {"pages_returned": 1, "pages_with_linked_instagram": 1,
+                          "pages_with_required_tasks": 0, "accounts_with_valid_profile": 0,
+                          "accounts_after_scope_targets": 0},
+    }
     facebook = owner.get("/workspace/meta/connections", headers=ORIGIN_HEADERS).json()["connections"]
     assert [(row["platform"], row["remote_account_id"], row["name"]) for row in facebook] == [
         ("facebook", "801", "GoodMarketing")

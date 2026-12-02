@@ -1,3 +1,5 @@
+import base64
+import io
 import os
 from urllib.parse import parse_qs, urlparse
 from uuid import uuid4
@@ -6,6 +8,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, text
 from sqlalchemy.orm import sessionmaker
+from PIL import Image
 
 from app.onboarding import OnboardingDraft, Offering
 
@@ -140,6 +143,51 @@ def test_onboarding_tenant_isolation_stale_revision_and_completion_sync(onboardi
     assert dict(row) == {"name": "Completed One", "summary": "Company description", "tone": "friendly",
                          "website": "keep.example", "industry": "keep-industry", "audience": "keep-audience",
                          "goal": "keep-goal", "org_name": "Completed One"}
+
+
+def test_workspace_offerings_list_and_lookup_reuse_onboarding_draft(onboarding_clients):
+    first, second, _, origin = onboarding_clients
+    assert first.get("/workspace/offerings").json() == {"offerings": []}
+
+    draft = first.get("/workspace/onboarding").json()["draft"]
+    product_id, service_id = str(uuid4()), str(uuid4())
+    image = io.BytesIO()
+    Image.new("RGB", (1, 1), color="red").save(image, format="PNG")
+    photo = "data:image/png;base64," + base64.b64encode(image.getvalue()).decode("ascii")
+    draft["offerings"] = [
+        {"id": product_id, "kind": "product", "name": "Coffee beans", "photo": photo},
+        {"id": service_id, "kind": "service", "name": "Roasting", "photo": None},
+    ]
+    saved = first.put("/workspace/onboarding", headers={"Origin": origin}, json={"revision": 0, "draft": draft})
+    assert saved.status_code == 200, saved.text
+
+    listed = first.get("/workspace/offerings")
+    assert listed.status_code == 200
+    assert listed.json() == {"offerings": [
+        {"id": product_id, "kind": "product", "name": "Coffee beans"},
+        {"id": service_id, "kind": "service", "name": "Roasting"},
+    ]}
+    assert listed.headers["Cache-Control"] == "private, no-store"
+    for offering_id, expected in ((product_id, "Coffee beans"), (service_id, "Roasting")):
+        found = first.get(f"/workspace/offerings/{offering_id}")
+        assert found.status_code == 200
+        assert found.json()["offering"]["name"] == expected
+    assert "photo" not in listed.json()["offerings"][0]
+    assert first.get(f"/workspace/offerings/{product_id}").json()["offering"]["photo"] == photo
+
+    assert second.get("/workspace/offerings").json() == {"offerings": []}
+    assert second.get(f"/workspace/offerings/{product_id}").status_code == 404
+
+    draft["offerings"][0]["name"] = "Single origin coffee"
+    renamed = first.put("/workspace/onboarding", headers={"Origin": origin}, json={"revision": 1, "draft": draft})
+    assert renamed.status_code == 200, renamed.text
+    reopened = first.get("/workspace/onboarding").json()["draft"]
+    assert reopened["offerings"][0]["id"] == product_id
+    current = first.get("/workspace/offerings").json()["offerings"]
+    assert [item for item in current if item["id"] == product_id] == [
+        {"id": product_id, "kind": "product", "name": "Single origin coffee"}
+    ]
+    assert first.get(f"/workspace/offerings/{product_id}").json()["offering"]["name"] == "Single origin coffee"
 
 
 def test_staff_controls_independent_caps_and_chat_enforces_them(onboarding_clients, monkeypatch):

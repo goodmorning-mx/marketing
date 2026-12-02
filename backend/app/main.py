@@ -284,6 +284,7 @@ def startup_database():
                     ("marketing:primary-brand-identity:1", "020_primary_brand_identity.sql"),
                     ("marketing:analytics-period-ranges:1", "021_analytics_period_ranges.sql"),
                     ("marketing:company-onboarding:1", "023_company_onboarding.sql"),
+                    ("marketing:onboarding-usage:1", "024_onboarding_usage.sql"),
                 ))
             for version, migration in migrations:
                 found = connection.execute("SELECT 1 FROM goodmarketing_schema_migrations WHERE version = %s", (version,)).fetchone()

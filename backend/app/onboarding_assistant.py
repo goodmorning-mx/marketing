@@ -5,6 +5,9 @@ import json
 import os
 import re
 import uuid
+from collections.abc import Callable
+from decimal import Decimal
+from functools import partial
 from typing import Literal
 from urllib.error import URLError
 from urllib.request import Request, urlopen
@@ -13,6 +16,7 @@ from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.onboarding import TONES, OnboardingDraft, read_draft, require_owner, save_draft
+from app.onboarding_usage import ObservedUsage, record_usage
 
 DEFAULT_MODEL = "nvidia/nemotron-3.5-super-vl:free"
 FREE_MODEL = re.compile(r"[a-zA-Z0-9_.-]+/[a-zA-Z0-9_.-]+:free")
@@ -90,7 +94,41 @@ def draft_context(draft: OnboardingDraft, primary_brand: dict | None) -> dict:
     return context
 
 
-def ask_assistant(context: dict, message: str, previous_question: str = "") -> tuple[AssistantReply, str]:
+def _token_count(usage: dict, field: str) -> int | None:
+    value = usage.get(field)
+    return value if type(value) is int and 0 <= value < 2**63 else None
+
+
+def _observed_usage(response: dict) -> ObservedUsage:
+    generation_id, model = response.get("id"), response.get("model")
+    if not isinstance(generation_id, str) or not generation_id.strip():
+        raise ValueError("Missing OpenRouter generation ID.")
+    if not isinstance(model, str) or not model.strip():
+        raise ValueError("Missing OpenRouter model.")
+
+    usage = response.get("usage")
+    if not isinstance(usage, dict):
+        usage = {}
+    prompt_details = usage.get("prompt_tokens_details")
+    cached_tokens = _token_count(prompt_details, "cached_tokens") if isinstance(prompt_details, dict) else None
+    cost = usage.get("cost")
+    if type(cost) not in (int, Decimal) or not Decimal(cost).is_finite() or cost < 0:
+        cost = None
+
+    return ObservedUsage(
+        generation_id=generation_id,
+        model=model,
+        input_tokens=_token_count(usage, "prompt_tokens"),
+        output_tokens=_token_count(usage, "completion_tokens"),
+        cached_tokens=cached_tokens,
+        provider_cost=Decimal(cost) if cost is not None else None,
+    )
+
+
+def ask_assistant(
+    context: dict, message: str, previous_question: str = "", *,
+    on_completion: Callable[[ObservedUsage], None] | None = None,
+) -> tuple[AssistantReply, str]:
     key = os.getenv("OPENROUTER_API_KEY")
     model = os.getenv("OPENROUTER_MODEL", DEFAULT_MODEL).strip()
     if not key or not FREE_MODEL.fullmatch(model):
@@ -115,15 +153,25 @@ def ask_assistant(context: dict, message: str, previous_question: str = "") -> t
     })
     try:
         with urlopen(request, timeout=22) as result:
-            data = json.loads(result.read(100_000))
+            data = json.loads(result.read(100_000), parse_float=Decimal)
+        if not isinstance(data, dict) or "choices" not in data:
+            raise ValueError("Invalid assistant response.")
+        usage = _observed_usage(data)
+    except (URLError, TimeoutError, OSError, ValueError, TypeError) as exc:
+        raise HTTPException(status_code=503, detail="Onboarding assistant is unavailable.") from exc
+
+    if on_completion is not None:
+        on_completion(usage)
+
+    try:
         choice = data["choices"][0]
         if choice["finish_reason"] != "stop":
             raise ValueError("Incomplete assistant reply.")
         response = AssistantReply.model_validate_json(choice["message"]["content"], strict=True)
         if not response.reply.strip() or len(response.reply) > 900:
             raise ValueError("Invalid assistant reply.")
-        return response, model
-    except (URLError, TimeoutError, OSError, KeyError, IndexError, ValueError, TypeError) as exc:
+        return response, usage.model
+    except (KeyError, IndexError, ValueError, TypeError) as exc:
         raise HTTPException(status_code=503, detail="Onboarding assistant is unavailable.") from exc
 
 
@@ -176,7 +224,12 @@ def router(current_customer):
         draft = OnboardingDraft.model_validate(record["draft"])
         if record["revision"] != payload.revision or draft.mode != "chat" or draft.step >= 4 or draft.complete:
             raise HTTPException(status_code=412, detail="The onboarding draft changed. Reload before retrying.")
-        reply, model = ask_assistant(draft_context(draft, record.get("primary_brand")), payload.message, payload.previous_question)
+        reply, model = ask_assistant(
+            draft_context(draft, record.get("primary_brand")),
+            payload.message,
+            payload.previous_question,
+            on_completion=partial(record_usage, identity.organization_id, identity.user_id),
+        )
         try:
             updated = apply_reply(draft, reply)
         except ValueError as exc:

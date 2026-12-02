@@ -2,6 +2,7 @@
 import base64
 import io
 import json
+from decimal import Decimal
 from types import SimpleNamespace
 
 import pytest
@@ -39,8 +40,13 @@ def reply_payload(*, reply, name=None, description=None, business_types=None, to
     }
 
 
-def install_openrouter_fixture(monkeypatch, response_payload, captured=None):
-    response = {"choices": [{"finish_reason": "stop", "message": {"content": json.dumps(response_payload, ensure_ascii=False)}}]}
+def install_openrouter_fixture(monkeypatch, response_payload, captured=None, *, finish_reason="stop", usage=None):
+    response = {
+        "id": "gen-fixture",
+        "model": assistant.DEFAULT_MODEL,
+        "choices": [{"finish_reason": finish_reason, "message": {"content": json.dumps(response_payload, ensure_ascii=False)}}],
+        "usage": usage,
+    }
 
     def fake_urlopen(request, timeout):
         if captured is not None:
@@ -172,17 +178,24 @@ def test_missing_key_and_paid_model_config_fail_before_network(monkeypatch):
 def test_real_chat_route_returns_stale_revision_when_save_loses_cas(monkeypatch):
     monkeypatch.setenv("OPENROUTER_API_KEY", "synthetic-test-key")
     draft = OnboardingDraft(mode="chat", language="en", step=0)
-    install_openrouter_fixture(monkeypatch, reply_payload(reply="What is your company called?", name="Luna"))
+    install_openrouter_fixture(
+        monkeypatch, reply_payload(reply="What is your company called?", name="Luna"),
+        usage={"prompt_tokens": 123, "completion_tokens": 15, "prompt_tokens_details": {"cached_tokens": 20}, "cost": 0.00000001},
+    )
+    recorded = []
+    monkeypatch.setattr(assistant, "record_usage", lambda *args: recorded.append(args))
     monkeypatch.setattr(assistant, "read_draft", lambda _org: {"revision": 4, "draft": draft.model_dump(mode="json"), "primary_brand": None})
     saved = []
 
     def stale_save(org, revision, updated):
+        assert len(recorded) == 1
         saved.append((org, revision, updated))
         raise HTTPException(status_code=412, detail="The onboarding draft changed. Reload before saving.")
 
     monkeypatch.setattr(assistant, "save_draft", stale_save)
     identity = SimpleNamespace(
-        organization_id="synthetic-org", roles=["owner"], permissions=["workspace:read", "marketing:write"],
+        organization_id="synthetic-org", user_id="synthetic-owner",
+        roles=["owner"], permissions=["workspace:read", "marketing:write"],
     )
     app = FastAPI()
     app.include_router(assistant.router(lambda: identity))
@@ -192,3 +205,21 @@ def test_real_chat_route_returns_stale_revision_when_save_loses_cas(monkeypatch)
     assert len(saved) == 1
     assert saved[0][0:2] == ("synthetic-org", 4)
     assert saved[0][2].name == "Luna"
+
+    assert recorded == [(
+        "synthetic-org", "synthetic-owner",
+        assistant.ObservedUsage("gen-fixture", assistant.DEFAULT_MODEL, 123, 15, 20, Decimal("0.00000001")),
+    )]
+
+
+def test_incomplete_provider_reply_is_metered_without_fabricating_missing_usage(monkeypatch):
+    monkeypatch.setenv("OPENROUTER_API_KEY", "synthetic-test-key")
+    install_openrouter_fixture(monkeypatch, reply_payload(reply="Truncated"), finish_reason="length",
+                               usage={"prompt_tokens": 12, "cost": 0})
+    recorded = []
+    with pytest.raises(HTTPException) as error:
+        assistant.ask_assistant({}, "Example message", on_completion=recorded.append)
+    assert error.value.status_code == 503
+    assert recorded == [assistant.ObservedUsage(
+        "gen-fixture", assistant.DEFAULT_MODEL, input_tokens=12, provider_cost=Decimal("0"),
+    )]

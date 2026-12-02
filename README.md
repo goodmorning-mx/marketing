@@ -42,3 +42,20 @@ creation of one owned workspace. Customers sign in at `/login/` and can request 
 reset at `/forgot-password/`. The historical demo-request form remains at
 `/signup/`. See [the account runtime guide](docs/accounts.md) for configuration
 and release prerequisites.
+
+### Onboarding AI usage caps
+
+Staff can read or set a workspace's cap through
+`GET /admin/workspaces/{organization_id}/ai-usage` and
+`PUT /admin/workspaces/{organization_id}/ai-usage` on the API, using the same
+staff authentication described above. For example, a PUT body of
+`{"monthly_generation_cap": 100}` allows 100 distinct recorded AI generations
+per UTC calendar month. Use `0` to disable AI for the workspace and `null` to
+restore unlimited usage, the default for new workspaces.
+
+Both endpoints return the current period (start inclusive, end exclusive),
+the cap, and the number of generations used. A chat request rejected at the
+cap receives HTTP 429 before the provider is called. If a generation is already running in that
+workspace, retry the cap change after it finishes. A reply that uses
+inference can count even if a newer manual edit prevents the reply from
+updating the draft. Manual onboarding remains available.

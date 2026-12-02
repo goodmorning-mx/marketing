@@ -2,6 +2,7 @@
 import base64
 import io
 import json
+from contextlib import nullcontext
 from decimal import Decimal
 from types import SimpleNamespace
 
@@ -184,6 +185,7 @@ def test_real_chat_route_returns_stale_revision_when_save_loses_cas(monkeypatch)
     )
     recorded = []
     monkeypatch.setattr(assistant, "record_usage", lambda *args: recorded.append(args))
+    monkeypatch.setattr(assistant, "generation_slot", lambda _org: nullcontext())
     monkeypatch.setattr(assistant, "read_draft", lambda _org: {"revision": 4, "draft": draft.model_dump(mode="json"), "primary_brand": None})
     saved = []
 

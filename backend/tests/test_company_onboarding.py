@@ -29,8 +29,10 @@ def test_offering_rejects_fake_or_oversized_photo():
         Offering(id=str(uuid4()), kind="product", name="Item", photo="data:image/png;base64," + "A" * 1_400_000)
 
 
-@pytest.mark.skipif(not os.getenv("TEST_DATABASE_URL"), reason="requires the PostgreSQL 16 validation database")
-def test_onboarding_tenant_isolation_stale_revision_and_completion_sync(monkeypatch):
+@pytest.fixture
+def onboarding_clients(monkeypatch):
+    if not os.getenv("TEST_DATABASE_URL"):
+        pytest.skip("requires the PostgreSQL 16 validation database")
     from app import main
     from app.database import get_db
 
@@ -75,53 +77,7 @@ def test_onboarding_tenant_isolation_stale_revision_and_completion_sync(monkeypa
     first = activate(f"onboarding-{uuid4()}@example.test", "Org One")
     second = activate(f"onboarding-{uuid4()}@example.test", "Org Two")
     try:
-        empty = first.get("/workspace/onboarding")
-        assert empty.status_code == 200
-        assert empty.json()["revision"] == 0
-        assert empty.json()["draft"]["name"] == ""
-        payload = {"revision": 0, "draft": {
-            "mode": "guided", "language": "en", "step": 4, "name": "Completed One",
-            "description": "Company description", "business_types": ["service"], "tone": "friendly",
-            "formality": 2, "offerings": [], "location_modes": ["online"], "address": "",
-            "service_area": "", "skipped": [], "not_applicable": [], "complete": False,
-        }}
-        saved = first.put("/workspace/onboarding", headers={"Origin": origin}, json=payload)
-        assert saved.status_code == 200, saved.text
-        assert saved.json()["revision"] == 1
-        assert first.get("/workspace/onboarding").json()["draft"] == saved.json()["draft"]
-        assert second.get("/workspace/onboarding").json()["revision"] == 0
-        latest = second.get("/workspace/brand-brief")
-        seed = second.put("/workspace/brand-brief", headers={"Origin": origin, "If-Match": latest.headers["ETag"]}, json={
-            "brand_name": "Returning Company", "description": "Stored description",
-            "audience": "Stored audience", "voice_tone": "Existing voice", "primary_goal": "Stored goal",
-        })
-        assert seed.status_code == 200, seed.text
-        returning = second.get("/workspace/onboarding").json()
-        assert returning["revision"] == 0
-        assert returning["draft"]["name"] == "Returning Company"
-        assert returning["draft"]["description"] == "Stored description"
-        assert returning["primary_brand"]["voice_tone"] == "Existing voice"
-        stale = first.put("/workspace/onboarding", headers={"Origin": origin}, json=payload)
-        assert stale.status_code == 412
-
-        brief = first.get("/workspace/brand-brief")
-        brief = first.put("/workspace/brand-brief", headers={"Origin": origin, "If-Match": brief.headers["ETag"]}, json={
-            "brand_name": "Existing brief", "description": "Original summary",
-            "audience": "keep-audience", "voice_tone": "Legacy tone", "primary_goal": "keep-goal",
-        })
-        assert brief.status_code == 200, brief.text
-        org_id = first.get("/auth/session/me").json()["organization_id"]
-        with pg_engine.begin() as connection:
-            connection.execute(text("UPDATE brands SET website='keep.example', industry='keep-industry' WHERE tenant_id=:org AND is_primary=true"), {"org": org_id})
-
-        complete = {**payload["draft"], "complete": True}
-        completion = first.put("/workspace/onboarding", headers={"Origin": origin}, json={"revision": 1, "draft": complete})
-        assert completion.status_code == 200, completion.text
-        with pg_engine.connect() as connection:
-            row = connection.execute(text("SELECT b.name,b.summary,b.tone,b.website,b.industry,b.audience,b.goal,o.name AS org_name FROM brands b JOIN gm_auth_organizations o ON o.id=b.tenant_id WHERE b.tenant_id=:org AND b.is_primary=true"), {"org": org_id}).mappings().one()
-        assert dict(row) == {"name": "Completed One", "summary": "Company description", "tone": "friendly",
-                             "website": "keep.example", "industry": "keep-industry", "audience": "keep-audience",
-                             "goal": "keep-goal", "org_name": "Completed One"}
+        yield first, second, pg_engine, origin
     finally:
         first.close()
         second.close()
@@ -133,3 +89,120 @@ def test_onboarding_tenant_isolation_stale_revision_and_completion_sync(monkeypa
         else:
             main.app.dependency_overrides[get_db] = previous_override
         pg_engine.dispose()
+
+
+def test_onboarding_tenant_isolation_stale_revision_and_completion_sync(onboarding_clients):
+    first, second, pg_engine, origin = onboarding_clients
+    empty = first.get("/workspace/onboarding")
+    assert empty.status_code == 200
+    assert empty.json()["revision"] == 0
+    assert empty.json()["draft"]["name"] == ""
+    payload = {"revision": 0, "draft": {
+        "mode": "guided", "language": "en", "step": 4, "name": "Completed One",
+        "description": "Company description", "business_types": ["service"], "tone": "friendly",
+        "formality": 2, "offerings": [], "location_modes": ["online"], "address": "",
+        "service_area": "", "skipped": [], "not_applicable": [], "complete": False,
+    }}
+    saved = first.put("/workspace/onboarding", headers={"Origin": origin}, json=payload)
+    assert saved.status_code == 200, saved.text
+    assert saved.json()["revision"] == 1
+    assert first.get("/workspace/onboarding").json()["draft"] == saved.json()["draft"]
+    assert second.get("/workspace/onboarding").json()["revision"] == 0
+    latest = second.get("/workspace/brand-brief")
+    seed = second.put("/workspace/brand-brief", headers={"Origin": origin, "If-Match": latest.headers["ETag"]}, json={
+        "brand_name": "Returning Company", "description": "Stored description",
+        "audience": "Stored audience", "voice_tone": "Existing voice", "primary_goal": "Stored goal",
+    })
+    assert seed.status_code == 200, seed.text
+    returning = second.get("/workspace/onboarding").json()
+    assert returning["revision"] == 0
+    assert returning["draft"]["name"] == "Returning Company"
+    assert returning["draft"]["description"] == "Stored description"
+    assert returning["primary_brand"]["voice_tone"] == "Existing voice"
+    stale = first.put("/workspace/onboarding", headers={"Origin": origin}, json=payload)
+    assert stale.status_code == 412
+
+    brief = first.get("/workspace/brand-brief")
+    brief = first.put("/workspace/brand-brief", headers={"Origin": origin, "If-Match": brief.headers["ETag"]}, json={
+        "brand_name": "Existing brief", "description": "Original summary",
+        "audience": "keep-audience", "voice_tone": "Legacy tone", "primary_goal": "keep-goal",
+    })
+    assert brief.status_code == 200, brief.text
+    org_id = first.get("/auth/session/me").json()["organization_id"]
+    with pg_engine.begin() as connection:
+        connection.execute(text("UPDATE brands SET website='keep.example', industry='keep-industry' WHERE tenant_id=:org AND is_primary=true"), {"org": org_id})
+
+    complete = {**payload["draft"], "complete": True}
+    completion = first.put("/workspace/onboarding", headers={"Origin": origin}, json={"revision": 1, "draft": complete})
+    assert completion.status_code == 200, completion.text
+    with pg_engine.connect() as connection:
+        row = connection.execute(text("SELECT b.name,b.summary,b.tone,b.website,b.industry,b.audience,b.goal,o.name AS org_name FROM brands b JOIN gm_auth_organizations o ON o.id=b.tenant_id WHERE b.tenant_id=:org AND b.is_primary=true"), {"org": org_id}).mappings().one()
+    assert dict(row) == {"name": "Completed One", "summary": "Company description", "tone": "friendly",
+                         "website": "keep.example", "industry": "keep-industry", "audience": "keep-audience",
+                         "goal": "keep-goal", "org_name": "Completed One"}
+
+
+def test_staff_controls_independent_caps_and_chat_enforces_them(onboarding_clients, monkeypatch):
+    from app import main, onboarding_assistant as assistant
+    from app.onboarding_usage import ObservedUsage
+
+    first, second, _, origin = onboarding_clients
+    owner = first.get("/auth/session/me").json()
+    other_owner = second.get("/auth/session/me").json()
+    url = f'/admin/workspaces/{owner["organization_id"]}/ai-usage'
+    other_url = f'/admin/workspaces/{other_owner["organization_id"]}/ai-usage'
+    credentials = ("candidate-staff", "candidate-only-staff-password")
+    headers = {"Origin": origin}
+    calls = []
+
+    def fake_assistant(_context, _message, _previous_question, *, on_completion):
+        model = "test/model:free"
+        calls.append(model)
+        on_completion(ObservedUsage(f"gen-{len(calls)}", model))
+        reply = dict.fromkeys(assistant.FIELD_SECTIONS)
+        reply.update(reply="Saved", name="Fixture company", offerings=[], section_states=[])
+        return assistant.AssistantReply.model_validate(reply), model
+
+    monkeypatch.setattr(assistant, "ask_assistant", fake_assistant)
+    assert first.put(url, json={"monthly_generation_cap": 99}).status_code == 401
+    with TestClient(main.app, base_url=origin, raise_server_exceptions=False) as staff:
+        initial = staff.get(url, auth=credentials)
+        assert initial.status_code == 200, initial.text
+        assert initial.json()["monthly_generation_cap"] is None
+        assert initial.json()["used_generations"] == 0
+        for invalid in (-1, True, "1", 2_147_483_648):
+            assert staff.put(url, auth=credentials, json={"monthly_generation_cap": invalid}).status_code == 422
+        capped = staff.put(url, auth=credentials, json={"monthly_generation_cap": 1})
+        assert capped.status_code == 200, capped.text
+        assert capped.json()["monthly_generation_cap"] == 1
+
+        for client in (first, second):
+            draft = client.get("/workspace/onboarding").json()["draft"]
+            draft["mode"] = "chat"
+            enabled = client.put("/workspace/onboarding", headers=headers, json={"revision": 0, "draft": draft})
+            assert enabled.status_code == 200, enabled.text
+
+        chat_path = "/workspace/onboarding/chat"
+        updated = first.post(chat_path, headers=headers, json={"revision": 1, "message": "Hello"})
+        assert updated.status_code == 200, updated.text
+        limited = first.post(chat_path, headers=headers, json={"revision": 2, "message": "Hello again"})
+        assert limited.status_code == 429, limited.text
+        assert len(calls) == 1
+        assert staff.get(url, auth=credentials).json()["used_generations"] == 1
+
+        other = second.post(chat_path, headers=headers, json={"revision": 1, "message": "Hola"})
+        assert other.status_code == 200, other.text
+        assert len(calls) == 2
+        other_usage = staff.get(other_url, auth=credentials).json()
+        assert other_usage["monthly_generation_cap"] is None
+        assert other_usage["used_generations"] == 1
+
+        draft = updated.json()["draft"]
+        draft.update(mode="guided", name="Manual name")
+        edited = first.put("/workspace/onboarding", headers=headers, json={"revision": 2, "draft": draft})
+        assert edited.status_code == 200, edited.text
+        assert edited.json()["draft"]["name"] == "Manual name"
+        uncapped = staff.put(url, auth=credentials, json={"monthly_generation_cap": None})
+        assert uncapped.status_code == 200, uncapped.text
+        assert uncapped.json()["monthly_generation_cap"] is None
+        assert uncapped.json()["used_generations"] == 1

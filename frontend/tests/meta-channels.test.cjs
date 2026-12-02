@@ -248,3 +248,37 @@ test('a mismatched callback state cannot start a token exchange', () => {
   const status = callback('?code=synthetic&state=' + 'B'.repeat(43), 'instagram', 'es');
   assert.match(status, /venció|caducó|inválid/i);
 });
+
+test('DEV Page-linked callback logs only recognized permission names and the unknown count', async () => {
+  const state = 'A'.repeat(43);
+  for (const [hostname, method, emits] of [
+    ['dev.marketing.goodmorning.mx', 'facebook_page', true],
+    ['marketing.goodmorning.mx', 'facebook_page', false],
+    ['dev.marketing.goodmorning.mx', 'unified', false],
+  ]) {
+    const entries = [];
+    const status = {};
+    vm.runInNewContext(source, {
+      window: {},
+      URLSearchParams,
+      location: {hostname, host: hostname, search: '?code=synthetic&state=' + state, pathname: '/workspace/channels/oauth/'},
+      history: {replaceState() {}},
+      sessionStorage: {
+        getItem: () => JSON.stringify({platform: 'instagram', method, state}),
+        removeItem() {},
+      },
+      console: {info: (...fields) => entries.push(fields)},
+      document: {
+        documentElement: {lang: 'en'},
+        querySelector: selector => selector === '#meta-oauth-status' ? status : {},
+      },
+      fetch: async () => ({ok: false, status: 400, json: async () => ({detail: {
+        code: 'permissions_unsupported',
+        permission_diagnostic: {recognized: ['synthetic-private-text', 'pages_manage_posts'], unknown_count: 1},
+      }})}),
+    });
+    await new Promise(setImmediate);
+    assert.deepEqual(entries, emits ? [['DEV Instagram extra permissions', 'pages_manage_posts', 'Unrecognized count', 1]] : []);
+    assert.match(status.textContent, /outside the GoodMarketing setup/);
+  }
+});

@@ -67,3 +67,32 @@ def test_page_linked_setup_rejects_unapproved_extra_scopes(extra_scope):
         discover(fetch, "facebook_page", "app", "secret", "configuration",
                  "https://example.net/callback", "synthetic-code")
     assert failure.value.detail["code"] == "permissions_unsupported"
+
+
+@pytest.mark.parametrize("env,method,diagnostic", [
+    ("dev", "facebook_page", {"recognized": ["email", "pages_manage_posts"], "unknown_count": 1}),
+    ("production", "facebook_page", None),
+    ("local", "facebook_page", None),
+    ("dev", "unified", None),
+])
+def test_rejected_permissions_have_bounded_dev_diagnostics(monkeypatch, env, method, diagnostic):
+    from app.config import get_settings
+
+    monkeypatch.setattr(get_settings(), "app_env", env)
+    scopes = [*INSTAGRAM_SCOPES, "email", "pages_manage_posts", "synthetic-private-text"]
+    if method == "facebook_page":
+        scopes.extend(["pages_show_list", "pages_read_engagement"])
+
+    def fetch(url, *, bearer=None):
+        if urlsplit(url).path.endswith("/oauth/access_token"):
+            return {"access_token": "synthetic"}
+        assert urlsplit(url).path.endswith("/debug_token")
+        return {"data": {"scopes": scopes, "app_id": "app", "is_valid": True}}
+
+    with pytest.raises(HTTPException) as rejected:
+        discover(fetch, method, "app", "secret", "configuration", "https://example.net/callback", "synthetic-code")
+    expected = {"code": "permissions_unsupported", "message": "The Instagram configuration requested an unsupported permission."}
+    if diagnostic is not None:
+        expected["permission_diagnostic"] = diagnostic
+    assert rejected.value.status_code == 400
+    assert rejected.value.detail == expected

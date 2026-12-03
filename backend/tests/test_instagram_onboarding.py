@@ -50,6 +50,57 @@ def test_page_linked_setup_rejects_missing_page_scope_before_asset_discovery():
     assert failure.value.detail["code"] == "permissions_missing"
 
 
+@pytest.mark.parametrize("failure_path,expected_stage", [
+    ("oauth", "token_exchange"),
+    ("debug", "permission_inspection"),
+    ("page", "page_discovery"),
+])
+def test_page_linked_failures_record_only_fixed_discovery_stage(failure_path, expected_stage):
+    expected = INSTAGRAM_SCOPES | {"pages_show_list", "pages_read_engagement"}
+
+    def fetch(url, *, bearer=None):
+        path = urlsplit(url).path.removeprefix("/v27.0/")
+        if path == "oauth/access_token":
+            if failure_path == "oauth":
+                raise HTTPException(502, "provider failure")
+            return {"access_token": "synthetic"}
+        if path == "debug_token":
+            if failure_path == "debug":
+                raise HTTPException(502, "provider failure")
+            return {"data": {"scopes": sorted(expected), "app_id": "app", "is_valid": True}}
+        if path == "me/accounts" and failure_path == "page":
+            raise HTTPException(502, "provider failure")
+        pytest.fail("unexpected Graph request")
+
+    stage = {}
+    with pytest.raises(HTTPException):
+        discover(fetch, "facebook_page", "app", "secret", "configuration",
+                 "https://example.net/callback", "synthetic-code", stage_diagnostic=stage)
+    assert stage == {"stage": expected_stage}
+
+
+def test_connected_page_lookup_failure_has_distinct_stage():
+    expected = INSTAGRAM_SCOPES | {"pages_show_list", "pages_read_engagement"}
+
+    def fetch(url, *, bearer=None):
+        path = urlsplit(url).path.removeprefix("/v27.0/")
+        if path == "oauth/access_token":
+            return {"access_token": "synthetic"}
+        if path == "debug_token":
+            return {"data": {"scopes": sorted(expected), "app_id": "app", "is_valid": True}}
+        if path == "201":
+            raise HTTPException(502, "provider failure")
+        pytest.fail("unexpected Graph request")
+
+    stage = {}
+    with pytest.raises(HTTPException):
+        discover(fetch, "facebook_page", "app", "secret", "configuration",
+                 "https://example.net/callback", "synthetic-code",
+                 connected_page={"id": "201", "access_token": "existing-page-token"},
+                 stage_diagnostic=stage)
+    assert stage == {"stage": "connected_page_lookup"}
+
+
 @pytest.mark.parametrize("extra_scope", [
     "instagram_manage_messages", "pages_manage_metadata", "pages_messaging", "business_management",
 ])

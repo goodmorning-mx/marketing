@@ -33,6 +33,7 @@ COPY privacy /usr/share/nginx/html/privacy
 COPY terms /usr/share/nginx/html/terms
 COPY data-deletion /usr/share/nginx/html/data-deletion
 COPY workspace /usr/share/nginx/html/workspace
+COPY onboarding-preview /usr/share/nginx/html/onboarding-preview
 COPY nginx.conf /etc/nginx/templates/default.conf.template
 
 EXPOSE 80

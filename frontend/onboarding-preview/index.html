@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080b17">
+  <title data-title-en="Manual onboarding preview — GoodMarketing" data-title-es="Vista previa de configuración manual — GoodMarketing">Manual onboarding preview — GoodMarketing</title>
+  <link rel="icon" type="image/png" href="/assets/brand/goodmarketing-logo.png">
+  <link rel="stylesheet" href="/workspace/workspace.css">
+  <link rel="stylesheet" href="/onboarding-preview/preview.css">
+  <script src="/language.js" defer></script>
+  <script src="/onboarding-preview/preview.js" defer></script>
+</head>
+<body class="manual-preview">
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="GoodMarketing"><img class="brand-logo" src="/assets/brand/goodmarketing-logo.png" alt="">GoodMarketing</a>
+    <div class="top-actions"><span class="preview-badge" data-i18n data-en="Development preview · saved only in this browser" data-es="Vista previa · guardado solo en este navegador">Development preview · saved only in this browser</span><div class="language-switch" role="group" aria-label="Language"><button type="button" lang="en" data-language="en" aria-pressed="true">EN</button><button type="button" lang="es" data-language="es" aria-pressed="false">ES</button></div></div>
+  </header>
+  <main class="preview-main">
+    <section id="welcome" class="panel welcome" aria-labelledby="welcome-title">
+      <p class="eyebrow" data-i18n data-en="YOUR BUSINESS, UNDERSTOOD" data-es="TU NEGOCIO, BIEN ENTENDIDO">YOUR BUSINESS, UNDERSTOOD</p>
+      <h1 id="welcome-title" data-i18n data-en="Build your business Bible" data-es="Crea la Biblia de tu negocio">Build your business Bible</h1>
+      <p class="lead" data-i18n data-en="Share a few details and review the first drafts for your workspace." data-es="Comparte algunos datos y revisa los primeros borradores para tu espacio de trabajo.">Share a few details and review the first drafts for your workspace.</p>
+      <div class="path-options"><button id="start-manual" class="path-card" type="button"><strong data-i18n data-en="Set up manually" data-es="Configurar manualmente">Set up manually</strong><span data-i18n data-en="Answer six short steps. Your draft stays on this device." data-es="Responde seis pasos breves. Tu borrador permanece en este dispositivo.">Answer six short steps. Your draft stays on this device.</span></button><button class="path-card disabled" type="button" disabled aria-disabled="true"><strong data-i18n data-en="Set up with AI" data-es="Configurar con IA">Set up with AI</strong><span data-i18n data-en="Not available in this development preview." data-es="No disponible en esta vista previa de desarrollo.">Not available in this development preview.</span></button></div>
+    </section>
+    <section id="wizard" hidden>
+      <header class="wizard-heading"><div><p class="eyebrow" data-i18n data-en="MANUAL SETUP · DEVELOPMENT PREVIEW" data-es="CONFIGURACIÓN MANUAL · VISTA PREVIA">MANUAL SETUP · DEVELOPMENT PREVIEW</p><h1 data-i18n data-en="Tell us about your business" data-es="Cuéntanos sobre tu negocio">Tell us about your business</h1></div><button id="clear-draft" class="secondary-link" type="button" data-i18n data-en="Clear preview draft" data-es="Borrar borrador">Clear preview draft</button></header>
+      <div class="wizard-layout"><nav id="stepper" class="stepper" aria-label="Setup steps"></nav><section class="panel step-panel"><p id="step-count" class="step-count"></p><h2 id="step-title" tabindex="-1"></h2><div id="step-content"></div><div class="step-actions"><button id="back" class="secondary-link" type="button"></button><span id="saved-status" role="status" aria-live="polite"></span><button id="next" class="primary-link" type="button"></button></div></section></div>
+    </section>
+  </main>
+</body>
+</html>

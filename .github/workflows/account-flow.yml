@@ -43,6 +43,8 @@ jobs:
         run: node --test frontend/tests/brand-brief-flow.test.cjs
       - name: Test guarded temporary DEV enrollment UI
         run: node --test frontend/tests/account-dev-enrollment.test.cjs
+      - name: Test anonymous manual onboarding preview boundary and storage
+        run: node --test frontend/tests/onboarding-preview.test.cjs
       - name: Check Brand Brief scripts
         run: node --check frontend/workspace/brand-brief-flow.js && node --check frontend/workspace/workspace.js
       - name: Check scheduling and connection scripts
@@ -75,6 +77,8 @@ jobs:
           done
           docker exec goodmarketing-frontend-ci nginx -t
           curl --fail --silent http://127.0.0.1:8080/health | grep -q '^ok$'
+          curl --fail --silent http://127.0.0.1:8080/onboarding-preview/ | grep -q 'id="start-manual"'
+          curl --fail --silent http://127.0.0.1:8080/onboarding-preview/ | grep -q 'Set up with AI'
           curl --fail --silent http://127.0.0.1:8080/login/ | grep -q 'id="login-form"'
           curl --fail --silent http://127.0.0.1:8080/activate/ | grep -q 'id="activate-form"'
           curl --fail --silent http://127.0.0.1:8080/register/ | grep -q 'id="register-form"'

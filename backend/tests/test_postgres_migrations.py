@@ -179,7 +179,7 @@ def test_migrations_replay_over_preexisting_adapters_schema_without_losing_data(
         assert campaign_columns["workspace_id"] == "YES"
         assert campaign_columns["duration_days"] == "YES"
         assert campaign_columns["posting_frequency"] == "YES"
-        assert version_count == 27
+        assert version_count == 28
     finally:
         if main._runtime_engine is not None:
             main._runtime_engine.dispose()

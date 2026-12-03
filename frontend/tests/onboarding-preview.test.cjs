@@ -43,6 +43,7 @@ test('six provisional steps and bilingual labels are present', () => {
   assert.match(script, /const namesEs = \["Empresa", "Identidad de marca", "Voz de marca y audiencia", "Productos y servicios", "Contexto del negocio", "Revisión"\]/);
   assert.match(css, /@media\(max-width:900px\)/);
   assert.match(css, /@media\(max-width:520px\)/);
+  assert.match(css, /\.manual-preview #stepper\{grid-template-columns:minmax\(0,1fr\)\}/);
   assert.match(script, /b\.disabled=i>draft\.step/);
   assert.match(script, /"Review your Bible drafts"/);
   assert.match(script, /"Revisa tus borradores de Biblia"/);

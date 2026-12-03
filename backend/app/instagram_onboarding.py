@@ -23,6 +23,18 @@ DIAGNOSTIC_PERMISSIONS = {
     "instagram_manage_messages", "leads_retrieval", "pages_manage_engagement", "pages_manage_metadata",
     "pages_manage_posts", "pages_messaging", "pages_read_user_content", "read_insights",
 }
+DIAGNOSTIC_PAGE_TASKS = {
+    "MANAGE", "CREATE_CONTENT", "MODERATE", "MESSAGING", "ADVERTISE", "ANALYZE",
+    "MODERATE_COMMUNITY", "PAGES_MESSAGING", "PAGES_MESSAGING_SUBSCRIPTIONS",
+    "READ_PAGE_MAILBOXES", "VIEW_MONETIZATION_INSIGHTS", "MANAGE_LEADS",
+    "PROFILE_PLUS_FULL_CONTROL", "PROFILE_PLUS_MANAGE", "PROFILE_PLUS_FACEBOOK_ACCESS",
+    "PROFILE_PLUS_CREATE_CONTENT", "PROFILE_PLUS_MODERATE",
+    "PROFILE_PLUS_MODERATE_DELEGATE_COMMUNITY", "PROFILE_PLUS_MESSAGING",
+    "PROFILE_PLUS_ADVERTISE", "PROFILE_PLUS_ANALYZE", "PROFILE_PLUS_REVENUE",
+    "PROFILE_PLUS_MANAGE_LEADS", "PROFILE_PLUS_CREATIVE_MANAGEMENT",
+    "PROFILE_PLUS_CREATOR_MANAGEMENT", "GLOBAL_STRUCTURE_MANAGEMENT",
+    "PROFILE_PLUS_GLOBAL_STRUCTURE_MANAGEMENT",
+}
 
 
 def identifier(value):
@@ -42,27 +54,40 @@ def graph(fetch, path, *, bearer=None, **query):
     return fetch(f"{GRAPH}/{path}?" + urlencode(query), bearer=bearer)
 
 
-def bounded_assets(fetch, path, access, fields):
+def bounded_assets(fetch, path, access, fields, diagnostic=None):
     rows, cursors, after = [], set(), None
-    for _ in range(4):
+    for page_number in range(4):
         query = {"fields": fields, "limit": 25}
         if after:
             query["after"] = after
-        response = graph(fetch, path, bearer=access, **query)
+        try:
+            response = graph(fetch, path, bearer=access, **query)
+        except HTTPException:
+            if isinstance(diagnostic, dict):
+                diagnostic["lookup_result"] = "provider_failure"
+            raise
         data = response.get("data")
         if not isinstance(data, list) or len(data) > 25 or any(not isinstance(row, dict) for row in data):
+            if isinstance(diagnostic, dict):
+                diagnostic["lookup_result"] = "pagination_malformed"
             break
         rows.extend(data)
         paging = response.get("paging") or {}
         if not isinstance(paging, dict):
+            if isinstance(diagnostic, dict):
+                diagnostic["lookup_result"] = "pagination_malformed"
             break
         if not paging.get("next"):
             return rows
         cursor_data = paging.get("cursors")
         after = cursor_data.get("after") if isinstance(cursor_data, dict) else None
         if not isinstance(after, str) or not re.fullmatch(r"[A-Za-z0-9._~=-]{1,512}", after) or after in cursors:
+            if isinstance(diagnostic, dict):
+                diagnostic["lookup_result"] = "pagination_malformed"
             break
         cursors.add(after)
+        if page_number == 3 and isinstance(diagnostic, dict):
+            diagnostic["lookup_result"] = "pagination_incomplete"
     raise HTTPException(502, "Meta asset discovery was incomplete. Try again.")
 
 
@@ -113,7 +138,8 @@ def _inspect(fetch, access, client, secret, expected, method, inherited_scopes=(
 
 
 def discover(fetch, method, client, secret, config, redirect, code, inherited_scopes=(),
-             asset_diagnostic=None, connected_page=None, stage_diagnostic=None):
+             asset_diagnostic=None, connected_page=None, stage_diagnostic=None,
+             page_task_diagnostic=None):
     if method not in METHODS:
         raise HTTPException(400, "Unsupported Instagram authorization method.")
     expected = INSTAGRAM_SCOPES | (PAGE_SCOPES if method == "facebook_page" else set())
@@ -152,9 +178,31 @@ def discover(fetch, method, client, secret, config, redirect, code, inherited_sc
             if page is not None and isinstance(page.get("instagram_business_account"), dict):
                 if stage_diagnostic is not None:
                     stage_diagnostic["stage"] = "page_discovery"
-                page_task_rows = bounded_assets(fetch, "me/accounts", access, "id,tasks")
+                page_task_rows = bounded_assets(fetch, "me/accounts", access, "id,tasks", page_task_diagnostic)
                 matching_tasks = next((item for item in page_task_rows
                                        if identifier(item.get("id")) == known_page_id), None)
+                if isinstance(page_task_diagnostic, dict):
+                    if matching_tasks is None:
+                        page_task_diagnostic.update({"lookup_result": "page_not_found",
+                                                     "pages_examined": min(len(page_task_rows), 100)})
+                    else:
+                        task_values = matching_tasks.get("tasks")
+                        recognized = sorted({value for value in task_values
+                                             if isinstance(value, str) and value in DIAGNOSTIC_PAGE_TASKS}) if isinstance(task_values, list) else []
+                        unknown_count = min(1000, sum(1 for value in task_values
+                                                     if isinstance(value, str) and value not in DIAGNOSTIC_PAGE_TASKS)) if isinstance(task_values, list) else 0
+                        page_task_diagnostic.update({
+                            "lookup_result": "page_found",
+                            "pages_examined": min(len(page_task_rows), 100),
+                            "tasks_present": "tasks" in matching_tasks,
+                            "tasks_is_list": isinstance(task_values, list),
+                            "malformed_task_count": min(1000, sum(1 for value in task_values if not isinstance(value, str))) if isinstance(task_values, list) else 0,
+                            "recognized_tasks": recognized,
+                            "unrecognized_task_count": unknown_count,
+                            "create_content_present": isinstance(task_values, list) and "CREATE_CONTENT" in task_values,
+                            "analyze_present": isinstance(task_values, list) and "ANALYZE" in task_values,
+                            "messaging_present": isinstance(task_values, list) and "MESSAGING" in task_values,
+                        })
                 pages = [{**page, "tasks": matching_tasks.get("tasks", [])
                           if matching_tasks is not None else []}]
             else:

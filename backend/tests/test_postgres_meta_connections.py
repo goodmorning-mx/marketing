@@ -3,6 +3,7 @@ from urllib.parse import parse_qs, urlsplit
 from uuid import uuid4
 
 import pytest
+from fastapi import HTTPException
 from sqlalchemy import text
 from cryptography.fernet import Fernet
 
@@ -218,7 +219,19 @@ def test_dev_page_linked_rejection_is_available_as_owner_scoped_sanitized_diagno
                                   "tasks": ["CREATE_CONTENT", "ANALYZE", "MESSAGING"]}]}
             assert bearer == "long-page-ig"
             assert query["fields"] == ["id,tasks"]
-            return {"data": [{"id": "801", "tasks": response_state["tasks"]}]}
+            mode = response_state.get("task_lookup_mode")
+            if mode == "provider_failure":
+                raise HTTPException(502, "synthetic provider failure")
+            if mode == "pagination_incomplete":
+                return {"data": [], "paging": {"next": "synthetic-next", "cursors": {"after": "cursor" + str(query.get("after", ["0"])[0])}}}
+            if mode == "pagination_malformed":
+                return {"data": [], "paging": {"next": "synthetic-next"}}
+            if mode == "page_not_found":
+                return {"data": []}
+            task_row = {"id": "801"}
+            if mode != "tasks_missing":
+                task_row["tasks"] = response_state["tasks"]
+            return {"data": [task_row]}
         if parsed.path.endswith("/debug_token"):
             return {"data": {"is_valid": True, "app_id": "ci-facebook-app",
                              "scopes": sorted(expected | ({response_state["extra"]} if response_state["extra"] else set()))}}
@@ -262,7 +275,51 @@ def test_dev_page_linked_rejection_is_available_as_owner_scoped_sanitized_diagno
         "asset_counts": {"pages_returned": 1, "pages_with_linked_instagram": 1,
                           "pages_with_required_tasks": 0, "accounts_with_valid_profile": 0,
                           "accounts_after_scope_targets": 0},
+        "page_task_lookup": {"request_failed": False, "pagination_incomplete": False,
+                             "pagination_malformed": False, "matching_page_found": True,
+                             "pages_examined": 1, "tasks_present": True, "tasks_is_list": True,
+                             "malformed_task_count": 0, "recognized_tasks": ["CREATE_CONTENT", "MESSAGING"],
+                             "unrecognized_task_count": 0, "create_content_present": True,
+                             "analyze_present": False, "messaging_present": True},
     }
+
+    cases = [
+        ("provider_failure", {"request_failed": True, "pagination_incomplete": False, "pagination_malformed": False}),
+        ("pagination_incomplete", {"request_failed": False, "pagination_incomplete": True, "pagination_malformed": False}),
+        ("pagination_malformed", {"request_failed": False, "pagination_incomplete": False, "pagination_malformed": True}),
+        ("page_not_found", {"request_failed": False, "pagination_incomplete": False, "pagination_malformed": False,
+                             "matching_page_found": False, "pages_examined": 0}),
+        ("tasks_missing", {"request_failed": False, "pagination_incomplete": False, "pagination_malformed": False,
+                            "matching_page_found": True, "pages_examined": 1, "tasks_present": False,
+                            "tasks_is_list": False, "malformed_task_count": 0, "recognized_tasks": [],
+                            "unrecognized_task_count": 0, "create_content_present": False,
+                            "analyze_present": False, "messaging_present": False}),
+    ]
+    for mode, expected_lookup in cases:
+        response_state.update(extra=None, tasks=["CREATE_CONTENT", "ANALYZE", "MESSAGING"], task_lookup_mode=mode)
+        state = started(owner, "instagram", "facebook_page")
+        result = owner.post("/workspace/meta/connections/oauth", headers=ORIGIN_HEADERS,
+                            json={"platform": "instagram", "state": state, "code": "synthetic-instagram-code"})
+        expected_status = 502 if mode in {"provider_failure", "pagination_incomplete", "pagination_malformed"} else 400
+        assert result.status_code == expected_status
+        diagnostic = owner.get("/workspace/meta/connections/instagram-diagnostic", headers=ORIGIN_HEADERS)
+        assert diagnostic.status_code == 200
+        lookup = diagnostic.json()["page_task_lookup"]
+        assert {key: lookup[key] for key in expected_lookup} == expected_lookup
+        assert all(not isinstance(value, (str, list)) or key in {"recognized_tasks"}
+                   for key, value in lookup.items())
+        assert diagnostic.headers["cache-control"] == "private, no-store"
+
+    response_state.update(task_lookup_mode=None, tasks=["CREATE_CONTENT", "PROFILE_PLUS_ANALYZE", "UNKNOWN_TASK", 42])
+    state = started(owner, "instagram", "facebook_page")
+    malformed = owner.post("/workspace/meta/connections/oauth", headers=ORIGIN_HEADERS,
+                           json={"platform": "instagram", "state": state, "code": "synthetic-instagram-code"})
+    assert malformed.status_code == 400
+    lookup = owner.get("/workspace/meta/connections/instagram-diagnostic", headers=ORIGIN_HEADERS).json()["page_task_lookup"]
+    assert lookup["tasks_present"] is True and lookup["tasks_is_list"] is True
+    assert lookup["malformed_task_count"] == 1 and lookup["unrecognized_task_count"] == 1
+    assert lookup["recognized_tasks"] == ["CREATE_CONTENT", "PROFILE_PLUS_ANALYZE"]
+    assert lookup["analyze_present"] is False
     facebook = owner.get("/workspace/meta/connections", headers=ORIGIN_HEADERS).json()["connections"]
     assert [(row["platform"], row["remote_account_id"], row["name"]) for row in facebook] == [
         ("facebook", "801", "GoodMarketing")

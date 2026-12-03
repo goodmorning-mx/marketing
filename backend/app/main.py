@@ -288,6 +288,7 @@ def startup_database():
                     ("marketing:onboarding-usage-limits:1", "025_onboarding_usage_limits.sql"),
                     ("marketing:instagram-permission-diagnostic:1", "026_instagram_permission_diagnostic.sql"),
                     ("marketing:instagram-asset-diagnostic:1", "027_instagram_asset_diagnostic.sql"),
+                    ("marketing:instagram-page-task-diagnostic:1", "028_instagram_page_task_diagnostic.sql"),
                 ))
             for version, migration in migrations:
                 found = connection.execute("SELECT 1 FROM goodmarketing_schema_migrations WHERE version = %s", (version,)).fetchone()

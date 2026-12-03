@@ -206,12 +206,19 @@ def test_dev_page_linked_rejection_is_available_as_owner_scoped_sanitized_diagno
             return {"data": [{"permission": scope, "status": "granted"} for scope in meta.FB_SCOPES]}
         if parsed.path.endswith("/801"):
             assert bearer in {"long-page-ig", "synthetic-page-token"}
-            return {"id": "801", "tasks": response_state["tasks"],
-                    "instagram_business_account": {"id": "912", "username": "synthetic_linked"}}
+            query = parse_qs(parsed.query)
+            assert query["fields"] == ["id,instagram_business_account{id,username}"]
+            return {"id": "801", "instagram_business_account": {"id": "912", "username": "synthetic_linked"}}
         if parsed.path.endswith("/me/accounts"):
-            return {"data": [{"id": "801", "name": "GoodMarketing", "access_token": "synthetic-page-token",
-                              "tasks": response_state["tasks"],
-                              "instagram_business_account": {"id": "912", "username": "synthetic_linked"}}]}
+            query = parse_qs(parsed.query)
+            if bearer == "long-fb":
+                assert query["fields"] == ["id,name,access_token,tasks"]
+                return {"data": [{"id": "801", "name": "GoodMarketing",
+                                  "access_token": "synthetic-page-token",
+                                  "tasks": ["CREATE_CONTENT", "ANALYZE", "MESSAGING"]}]}
+            assert bearer == "long-page-ig"
+            assert query["fields"] == ["id,tasks"]
+            return {"data": [{"id": "801", "tasks": response_state["tasks"]}]}
         if parsed.path.endswith("/debug_token"):
             return {"data": {"is_valid": True, "app_id": "ci-facebook-app",
                              "scopes": sorted(expected | ({response_state["extra"]} if response_state["extra"] else set()))}}
@@ -349,9 +356,13 @@ def test_instagram_graph_paths_are_isolated_and_require_disconnect_to_switch(met
             return {"data": [{"id": "123", "username": "synthetic_portfolio"}]}
         if path == "801" and mode == "facebook_page":
             assert bearer == "synthetic-facebook_page" and "access_token" not in query
-            assert query["fields"] == ["id,tasks,instagram_business_account{id,username}"]
-            return {"id": "801", "tasks": ["CREATE_CONTENT", "ANALYZE", "MESSAGING"],
+            assert query["fields"] == ["id,instagram_business_account{id,username}"]
+            return {"id": "801",
                     "instagram_business_account": {"id": "124", "username": "synthetic_linked"}}
+        if path == "me/accounts" and mode == "facebook_page":
+            assert bearer == "synthetic-facebook_page" and "access_token" not in query
+            assert query["fields"] == ["id,tasks"]
+            return {"data": [{"id": "801", "tasks": ["CREATE_CONTENT", "ANALYZE", "MESSAGING"]}]}
         raise AssertionError("unexpected provider endpoint")
     monkeypatch.setattr(meta, "_provider_json", provider)
 

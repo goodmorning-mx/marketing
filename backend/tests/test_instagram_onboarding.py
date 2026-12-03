@@ -1,4 +1,4 @@
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 import pytest
 from fastapi import HTTPException
@@ -182,7 +182,8 @@ def test_page_linked_asset_failure_records_only_bounded_counts():
 
 def test_page_linked_discovery_uses_only_the_connected_workspace_page():
     expected = INSTAGRAM_SCOPES | {"pages_show_list", "pages_read_engagement"}
-    returned_id = "201"
+    page_id = "201"
+    task_page_id = "201"
 
     def fetch(url, *, bearer=None):
         path = urlsplit(url).path.removeprefix("/v27.0/")
@@ -192,11 +193,16 @@ def test_page_linked_discovery_uses_only_the_connected_workspace_page():
             return {"data": {"scopes": sorted(expected), "app_id": "app", "is_valid": True}}
         if path == "201":
             assert bearer == "synthetic"
-            query = dict(item.split("=", 1) for item in urlsplit(url).query.split("&"))
-            assert query["fields"] == "id%2Ctasks%2Cinstagram_business_account%7Bid%2Cusername%7D"
-            return {"id": returned_id, "tasks": ["CREATE_CONTENT", "ANALYZE", "MESSAGING"],
+            query = parse_qs(urlsplit(url).query)
+            assert query["fields"] == ["id,instagram_business_account{id,username}"]
+            return {"id": page_id,
                     "instagram_business_account": {"id": "124", "username": "synthetic_linked"}}
-        pytest.fail("Page-linked connected-Page discovery must not enumerate /me/accounts")
+        if path == "me/accounts":
+            assert bearer == "synthetic"
+            query = parse_qs(urlsplit(url).query)
+            assert query["fields"] == ["id,tasks"]
+            return {"data": [{"id": task_page_id, "tasks": ["CREATE_CONTENT", "ANALYZE", "MESSAGING"]}]}
+        pytest.fail("unexpected Graph request")
 
     connected_page = {"id": "201", "access_token": "existing-page-token"}
     accepted = discover(fetch, "facebook_page", "app", "secret", "configuration",
@@ -204,14 +210,45 @@ def test_page_linked_discovery_uses_only_the_connected_workspace_page():
     assert list(accepted["choices"]) == ["124"]
     assert accepted["choices"]["124"]["credentials"]["access_token"] == "existing-page-token"
 
-    returned_id = "202"
+    page_id = "202"
     diagnostic = {}
     with pytest.raises(HTTPException) as failure:
         discover(fetch, "facebook_page", "app", "secret", "configuration",
                  "https://example.net/callback", "synthetic-code", asset_diagnostic=diagnostic,
                  connected_page=connected_page)
     assert failure.value.detail["code"] == "no_eligible_asset"
-    assert diagnostic["pages_with_required_tasks"] == 0
+    assert diagnostic["pages_returned"] == 0
+
+
+@pytest.mark.parametrize("page_response,task_page_id", [
+    (None, "201"),
+    ({"id": "201", "instagram_business_account": {"id": "124", "username": "synthetic_linked"}}, "202"),
+    ({"id": "201", "instagram_business_account": {"id": "124", "username": "synthetic_linked"}}, "201"),
+])
+def test_connected_page_requires_matching_page_and_exact_edge_role(page_response, task_page_id):
+    expected = INSTAGRAM_SCOPES | {"pages_show_list", "pages_read_engagement"}
+
+    def fetch(url, *, bearer=None):
+        path = urlsplit(url).path.removeprefix("/v27.0/")
+        if path == "oauth/access_token":
+            return {"access_token": "synthetic"}
+        if path == "debug_token":
+            return {"data": {"scopes": sorted(expected), "app_id": "app", "is_valid": True}}
+        if path == "201":
+            return page_response or {}
+        if path == "me/accounts":
+            assert page_response is not None and page_response.get("id") == "201"
+            tasks = ["MESSAGING"] if page_response is not None and task_page_id == "201" else ["CREATE_CONTENT", "ANALYZE", "MESSAGING"]
+            return {"data": [{"id": task_page_id, "tasks": tasks}]}
+        pytest.fail("unexpected Graph request")
+
+    diagnostic = {}
+    with pytest.raises(HTTPException) as failure:
+        discover(fetch, "facebook_page", "app", "secret", "configuration",
+                 "https://example.net/callback", "synthetic-code", asset_diagnostic=diagnostic,
+                 connected_page={"id": "201", "access_token": "existing-page-token"})
+    assert failure.value.detail["code"] == "no_eligible_asset"
+    assert diagnostic["accounts_after_scope_targets"] == 0
 
 
 @pytest.mark.parametrize("env,method,diagnostic", [

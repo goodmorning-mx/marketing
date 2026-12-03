@@ -326,6 +326,188 @@ def test_dev_page_linked_rejection_is_available_as_owner_scoped_sanitized_diagno
     ]
 
 
+def _verified_facebook_page_callback(owner, provider_options, monkeypatch):
+    from datetime import datetime, timedelta, timezone
+
+    from app import instagram_onboarding
+
+    expected_ig = instagram_onboarding.INSTAGRAM_SCOPES | instagram_onboarding.PAGE_SCOPES
+    now_expiry = int((datetime.now(timezone.utc) + timedelta(days=2)).timestamp())
+    page_metadata = {"app_id": "ci-facebook-app", "type": "PAGE", "profile_id": "801",
+                     "user_id": "301", "is_valid": True, "expires_at": now_expiry,
+                     "data_access_expires_at": now_expiry, "scopes": list(meta.FB_SCOPES)}
+    page_metadata.update(provider_options.get("page_metadata", {}))
+    facebook_tasks = provider_options.get("facebook_tasks", ["CREATE_CONTENT", "ANALYZE", "MESSAGING"])
+    role_rows = provider_options.get("role_rows", [])
+    granular = provider_options.get("granular_scopes")
+
+    def provider(url, data=None, *, bearer=None):
+        parsed = urlsplit(url)
+        query = parse_qs(parsed.query)
+        path = parsed.path.removeprefix("/v27.0/")
+        if path == "oauth/access_token":
+            code = query.get("code", [None])[0]
+            if code == "synthetic-facebook-code":
+                return {"access_token": "short-fb"}
+            if code == "synthetic-instagram-code":
+                return {"access_token": "short-ig"}
+            if query.get("grant_type") == ["fb_exchange_token"]:
+                return {"access_token": "long-fb" if query.get("fb_exchange_token") == ["short-fb"] else "long-page-ig"}
+        if path == "me/permissions":
+            return {"data": [{"permission": scope, "status": "granted"} for scope in meta.FB_SCOPES]}
+        if path == "me/accounts":
+            if bearer == "long-fb":
+                return {"data": [{"id": "801", "name": "GoodMarketing", "access_token": "page-token",
+                                  "tasks": facebook_tasks}]}
+            if bearer == "long-page-ig":
+                return {"data": role_rows}
+        if path == "801":
+            return {"id": "801", "instagram_business_account": {"id": "912", "username": "usegoodmarketing"}}
+        if path == "debug_token":
+            token = query.get("input_token", [None])[0]
+            if token == "page-token":
+                if provider_options.get("page_metadata_failure"):
+                    raise HTTPException(502, "synthetic metadata failure")
+                return {"data": page_metadata}
+            data = {"app_id": "ci-facebook-app", "is_valid": True, "user_id": "301",
+                    "scopes": sorted(expected_ig)}
+            if granular is not None:
+                data["granular_scopes"] = granular
+            return {"data": data}
+        raise AssertionError("unexpected provider request")
+
+    monkeypatch.setattr(meta, "_provider_json", provider)
+
+    state = started(owner)
+    facebook = owner.post("/workspace/meta/connections/oauth", headers=ORIGIN_HEADERS,
+                          json={"platform": "facebook", "state": state, "code": "synthetic-facebook-code"})
+    assert facebook.status_code == 200
+    selected = owner.post("/workspace/meta/connections/facebook/pages", headers=ORIGIN_HEADERS,
+                          json={"state": state, "page_id": "801"})
+    assert selected.status_code == 200
+
+    instagram_state = started(owner, "instagram", "facebook_page")
+    instagram = owner.post("/workspace/meta/connections/oauth", headers=ORIGIN_HEADERS,
+                           json={"platform": "instagram", "state": instagram_state,
+                                 "code": "synthetic-instagram-code"})
+    return instagram_state, instagram
+
+
+def test_empty_instagram_role_edge_accepts_exact_verified_facebook_page_grant(meta_stack, monkeypatch):
+    from types import SimpleNamespace
+
+    engine, owner, _, workspace, _ = meta_stack
+    from app import instagram_onboarding
+
+    dev_settings = lambda: SimpleNamespace(app_env="dev", allowed_origins=["https://dev.marketing.goodmorning.mx"])
+    monkeypatch.setattr(meta, "get_settings", dev_settings)
+    monkeypatch.setattr(instagram_onboarding, "get_settings", dev_settings)
+    monkeypatch.setattr(meta.meta_settings, "operator_allowed", lambda email: True)
+    monkeypatch.setenv("META_IG_PAGE_LOGIN_CONFIG_ID", "ci-linked-page")
+    state, callback = _verified_facebook_page_callback(owner, {}, monkeypatch)
+    assert callback.status_code == 200
+    assert callback.json()["accounts"] == [{"id": "912", "name": "usegoodmarketing"}]
+    selected = owner.post("/workspace/meta/connections/instagram/accounts", headers=ORIGIN_HEADERS,
+                          json={"state": state, "account_id": "912"})
+    assert selected.status_code == 200
+    with engine.begin() as db:
+        row = db.execute(text("""SELECT token_ciphertext, scopes, onboarding_method
+            FROM platform_connections WHERE workspace_id=:workspace AND platform='instagram'"""),
+            {"workspace": workspace}).mappings().one()
+    credential = meta._open(row["token_ciphertext"])
+    assert row["onboarding_method"] == "facebook_page"
+    assert set(row["scopes"]) == set(instagram_onboarding.INSTAGRAM_SCOPES | instagram_onboarding.PAGE_SCOPES)
+    assert credential["page_id"] == "801" and credential["access_token"] == "page-token"
+    assert "facebook_grant_ref" not in credential
+    connections = owner.get("/workspace/meta/connections").json()["connections"]
+    assert {(item["platform"], item["name"]) for item in connections} == {
+        ("facebook", "GoodMarketing"), ("instagram", "usegoodmarketing")}
+
+
+@pytest.mark.parametrize("options,expected_flags", [
+    ({"page_metadata": {"user_id": "302"}}, {"page_token_metadata_checked": True, "page_token_metadata_verified": False}),
+    ({"page_metadata": {"profile_id": "802"}}, {"page_token_metadata_checked": True, "page_token_metadata_verified": False}),
+    ({"page_metadata": {"app_id": "other-app"}}, {"page_token_metadata_checked": True, "page_token_metadata_verified": False}),
+    ({"page_metadata": {"expires_at": 1}}, {"page_token_metadata_checked": True, "page_token_metadata_verified": False}),
+    ({"page_metadata": {"data_access_expires_at": None}},
+     {"page_token_metadata_checked": True, "page_token_metadata_verified": False}),
+    ({"page_metadata_failure": True}, {"page_token_metadata_checked": False, "page_token_metadata_verified": False}),
+    ({"page_metadata": {"scopes": ["pages_show_list", "pages_read_engagement"]}},
+     {"page_token_metadata_checked": True, "page_token_metadata_verified": False}),
+    ({"facebook_tasks": ["CREATE_CONTENT", "MESSAGING"]},
+     {"facebook_analyze_proof": False, "page_token_metadata_checked": False}),
+    ({"role_rows": [{"id": "802", "tasks": ["CREATE_CONTENT", "ANALYZE", "MESSAGING"]}]},
+     {"matching_page_found": False}),
+    ({"role_rows": [{"id": "801", "tasks": ["CREATE_CONTENT", "MESSAGING"]}]},
+     {"matching_page_found": True}),
+    ({"granular_scopes": [{"scope": "pages_show_list", "target_ids": ["802"]}]},
+     {"page_token_metadata_verified": True, "scope_targets_allow_asset": False,
+      "fallback_applied": False}),
+])
+def test_empty_role_edge_fallback_rejects_unverified_or_conflicting_evidence(meta_stack, monkeypatch, options, expected_flags):
+    from types import SimpleNamespace
+
+    _, owner, _, _, _ = meta_stack
+    from app import instagram_onboarding
+
+    dev_settings = lambda: SimpleNamespace(app_env="dev", allowed_origins=["https://dev.marketing.goodmorning.mx"])
+    monkeypatch.setattr(meta, "get_settings", dev_settings)
+    monkeypatch.setattr(instagram_onboarding, "get_settings", dev_settings)
+    monkeypatch.setattr(meta.meta_settings, "operator_allowed", lambda email: True)
+    monkeypatch.setenv("META_IG_PAGE_LOGIN_CONFIG_ID", "ci-linked-page")
+    state, callback = _verified_facebook_page_callback(owner, options, monkeypatch)
+    assert callback.status_code == 400
+    assert callback.json()["detail"]["code"] == "no_eligible_asset"
+    diagnostic = owner.get("/workspace/meta/connections/instagram-diagnostic", headers=ORIGIN_HEADERS)
+    assert diagnostic.status_code == 200
+    lookup = diagnostic.json()["page_task_lookup"]
+    for key, value in expected_flags.items():
+        assert lookup[key] == value
+    allowed_keys = {"request_failed", "pagination_incomplete", "pagination_malformed",
+                    "matching_page_found", "pages_examined", "fallback_attempted",
+                    "facebook_create_content_proof", "facebook_messaging_proof", "facebook_analyze_proof",
+                    "page_token_metadata_checked", "page_token_metadata_verified",
+                    "scope_targets_allow_asset", "fallback_applied", "analyze_present",
+                    "create_content_present", "unrecognized_task_count", "malformed_task_count",
+                    "messaging_present", "tasks_present", "tasks_is_list", "recognized_tasks"}
+    assert set(lookup) <= allowed_keys
+    for key, value in lookup.items():
+        if key == "recognized_tasks":
+            assert isinstance(value, list)
+            assert all(isinstance(task, str) and task in instagram_onboarding.DIAGNOSTIC_PAGE_TASKS
+                       for task in value)
+        else:
+            assert type(value) in {bool, int}
+
+
+def test_empty_role_edge_fallback_pending_selection_rechecks_facebook_generation(meta_stack, monkeypatch):
+    from types import SimpleNamespace
+
+    engine, owner, _, workspace, _ = meta_stack
+    from app import instagram_onboarding
+
+    dev_settings = lambda: SimpleNamespace(app_env="dev", allowed_origins=["https://dev.marketing.goodmorning.mx"])
+    monkeypatch.setattr(meta, "get_settings", dev_settings)
+    monkeypatch.setattr(instagram_onboarding, "get_settings", dev_settings)
+    monkeypatch.setenv("META_IG_PAGE_LOGIN_CONFIG_ID", "ci-linked-page")
+    state, callback = _verified_facebook_page_callback(owner, {}, monkeypatch)
+    assert callback.status_code == 200
+    facebook_id = next(row["id"] for row in owner.get("/workspace/meta/connections").json()["connections"]
+                       if row["platform"] == "facebook")
+    disconnected = owner.delete(f"/workspace/meta/connections/{facebook_id}", headers=ORIGIN_HEADERS)
+    assert disconnected.status_code == 200
+    selected = owner.post("/workspace/meta/connections/instagram/accounts", headers=ORIGIN_HEADERS,
+                          json={"state": state, "account_id": "912"})
+    assert selected.status_code == 400
+    assert selected.json()["detail"]["code"] == "state_expired"
+    assert owner.post("/workspace/meta/connections/instagram/accounts", headers=ORIGIN_HEADERS,
+                      json={"state": state, "account_id": "912"}).status_code == 400
+    with engine.begin() as db:
+        row = db.execute(text("SELECT count(*) FROM platform_connections WHERE workspace_id=:workspace AND platform='instagram'"),
+                         {"workspace": workspace}).scalar_one()
+    assert row == 0
+
+
 def test_owner_membership_is_rechecked_and_expired_instagram_is_reconnect_required(meta_stack):
     engine, owner, _, workspace, _ = meta_stack
     with engine.begin() as db:

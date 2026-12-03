@@ -8,6 +8,8 @@ const html = fs.readFileSync(path.join(root, 'onboarding-preview/index.html'), '
 const script = fs.readFileSync(path.join(root, 'onboarding-preview/preview.js'), 'utf8');
 const css = fs.readFileSync(path.join(root, 'onboarding-preview/preview.css'), 'utf8');
 const dockerfile = fs.readFileSync(path.join(root, 'Dockerfile'), 'utf8');
+const companyTemplate = JSON.parse(fs.readFileSync(path.join(root, 'templates/bibles/company/profile.json'), 'utf8'));
+const repositoryCompanyTemplate = JSON.parse(fs.readFileSync(path.join(root, '..', 'templates/bibles/company/profile.json'), 'utf8'));
 
 test('manual preview is directly served without workspace authentication or provider code', () => {
   assert.match(html, /href="\/workspace\/workspace\.css"/);
@@ -16,8 +18,14 @@ test('manual preview is directly served without workspace authentication or prov
   assert.match(html, /id="start-manual"/);
   assert.match(html, /Set up with AI/);
   assert.match(html, /disabled aria-disabled="true"/);
-  assert.doesNotMatch(script, /fetch\s*\(|XMLHttpRequest|sendBeacon|GMAuth|openrouter/i);
+  assert.match(script, /fetch\("\/templates\/bibles\/company\/profile\.json", \{ credentials: "omit" \}\)/);
+  assert.doesNotMatch(script, /XMLHttpRequest|sendBeacon|GMAuth|openrouter|\/api\//i);
   assert.match(dockerfile, /COPY onboarding-preview \/usr\/share\/nginx\/html\/onboarding-preview/);
+  assert.match(dockerfile, /COPY templates\/bibles\/company \/usr\/share\/nginx\/html\/templates\/bibles\/company/);
+  assert.equal(companyTemplate.entityType, 'Company');
+  assert.deepEqual(companyTemplate.coreFields.map((field) => field.key), ['commercialName', 'description', 'companyType', 'primaryCustomer']);
+  assert.equal(companyTemplate.legalNameInference, false);
+  assert.deepEqual(companyTemplate, repositoryCompanyTemplate);
 });
 
 test('preview keeps a versioned browser-local draft and exposes clearing', () => {
@@ -25,6 +33,9 @@ test('preview keeps a versioned browser-local draft and exposes clearing', () =>
   assert.match(script, /localStorage\.setItem\(STORAGE_KEY/);
   assert.match(script, /localStorage\.removeItem\(STORAGE_KEY\)/);
   assert.match(html, /id="clear-draft"/);
+  assert.match(script, /companyBible: \{ id: makeId\(\), entityType: companyTemplate\.entityType, version: companyTemplate\.version, status: "Draft", lastUpdated:/);
+  assert.match(script, /confirmations\.push\(\{ values: coreValues\(\), revision: draft\.companyBible\.version, confirmedAt: new Date\(\)\.toISOString\(\), context: "local-preview" \}\)/);
+  assert.doesNotMatch(script, /ownerId|accountId|verifiedBy|verifier:/i);
 });
 
 test('six provisional steps and bilingual labels are present', () => {
@@ -40,4 +51,10 @@ test('six provisional steps and bilingual labels are present', () => {
   assert.match(script, /addBible\(c\.bProducts/);
   assert.match(script, /addBible\(c\.bBusiness/);
   assert.match(script, /addBible\(c\.bMarketing/);
+  assert.match(script, /name: "What name do customers know your business by\?"/);
+  assert.match(script, /name: "¿Qué nombre conocen tus clientes\?"/);
+  assert.ok(script.includes('const coreValues = () => Object.fromEntries(companyTemplate.coreFields'));
+  assert.match(script, /\[c\.customer, draft\.customer\]/);
+  assert.match(script, /draft\.offerings\.push\(\{ kind: "", name: "" \}\)/);
+  assert.match(script, /disabled = !coreComplete\(\)/);
 });

@@ -44,6 +44,8 @@ test('six provisional steps and bilingual labels are present', () => {
   assert.match(css, /@media\(max-width:900px\)/);
   assert.match(css, /@media\(max-width:520px\)/);
   assert.match(css, /\.manual-preview #stepper\{grid-template-columns:minmax\(0,1fr\)\}/);
+  assert.match(css, /flex:1 1 0;width:auto;min-width:0;grid-template-columns:28px;justify-items:center/);
+  assert.match(css, /\.wizard-heading\{gap:10px;flex-wrap:wrap\}/);
   assert.match(script, /b\.disabled=i>draft\.step/);
   assert.match(script, /"Review your Bible drafts"/);
   assert.match(script, /"Revisa tus borradores de Biblia"/);

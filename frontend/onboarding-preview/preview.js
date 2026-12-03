@@ -43,7 +43,7 @@
   function nav() {
     stepper.replaceChildren();
     const labels = lang() === "es" ? namesEs : names;
-    labels.forEach((name, i) => { const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-current", String(draft.step === i ? "step" : "false")); const n = document.createElement("span"); n.className = "step-number"; n.textContent = String(i + 1); const text = document.createElement("span"); text.className = "step-label"; text.textContent = name; b.append(n, text); b.addEventListener("click", () => { if (i <= draft.step) { draft.step = i; persist(); renderStep(); } }); stepper.append(b); });
+    labels.forEach((name, i) => { const b = document.createElement("button"); b.type = "button"; b.disabled = i > draft.step; b.setAttribute("aria-current", String(draft.step === i ? "step" : "false")); const n = document.createElement("span"); n.className = "step-number"; n.textContent = String(i + 1); const text = document.createElement("span"); text.className = "step-label"; text.textContent = name; b.append(n, text); b.addEventListener("click", () => { if (i <= draft.step) { draft.step = i; persist(); renderStep(); } }); stepper.append(b); });
   }
   function renderReview(host) {
     const c = copy();

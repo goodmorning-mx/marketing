@@ -1,3 +1,9 @@
+## Retries and delegated work
+
+Before asking the user to retry a failed action, identify the two most likely causes, the observation that will distinguish them, and what you will do for each result. Use existing evidence first. If the retry cannot distinguish the causes, prepare that check before asking the user to repeat the action.
+
+Use the [Sol and Luna handoff instructions](docs/sol-luna-handoffs.md). Include the applicable instructions directly in every delegated prompt, including follow-ups.
+
 # Social platform logo changes
 
 Before changing third-party social platform logo assets or their rendering, read and follow [the social platform logo usage guide](frontend/assets/brand/social/USAGE.md).
@@ -8,9 +14,9 @@ LinkedIn must have no added backing, white or otherwise. Preserve the blue mark 
 
 ## CI/CD and deployment
 
-For CI/CD, deployment, or release verification, read and follow the
-[GoodMorning.mx CI/CD workflow](CI-CD.md). Check CI in GitHub after changes
-reach `dev` and verify the automated deployment for the same commit in Coolify.
+Sol owns Marketing DEV deployment verification. Use the existing GoodMorning Factory integration for Coolify. Never ask the user for a Coolify login, token, dashboard access, or deployment-history export. Luna reports missing evidence to Sol and continues independent implementation and tests.
+
+Check Marketing GitHub CI and Factory records. For each affected app, match deployment history to the Marketing SHA and check for later rollbacks. If history is unavailable, record the gap once and continue independent work. Contact a Factory operator only with explicit authorization. [Factory DEV deployment standard](https://github.com/goodmorning-mx/goodmorning-factory/blob/dev/docs/native-coolify-dev.md) · [Factory operator runbook](https://github.com/goodmorning-mx/goodmorning-factory/blob/dev/docs/product-development-runbook.md)
 
 ## DEV Instagram connection repairs
 

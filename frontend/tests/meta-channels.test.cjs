@@ -282,3 +282,49 @@ test('DEV Page-linked callback logs only recognized permission names and the unk
     assert.match(status.textContent, /outside the GoodMarketing setup/);
   }
 });
+
+test('DEV Page-linked callback exposes only allowlisted provider diagnostic stages', async () => {
+  const state = 'A'.repeat(43);
+  for (const [hostname, method, detail, expectedStage] of [
+    ['dev.marketing.goodmorning.mx', 'facebook_page', {diagnostic_stage: 'permission_inspection'}, 'permission_inspection'],
+    ['dev.marketing.goodmorning.mx', 'facebook_page', {diagnostic_stage: 'provider_redirect_error'}, 'provider_api_error'],
+    ['dev.marketing.goodmorning.mx', 'facebook_page', {}, 'provider_api_error'],
+    ['marketing.goodmorning.mx', 'facebook_page', {diagnostic_stage: 'permission_inspection'}, undefined],
+    ['dev.marketing.goodmorning.mx', 'unified', {diagnostic_stage: 'permission_inspection'}, undefined],
+    ['dev.marketing.goodmorning.mx', 'facebook_page', {diagnostic_stage: 'https://private.invalid'}, 'provider_api_error'],
+  ]) {
+    const status = {dataset: {}};
+    vm.runInNewContext(source, {
+      window: {}, URLSearchParams,
+      location: {hostname, host: hostname, search: '?code=synthetic&state=' + state, pathname: '/workspace/channels/oauth/'},
+      history: {replaceState() {}},
+      sessionStorage: {getItem: () => JSON.stringify({platform: 'instagram', method, state}), removeItem() {}},
+      console: {info() {}},
+      document: {documentElement: {lang: 'en'}, querySelector: selector => selector === '#meta-oauth-status' ? status : {}},
+      fetch: async () => ({ok: false, status: 502, json: async () => ({detail})}),
+    });
+    await new Promise(setImmediate);
+    assert.equal(status.dataset.diagnosticStage || undefined, expectedStage);
+    assert.match(status.textContent, /Meta authorization could not be completed/);
+  }
+});
+
+test('DEV Page-linked provider redirect errors set a fixed stage without parsing provider text', () => {
+  for (const [hostname, method, expectedStage] of [
+    ['dev.marketing.goodmorning.mx', 'facebook_page', 'provider_redirect_error'],
+    ['marketing.goodmorning.mx', 'facebook_page', undefined],
+    ['dev.marketing.goodmorning.mx', 'unified', undefined],
+  ]) {
+    const status = {dataset: {}};
+    vm.runInNewContext(source, {
+      window: {}, URLSearchParams,
+      location: {hostname, host: hostname, search: '?error=temporarily_unavailable&error_description=private', pathname: '/workspace/channels/oauth/'},
+      history: {replaceState() {}},
+      sessionStorage: {getItem: () => JSON.stringify({platform: 'instagram', method, state: 'unused'}), removeItem() {}},
+      document: {documentElement: {lang: 'en'}, querySelector: selector => selector === '#meta-oauth-status' ? status : {}},
+      fetch() { assert.fail('redirect errors must not contact the API'); },
+    });
+    assert.equal(status.dataset.diagnosticStage || undefined, expectedStage);
+    assert.doesNotMatch(status.textContent, /private/);
+  }
+});

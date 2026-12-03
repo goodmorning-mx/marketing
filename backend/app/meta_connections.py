@@ -366,6 +366,7 @@ def complete_oauth(payload: OAuthCompletion, response: Response, identity=Depend
         return {"platform": "facebook", "pages": [{"id": str(p["id"]), "name": p["name"][:255]} for p in pages], "state": payload.state}
     if method in instagram_onboarding.METHODS:
         asset_diagnostic = {}
+        stage_diagnostic = {}
         try:
             inherited_scopes = ()
             connected_page = None
@@ -384,9 +385,20 @@ def complete_oauth(payload: OAuthCompletion, response: Response, identity=Depend
                                                    redirect_uri, payload.code,
                                                    inherited_scopes=inherited_scopes,
                                                    asset_diagnostic=asset_diagnostic,
-                                                   connected_page=connected_page)
+                                                   connected_page=connected_page,
+                                                   stage_diagnostic=stage_diagnostic)
         except HTTPException as exc:
             detail = exc.detail if isinstance(exc.detail, dict) else {}
+            if (get_settings().app_env == "dev" and method == "facebook_page"
+                    and exc.status_code == 502 and stage_diagnostic.get("stage") in {
+                        "token_exchange", "permission_inspection", "connected_page_lookup", "page_discovery"
+                    }):
+                safe_detail = {
+                    "message": "Meta authorization could not be completed.",
+                    "diagnostic_stage": stage_diagnostic["stage"],
+                }
+                exc.detail = safe_detail
+                detail = safe_detail
             diagnostic = detail.get("permission_diagnostic")
             if get_settings().app_env == "dev" and method == "facebook_page" and detail.get("code") == "permissions_unsupported" and isinstance(diagnostic, dict):
                 allowed = instagram_onboarding.DIAGNOSTIC_PERMISSIONS

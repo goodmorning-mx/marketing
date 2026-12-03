@@ -113,15 +113,19 @@ def _inspect(fetch, access, client, secret, expected, method, inherited_scopes=(
 
 
 def discover(fetch, method, client, secret, config, redirect, code, inherited_scopes=(),
-             asset_diagnostic=None, connected_page=None):
+             asset_diagnostic=None, connected_page=None, stage_diagnostic=None):
     if method not in METHODS:
         raise HTTPException(400, "Unsupported Instagram authorization method.")
     expected = INSTAGRAM_SCOPES | (PAGE_SCOPES if method == "facebook_page" else set())
+    if stage_diagnostic is not None:
+        stage_diagnostic["stage"] = "token_exchange"
     access = token(graph(fetch, "oauth/access_token", client_id=client, client_secret=secret,
                          redirect_uri=redirect, code=code))
     if method == "facebook_page":
         access = token(graph(fetch, "oauth/access_token", grant_type="fb_exchange_token",
                              client_id=client, client_secret=secret, fb_exchange_token=access))
+    if stage_diagnostic is not None:
+        stage_diagnostic["stage"] = "permission_inspection"
     scopes, expires, restrictions = _inspect(fetch, access, client, secret, expected, method, inherited_scopes)
     credentials = {"config_id": config}
     if method == "unified":
@@ -136,6 +140,8 @@ def discover(fetch, method, client, secret, config, redirect, code, inherited_sc
         known_page_token = connected_page.get("access_token") if isinstance(connected_page, dict) else None
         use_connected_page = bool(known_page_id and isinstance(known_page_token, str) and known_page_token)
         if use_connected_page:
+            if stage_diagnostic is not None:
+                stage_diagnostic["stage"] = "connected_page_lookup"
             # Meta no longer lists some business-owned Pages on /me/accounts
             # without business_management. Query only the already connected,
             # workspace-owned Page using this OAuth user's token instead.
@@ -143,6 +149,8 @@ def discover(fetch, method, client, secret, config, redirect, code, inherited_sc
                          fields="id,tasks,instagram_business_account{id,username}")
             pages = [page] if isinstance(page, dict) else []
         else:
+            if stage_diagnostic is not None:
+                stage_diagnostic["stage"] = "page_discovery"
             pages = bounded_assets(fetch, "me/accounts", access, "id,tasks,access_token,instagram_business_account{id,username}")
         assets = []
         linked_pages, task_pages = 0, 0

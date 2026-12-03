@@ -40,6 +40,9 @@
     provider_error: () => t("Meta authorization could not be completed. Return to Channels to retry.", "No se pudo completar la autorización de Meta. Vuelve a Canales para intentarlo de nuevo."),
     canceled: () => t("You canceled authorization in Meta. Return to Channels to try again.", "Cancelaste la autorización en Meta. Vuelve a Canales para intentarlo de nuevo."),
   };
+  const backendDiagnosticStages = new Set([
+    "token_exchange", "permission_inspection", "connected_page_lookup", "page_discovery",
+  ]);
   const failureMessage = (response, data) => {
     const detail = data?.detail;
     let code = typeof detail === "object" && detail ? detail.code : typeof detail === "string" ? detail : "";
@@ -58,6 +61,8 @@
       pending = JSON.parse(sessionStorage.getItem(pendingKey));
       sessionStorage.removeItem(pendingKey);
     } catch { /* A valid tab-local attempt is required. */ }
+    const isDevPageLinked = location.hostname === "dev.marketing.goodmorning.mx" &&
+      pending?.platform === "instagram" && pending.method === "facebook_page";
     const code = params.get("code");
     const state = params.get("state");
     const status = document.querySelector("#meta-oauth-status");
@@ -68,6 +73,9 @@
 
     async function complete() {
       if (params.has("error")) {
+        if (isDevPageLinked && params.get("error") !== "access_denied") {
+          status.dataset.diagnosticStage = "provider_redirect_error";
+        }
         status.textContent = params.get("error") === "access_denied"
           ? errorMessages.canceled() : errorMessages.provider_error();
         return;
@@ -88,8 +96,11 @@
         if (!result.ok) {
           const detail = data?.detail;
           const diagnostic = detail?.permission_diagnostic;
-          if (location.hostname === "dev.marketing.goodmorning.mx" && pending.platform === "instagram" &&
-              pending.method === "facebook_page" && detail?.code === "permissions_unsupported" && diagnostic) {
+          if (isDevPageLinked && result.status === 502) {
+            status.dataset.diagnosticStage = backendDiagnosticStages.has(detail?.diagnostic_stage)
+              ? detail.diagnostic_stage : "provider_api_error";
+          }
+          if (isDevPageLinked && detail?.code === "permissions_unsupported" && diagnostic) {
             const known = ["ads_management", "ads_read", "business_management", "email", "instagram_manage_comments",
               "instagram_manage_messages", "leads_retrieval", "pages_manage_engagement", "pages_manage_metadata",
               "pages_manage_posts", "pages_messaging", "pages_read_user_content", "read_insights"];

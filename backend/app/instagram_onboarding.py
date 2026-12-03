@@ -142,12 +142,23 @@ def discover(fetch, method, client, secret, config, redirect, code, inherited_sc
         if use_connected_page:
             if stage_diagnostic is not None:
                 stage_diagnostic["stage"] = "connected_page_lookup"
-            # Meta no longer lists some business-owned Pages on /me/accounts
-            # without business_management. Query only the already connected,
-            # workspace-owned Page using this OAuth user's token instead.
+            # Read the connected Page's Instagram link directly; Page `tasks`
+            # is not a documented read field. Verify its role through the
+            # documented /me/accounts edge using the same consent token.
             page = graph(fetch, known_page_id, bearer=access,
-                         fields="id,tasks,instagram_business_account{id,username}")
-            pages = [page] if isinstance(page, dict) else []
+                         fields="id,instagram_business_account{id,username}")
+            page_id = identifier(page.get("id")) if isinstance(page, dict) else None
+            page = page if page_id == known_page_id else None
+            if page is not None and isinstance(page.get("instagram_business_account"), dict):
+                if stage_diagnostic is not None:
+                    stage_diagnostic["stage"] = "page_discovery"
+                page_task_rows = bounded_assets(fetch, "me/accounts", access, "id,tasks")
+                matching_tasks = next((item for item in page_task_rows
+                                       if identifier(item.get("id")) == known_page_id), None)
+                pages = [{**page, "tasks": matching_tasks.get("tasks", [])
+                          if matching_tasks is not None else []}]
+            else:
+                pages = [page] if page is not None else []
         else:
             if stage_diagnostic is not None:
                 stage_diagnostic["stage"] = "page_discovery"

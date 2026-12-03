@@ -310,6 +310,98 @@ def test_connected_page_task_lookup_diagnostics_are_bounded(mode, expected_resul
         assert page_task_diagnostic["create_content_present"] is False
 
 
+@pytest.mark.parametrize("metadata_change,eligible", [
+    ({}, True),
+    ({"type": "USER"}, False),
+    ({"profile_id": "202"}, False),
+    ({"user_id": "303"}, False),
+    ({"app_id": "other-app"}, False),
+    ({"expires_at": 1}, False),
+    ({"scopes": ["pages_show_list", "pages_read_engagement"]}, False),
+])
+def test_empty_role_edge_uses_only_matching_verified_page_grant(metadata_change, eligible):
+    from datetime import datetime, timedelta, timezone
+
+    expected = INSTAGRAM_SCOPES | {"pages_show_list", "pages_read_engagement"}
+    expires = int((datetime.now(timezone.utc) + timedelta(days=1)).timestamp())
+    page_debug = {"app_id": "app", "type": "PAGE", "profile_id": "201", "user_id": "301",
+                  "is_valid": True, "expires_at": expires, "data_access_expires_at": expires,
+                  "scopes": ["pages_show_list", "pages_read_engagement", "pages_manage_posts"]}
+    page_debug.update(metadata_change)
+    diagnostic = {}
+
+    def fetch(url, *, bearer=None):
+        parsed = urlsplit(url)
+        path = parsed.path.removeprefix("/v27.0/")
+        query = parse_qs(parsed.query)
+        if path == "oauth/access_token":
+            return {"access_token": "synthetic"}
+        if path == "debug_token":
+            if query.get("input_token") == ["page-token"]:
+                return {"data": page_debug}
+            return {"data": {"app_id": "app", "is_valid": True, "user_id": "301",
+                              "scopes": sorted(expected)}}
+        if path == "201":
+            return {"id": "201", "instagram_business_account": {"id": "124", "username": "synthetic"}}
+        if path == "me/accounts":
+            return {"data": []}
+        pytest.fail("unexpected Graph request")
+
+    grant_ref = {"connection_id": 71, "generation": 3, "create_content": True,
+                 "messaging": True, "analyze": True, "scopes_verified": True}
+    kwargs = {"connected_page": {"id": "201", "access_token": "page-token", "grant_ref": grant_ref},
+              "page_task_diagnostic": diagnostic}
+    if eligible:
+        accepted = discover(fetch, "facebook_page", "app", "secret", "configuration",
+                            "https://example.net/callback", "synthetic-code", **kwargs)
+        selected = accepted["choices"]["124"]["credentials"]
+        assert selected["page_id"] == "201"
+        assert selected["access_token"] == "page-token"
+        assert selected["facebook_grant_ref"] == {"connection_id": 71, "generation": 3}
+        assert set(accepted["scopes"]) == expected
+        assert diagnostic["fallback_applied"] is True
+        assert diagnostic["scope_targets_allow_asset"] is True
+    else:
+        with pytest.raises(HTTPException) as failure:
+            discover(fetch, "facebook_page", "app", "secret", "configuration",
+                     "https://example.net/callback", "synthetic-code", **kwargs)
+        assert failure.value.detail["code"] == "no_eligible_asset"
+        assert diagnostic["fallback_applied"] is False
+        assert diagnostic["page_token_metadata_verified"] is False
+
+
+@pytest.mark.parametrize("row", [
+    [{"id": "202", "tasks": ["CREATE_CONTENT", "ANALYZE", "MESSAGING"]}],
+    [{"id": "201", "tasks": ["CREATE_CONTENT", "MESSAGING"]}],
+])
+def test_nonempty_role_edge_never_uses_existing_facebook_grant(row):
+    expected = INSTAGRAM_SCOPES | {"pages_show_list", "pages_read_engagement"}
+    diagnostic = {}
+
+    def fetch(url, *, bearer=None):
+        path = urlsplit(url).path.removeprefix("/v27.0/")
+        if path == "oauth/access_token":
+            return {"access_token": "synthetic"}
+        if path == "debug_token":
+            return {"data": {"app_id": "app", "is_valid": True, "user_id": "301",
+                              "scopes": sorted(expected)}}
+        if path == "201":
+            return {"id": "201", "instagram_business_account": {"id": "124", "username": "synthetic"}}
+        if path == "me/accounts":
+            return {"data": row}
+        pytest.fail("unexpected Graph request")
+
+    with pytest.raises(HTTPException) as failure:
+        discover(fetch, "facebook_page", "app", "secret", "configuration",
+                 "https://example.net/callback", "synthetic-code",
+                 connected_page={"id": "201", "access_token": "page-token", "grant_ref": {
+                     "connection_id": 71, "generation": 3, "create_content": True,
+                     "messaging": True, "analyze": True, "scopes_verified": True}},
+                 page_task_diagnostic=diagnostic)
+    assert failure.value.detail["code"] == "no_eligible_asset"
+    assert "fallback_attempted" not in diagnostic
+
+
 @pytest.mark.parametrize("env,method,diagnostic", [
     ("dev", "facebook_page", {"recognized": ["email", "pages_manage_posts"], "unknown_count": 1}),
     ("production", "facebook_page", None),

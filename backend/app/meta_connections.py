@@ -375,8 +375,8 @@ def complete_oauth(payload: OAuthCompletion, response: Response, identity=Depend
             inherited_scopes = ()
             connected_page = None
             if method == "facebook_page" and get_settings().app_env == "dev":
-                facebook = db.execute(text("""SELECT platform, remote_account_id, status, token_ciphertext,
-                          token_expires_at, scopes FROM platform_connections
+                facebook = db.execute(text("""SELECT id, platform, remote_account_id, status, token_ciphertext,
+                          token_expires_at, scopes, page_can_analyze, generation FROM platform_connections
                     WHERE workspace_id=:workspace AND platform='facebook' AND status='connected'"""),
                     {"workspace": identity.organization_id}).mappings().first()
                 if facebook and isinstance(facebook["scopes"], (list, tuple, set)):
@@ -384,7 +384,18 @@ def complete_oauth(payload: OAuthCompletion, response: Response, identity=Depend
                     page_access = open_publish_token(facebook, datetime.now(timezone.utc))
                     page_id = instagram_onboarding.identifier(facebook["remote_account_id"])
                     if (page_id and page_access and set(FB_SCOPES).issubset(set(facebook["scopes"]))):
-                        connected_page = {"id": page_id, "access_token": page_access}
+                        connected_page = {
+                            "id": page_id,
+                            "access_token": page_access,
+                            "grant_ref": {
+                                "connection_id": facebook["id"],
+                                "generation": facebook["generation"],
+                                "create_content": True,
+                                "messaging": True,
+                                "analyze": facebook["page_can_analyze"] is True,
+                                "scopes_verified": True,
+                            },
+                        }
             consent = instagram_onboarding.discover(_provider_json, method, client, secret, config,
                                                    redirect_uri, payload.code,
                                                    inherited_scopes=inherited_scopes,
@@ -417,6 +428,13 @@ def complete_oauth(payload: OAuthCompletion, response: Response, identity=Depend
                 if lookup_result in {"page_not_found", "page_found"}:
                     safe_lookup["matching_page_found"] = lookup_result == "page_found"
                     safe_lookup["pages_examined"] = min(100, max(0, page_task_diagnostic.get("pages_examined", 0)))
+                if lookup_result == "page_not_found":
+                    for name in ("fallback_attempted", "facebook_create_content_proof",
+                                 "facebook_messaging_proof", "facebook_analyze_proof",
+                                 "page_token_metadata_checked", "page_token_metadata_verified",
+                                 "scope_targets_allow_asset", "fallback_applied"):
+                        if name in page_task_diagnostic:
+                            safe_lookup[name] = page_task_diagnostic[name] is True
                 if lookup_result == "page_found":
                     safe_lookup.update({
                         "tasks_present": page_task_diagnostic.get("tasks_present") is True,
@@ -548,9 +566,40 @@ def select_instagram(payload: InstagramSelection, response: Response,
     expires = datetime.fromisoformat(consent["expires"]) if consent["expires"] else None
     if expires is not None and expires <= datetime.now(timezone.utc):
         raise HTTPException(400, {"code": "state_expired", "message": "This Instagram authorization expired."})
+    credential = selected["credentials"]
+    has_facebook_ref = "facebook_grant_ref" in credential
+    facebook_ref = credential.pop("facebook_grant_ref", None)
+    if has_facebook_ref:
+        _workspace_platform_lock(db, identity.organization_id, "facebook")
+        facebook = db.execute(text("""SELECT id, remote_account_id, status, token_ciphertext,
+                  token_expires_at, scopes, page_can_analyze, generation FROM platform_connections
+                WHERE workspace_id=:workspace AND platform='facebook' FOR UPDATE"""),
+            {"workspace": identity.organization_id}).mappings().first()
+        now = datetime.now(timezone.utc)
+        facebook_token = open_publish_token(facebook, now) if facebook else None
+        facebook_valid = (
+            isinstance(facebook_ref, dict) and facebook is not None
+            and facebook["id"] == facebook_ref.get("connection_id")
+            and facebook["generation"] == facebook_ref.get("generation")
+            and facebook["remote_account_id"] == credential.get("page_id")
+            and facebook["status"] == "connected" and facebook_token
+            and set(FB_SCOPES).issubset(set(facebook["scopes"] or []))
+            and facebook["page_can_analyze"] is True
+        )
+        if not facebook_valid:
+            db.execute(text("""UPDATE meta_oauth_states SET invalidated_at=now(), pending_ciphertext=NULL,
+                  consumed_at=COALESCE(consumed_at,now())
+                WHERE state_digest=:digest AND workspace_id=:workspace AND owner_user_id=:user
+                  AND platform='instagram' AND onboarding_method='facebook_page'
+                  AND invalidated_at IS NULL"""),
+                {"digest": row["state_digest"], "workspace": identity.organization_id,
+                 "user": identity.user_id})
+            db.commit()
+            raise HTTPException(400, {"code": "state_expired",
+                                      "message": "The linked Facebook Page connection changed. Restart Instagram connection."})
     return _save_connection(db, response, identity.organization_id, "instagram", payload.account_id,
                             selected["name"], selected["credentials"]["access_token"], consent["scopes"],
-                            expires, row["state_digest"], method=method, credential=selected["credentials"])
+                            expires, row["state_digest"], method=method, credential=credential)
 
 
 def _save_connection(db, response, workspace, platform, remote_id, name, token, scopes, expires, digest,

@@ -134,7 +134,36 @@ def _inspect(fetch, access, client, secret, expected, method, inherited_scopes=(
         if not isinstance(targets, list) or any(identifier(target) is None for target in targets):
             raise HTTPException(502, "Meta returned invalid Instagram permission targets.")
         restrictions.setdefault(item["scope"], set()).update(map(str, targets))
-    return sorted(expected), min(expiries, default=None), restrictions
+    return sorted(expected), min(expiries, default=None), restrictions, identifier(debug.get("user_id"))
+
+
+def _page_token_matches(fetch, access, client, secret, page_id, user_id):
+    """Confirm a stored Page grant belongs to this app, Page, and consenting user."""
+    try:
+        response = graph(fetch, "debug_token", input_token=access, bearer=f"{client}|{secret}")
+    except HTTPException:
+        return False, False
+    debug = response.get("data") if isinstance(response, dict) else None
+    if not isinstance(debug, dict):
+        return True, False
+    expiry_fields = ("expires_at", "data_access_expires_at")
+    now = datetime.now(timezone.utc).timestamp()
+    expiries_valid = all(
+        isinstance(debug.get(field), int) and not isinstance(debug.get(field), bool)
+        and debug[field] >= 0 and (debug[field] == 0 or debug[field] > now)
+        for field in expiry_fields
+    )
+    scopes = debug.get("scopes")
+    valid = (
+        debug.get("is_valid") is True and str(debug.get("app_id")) == client
+        and debug.get("type") == "PAGE"
+        and identifier(debug.get("profile_id")) == page_id
+        and identifier(debug.get("user_id")) == user_id
+        and isinstance(scopes, list) and all(isinstance(scope, str) for scope in scopes)
+        and PAGE_SCOPES.issubset(scopes) and "pages_manage_posts" in scopes
+        and expiries_valid
+    )
+    return True, valid
 
 
 def discover(fetch, method, client, secret, config, redirect, code, inherited_scopes=(),
@@ -152,7 +181,7 @@ def discover(fetch, method, client, secret, config, redirect, code, inherited_sc
                              client_id=client, client_secret=secret, fb_exchange_token=access))
     if stage_diagnostic is not None:
         stage_diagnostic["stage"] = "permission_inspection"
-    scopes, expires, restrictions = _inspect(fetch, access, client, secret, expected, method, inherited_scopes)
+    scopes, expires, restrictions, subject = _inspect(fetch, access, client, secret, expected, method, inherited_scopes)
     credentials = {"config_id": config}
     if method == "unified":
         business = identifier(graph(fetch, "me", bearer=access, fields="client_business_id").get("client_business_id"))
@@ -165,6 +194,7 @@ def discover(fetch, method, client, secret, config, redirect, code, inherited_sc
         known_page_id = identifier(connected_page.get("id")) if isinstance(connected_page, dict) else None
         known_page_token = connected_page.get("access_token") if isinstance(connected_page, dict) else None
         use_connected_page = bool(known_page_id and isinstance(known_page_token, str) and known_page_token)
+        fallback_ref = None
         if use_connected_page:
             if stage_diagnostic is not None:
                 stage_diagnostic["stage"] = "connected_page_lookup"
@@ -203,6 +233,41 @@ def discover(fetch, method, client, secret, config, redirect, code, inherited_sc
                             "analyze_present": isinstance(task_values, list) and "ANALYZE" in task_values,
                             "messaging_present": isinstance(task_values, list) and "MESSAGING" in task_values,
                         })
+                if not page_task_rows:
+                    grant = connected_page.get("grant_ref")
+                    proof = isinstance(grant, dict)
+                    account = page.get("instagram_business_account")
+                    account_id = identifier(account.get("id")) if isinstance(account, dict) else None
+                    targets_allow_asset = bool(account_id) and all(
+                        targets & ({known_page_id} if scope in PAGE_SCOPES else {account_id, known_page_id})
+                        for scope, targets in restrictions.items()
+                    )
+                    if isinstance(page_task_diagnostic, dict):
+                        page_task_diagnostic.update({
+                            "fallback_attempted": proof,
+                            "facebook_create_content_proof": proof and grant.get("create_content") is True,
+                            "facebook_messaging_proof": proof and grant.get("messaging") is True,
+                            "facebook_analyze_proof": proof and grant.get("analyze") is True,
+                            "page_token_metadata_checked": False,
+                            "page_token_metadata_verified": False,
+                            "scope_targets_allow_asset": targets_allow_asset,
+                            "fallback_applied": False,
+                        })
+                    if (proof and grant.get("create_content") is True and grant.get("messaging") is True
+                            and grant.get("analyze") is True and grant.get("scopes_verified") is True
+                            and subject and isinstance(known_page_token, str) and known_page_token):
+                        checked, verified = _page_token_matches(fetch, known_page_token, client, secret,
+                                                               known_page_id, subject)
+                        if isinstance(page_task_diagnostic, dict):
+                            page_task_diagnostic["page_token_metadata_checked"] = checked
+                            page_task_diagnostic["page_token_metadata_verified"] = verified
+                        if checked and verified and targets_allow_asset:
+                            fallback_ref = {"connection_id": grant["connection_id"],
+                                            "generation": grant["generation"]}
+                            matching_tasks = {"id": known_page_id,
+                                              "tasks": ["CREATE_CONTENT", "ANALYZE", "MESSAGING"]}
+                            if isinstance(page_task_diagnostic, dict):
+                                page_task_diagnostic["fallback_applied"] = True
                 pages = [{**page, "tasks": matching_tasks.get("tasks", [])
                           if matching_tasks is not None else []}]
             else:
@@ -226,7 +291,10 @@ def discover(fetch, method, client, secret, config, redirect, code, inherited_sc
                 continue
             task_pages += 1
             page_access = known_page_token if use_connected_page else token(page)
-            assets.append({**account, "page_id": page_id, "access_token": page_access})
+            asset = {**account, "page_id": page_id, "access_token": page_access}
+            if use_connected_page and fallback_ref is not None:
+                asset["facebook_grant_ref"] = fallback_ref
+            assets.append(asset)
     choices = {}
     valid_profiles = 0
     for asset in assets:
@@ -243,6 +311,8 @@ def discover(fetch, method, client, secret, config, redirect, code, inherited_sc
         selection = dict(credentials)
         if method == "facebook_page":
             selection.update(access_token=asset["access_token"], page_id=asset["page_id"])
+            if isinstance(asset.get("facebook_grant_ref"), dict):
+                selection["facebook_grant_ref"] = asset["facebook_grant_ref"]
         choices[account_id] = {"name": username[:255], "credentials": selection}
     if not choices:
         if method == "facebook_page" and isinstance(asset_diagnostic, dict):

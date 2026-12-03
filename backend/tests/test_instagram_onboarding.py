@@ -251,6 +251,65 @@ def test_connected_page_requires_matching_page_and_exact_edge_role(page_response
     assert diagnostic["accounts_after_scope_targets"] == 0
 
 
+@pytest.mark.parametrize("mode,expected_result", [
+    ("provider_failure", "provider_failure"),
+    ("pagination_incomplete", "pagination_incomplete"),
+    ("pagination_malformed", "pagination_malformed"),
+    ("page_missing", "page_not_found"),
+    ("tasks_missing", "page_found"),
+    ("tasks_unrecognized", "page_found"),
+])
+def test_connected_page_task_lookup_diagnostics_are_bounded(mode, expected_result):
+    from urllib.parse import parse_qs, urlsplit
+    from fastapi import HTTPException
+
+    expected = INSTAGRAM_SCOPES | {"pages_show_list", "pages_read_engagement"}
+    page_task_diagnostic = {}
+
+    def fetch(url, *, bearer=None):
+        parsed = urlsplit(url)
+        path = parsed.path.removeprefix("/v27.0/")
+        query = parse_qs(parsed.query)
+        if path == "oauth/access_token":
+            return {"access_token": "synthetic"}
+        if path == "debug_token":
+            return {"data": {"scopes": sorted(expected), "app_id": "app", "is_valid": True}}
+        if path == "201":
+            return {"id": "201", "instagram_business_account": {"id": "124", "username": "synthetic"}}
+        if path == "me/accounts":
+            assert query["fields"] == ["id,tasks"] and query["limit"] == ["25"]
+            if mode == "provider_failure":
+                raise HTTPException(502, "provider failure")
+            if mode == "pagination_incomplete":
+                cursor = query.get("after", ["cursor"])[0] + "x"
+                return {"data": [], "paging": {"next": "next", "cursors": {"after": cursor}}}
+            if mode == "pagination_malformed":
+                return {"data": [], "paging": {"next": "next"}}
+            if mode == "page_missing":
+                return {"data": []}
+            if mode == "tasks_missing":
+                return {"data": [{"id": "201"}]}
+            return {"data": [{"id": "201", "tasks": ["PROFILE_PLUS_CREATE_CONTENT", "UNKNOWN", 4]}]}
+        pytest.fail("unexpected Graph request")
+
+    with pytest.raises(HTTPException):
+        discover(fetch, "facebook_page", "app", "secret", "configuration",
+                 "https://example.net/callback", "synthetic-code",
+                 connected_page={"id": "201", "access_token": "existing-page-token"},
+                 page_task_diagnostic=page_task_diagnostic)
+    assert page_task_diagnostic["lookup_result"] == expected_result
+    if mode == "page_missing":
+        assert page_task_diagnostic["pages_examined"] == 0
+    if mode == "tasks_missing":
+        assert page_task_diagnostic["tasks_present"] is False
+        assert page_task_diagnostic["tasks_is_list"] is False
+    if mode == "tasks_unrecognized":
+        assert page_task_diagnostic["recognized_tasks"] == ["PROFILE_PLUS_CREATE_CONTENT"]
+        assert page_task_diagnostic["unrecognized_task_count"] == 1
+        assert page_task_diagnostic["malformed_task_count"] == 1
+        assert page_task_diagnostic["create_content_present"] is False
+
+
 @pytest.mark.parametrize("env,method,diagnostic", [
     ("dev", "facebook_page", {"recognized": ["email", "pages_manage_posts"], "unknown_count": 1}),
     ("production", "facebook_page", None),

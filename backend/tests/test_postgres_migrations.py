@@ -55,6 +55,7 @@ def test_gm_auth_migrations_succeed_on_first_and_repeated_startup(monkeypatch):
             "marketing:onboarding-usage-limits:1",
             "marketing:instagram-permission-diagnostic:1",
             "marketing:instagram-asset-diagnostic:1",
+            "marketing:instagram-page-task-diagnostic:1",
         }
         assert {
             "gm_auth_users", "gm_auth_organizations", "gm_auth_memberships",

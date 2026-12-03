@@ -255,9 +255,10 @@ def instagram_permission_diagnostic(response: Response, identity=Depends(require
     row = db.execute(text("""SELECT diagnostic_error_category, diagnostic_recognized_permissions,
           diagnostic_unknown_count, diagnostic_pages_returned, diagnostic_pages_with_linked_instagram,
           diagnostic_pages_with_required_tasks, diagnostic_accounts_with_valid_profile,
-          diagnostic_accounts_after_scope_targets FROM meta_oauth_states
+          diagnostic_accounts_after_scope_targets, diagnostic_page_task_lookup FROM meta_oauth_states
         WHERE workspace_id=:workspace AND owner_user_id=:user AND platform='instagram'
-          AND onboarding_method='facebook_page' AND diagnostic_error_category IS NOT NULL
+          AND onboarding_method='facebook_page'
+          AND (diagnostic_error_category IS NOT NULL OR diagnostic_page_task_lookup IS NOT NULL)
         ORDER BY created_at DESC LIMIT 1"""),
         {"workspace": identity.organization_id, "user": identity.user_id}).mappings().first()
     if row is None:
@@ -275,6 +276,8 @@ def instagram_permission_diagnostic(response: Response, identity=Depends(require
             "accounts_with_valid_profile": row["diagnostic_accounts_with_valid_profile"],
             "accounts_after_scope_targets": row["diagnostic_accounts_after_scope_targets"],
         }
+    if row["diagnostic_page_task_lookup"] is not None:
+        result["page_task_lookup"] = row["diagnostic_page_task_lookup"]
     return result
 
 
@@ -366,6 +369,7 @@ def complete_oauth(payload: OAuthCompletion, response: Response, identity=Depend
         return {"platform": "facebook", "pages": [{"id": str(p["id"]), "name": p["name"][:255]} for p in pages], "state": payload.state}
     if method in instagram_onboarding.METHODS:
         asset_diagnostic = {}
+        page_task_diagnostic = {}
         stage_diagnostic = {}
         try:
             inherited_scopes = ()
@@ -385,6 +389,7 @@ def complete_oauth(payload: OAuthCompletion, response: Response, identity=Depend
                                                    redirect_uri, payload.code,
                                                    inherited_scopes=inherited_scopes,
                                                    asset_diagnostic=asset_diagnostic,
+                                                   page_task_diagnostic=page_task_diagnostic,
                                                    connected_page=connected_page,
                                                    stage_diagnostic=stage_diagnostic)
         except HTTPException as exc:
@@ -399,6 +404,31 @@ def complete_oauth(payload: OAuthCompletion, response: Response, identity=Depend
                 }
                 exc.detail = safe_detail
                 detail = safe_detail
+            safe_lookup = None
+            lookup_result = page_task_diagnostic.get("lookup_result")
+            if (get_settings().app_env == "dev" and method == "facebook_page"
+                    and lookup_result in {"provider_failure", "pagination_incomplete", "pagination_malformed",
+                                          "page_not_found", "page_found"}):
+                safe_lookup = {
+                    "request_failed": lookup_result == "provider_failure",
+                    "pagination_incomplete": lookup_result == "pagination_incomplete",
+                    "pagination_malformed": lookup_result == "pagination_malformed",
+                }
+                if lookup_result in {"page_not_found", "page_found"}:
+                    safe_lookup["matching_page_found"] = lookup_result == "page_found"
+                    safe_lookup["pages_examined"] = min(100, max(0, page_task_diagnostic.get("pages_examined", 0)))
+                if lookup_result == "page_found":
+                    safe_lookup.update({
+                        "tasks_present": page_task_diagnostic.get("tasks_present") is True,
+                        "tasks_is_list": page_task_diagnostic.get("tasks_is_list") is True,
+                        "malformed_task_count": min(1000, max(0, page_task_diagnostic.get("malformed_task_count", 0))),
+                        "recognized_tasks": [name for name in page_task_diagnostic.get("recognized_tasks", [])
+                                             if name in instagram_onboarding.DIAGNOSTIC_PAGE_TASKS][:26],
+                        "unrecognized_task_count": min(1000, max(0, page_task_diagnostic.get("unrecognized_task_count", 0))),
+                        "create_content_present": page_task_diagnostic.get("create_content_present") is True,
+                        "analyze_present": page_task_diagnostic.get("analyze_present") is True,
+                        "messaging_present": page_task_diagnostic.get("messaging_present") is True,
+                    })
             diagnostic = detail.get("permission_diagnostic")
             if get_settings().app_env == "dev" and method == "facebook_page" and detail.get("code") == "permissions_unsupported" and isinstance(diagnostic, dict):
                 allowed = instagram_onboarding.DIAGNOSTIC_PERMISSIONS
@@ -428,7 +458,8 @@ def complete_oauth(payload: OAuthCompletion, response: Response, identity=Depend
                           diagnostic_pages_with_linked_instagram=:linked_pages,
                           diagnostic_pages_with_required_tasks=:task_pages,
                           diagnostic_accounts_with_valid_profile=:valid_accounts,
-                          diagnostic_accounts_after_scope_targets=:target_accounts
+                          diagnostic_accounts_after_scope_targets=:target_accounts,
+                          diagnostic_page_task_lookup=CAST(:lookup AS JSONB)
                         WHERE state_digest=:digest AND workspace_id=:workspace AND owner_user_id=:user
                           AND platform='instagram' AND onboarding_method='facebook_page'"""),
                         {"category": "no_eligible_asset",
@@ -437,6 +468,18 @@ def complete_oauth(payload: OAuthCompletion, response: Response, identity=Depend
                          "task_pages": asset_diagnostic["pages_with_required_tasks"],
                          "valid_accounts": asset_diagnostic["accounts_with_valid_profile"],
                          "target_accounts": asset_diagnostic["accounts_after_scope_targets"],
+                         "lookup": json.dumps(safe_lookup, separators=(",", ":")) if safe_lookup is not None else None,
+                         "digest": state["state_digest"], "workspace": identity.organization_id,
+                         "user": identity.user_id})
+                    db.commit()
+                except Exception:
+                    db.rollback()
+            if safe_lookup is not None and exc.status_code == 502:
+                try:
+                    db.execute(text("""UPDATE meta_oauth_states SET diagnostic_page_task_lookup=CAST(:lookup AS JSONB)
+                        WHERE state_digest=:digest AND workspace_id=:workspace AND owner_user_id=:user
+                          AND platform='instagram' AND onboarding_method='facebook_page'"""),
+                        {"lookup": json.dumps(safe_lookup, separators=(",", ":")),
                          "digest": state["state_digest"], "workspace": identity.organization_id,
                          "user": identity.user_id})
                     db.commit()

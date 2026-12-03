@@ -467,9 +467,17 @@ def test_empty_role_edge_fallback_rejects_unverified_or_conflicting_evidence(met
                     "matching_page_found", "pages_examined", "fallback_attempted",
                     "facebook_create_content_proof", "facebook_messaging_proof", "facebook_analyze_proof",
                     "page_token_metadata_checked", "page_token_metadata_verified",
-                    "scope_targets_allow_asset", "fallback_applied"}
+                    "scope_targets_allow_asset", "fallback_applied", "analyze_present",
+                    "create_content_present", "unrecognized_task_count", "malformed_task_count",
+                    "messaging_present", "tasks_present", "tasks_is_list", "recognized_tasks"}
     assert set(lookup) <= allowed_keys
-    assert all(type(value) in {bool, int} for value in lookup.values())
+    for key, value in lookup.items():
+        if key == "recognized_tasks":
+            assert isinstance(value, list)
+            assert all(isinstance(task, str) and task in instagram_onboarding.DIAGNOSTIC_PAGE_TASKS
+                       for task in value)
+        else:
+            assert type(value) in {bool, int}
 
 
 def test_empty_role_edge_fallback_pending_selection_rechecks_facebook_generation(meta_stack, monkeypatch):

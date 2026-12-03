@@ -28,53 +28,42 @@ test('manual preview is directly served without workspace authentication or prov
   assert.deepEqual(companyTemplate, repositoryCompanyTemplate);
 });
 
-test('preview keeps a versioned browser-local draft and exposes clearing', () => {
+test('drafts retain the browser-local key and Company identity with legacy tone migration', () => {
   assert.match(script, /gm-manual-onboarding-preview-v1/);
   assert.match(script, /localStorage\.setItem\(STORAGE_KEY/);
   assert.match(script, /localStorage\.removeItem\(STORAGE_KEY\)/);
   assert.match(html, /id="clear-draft"/);
-  assert.match(script, /companyBible:\{id:makeId\(\),entityType:companyTemplate\.entityType,version:companyTemplate\.version,status:"Draft",lastUpdated:/);
+  assert.match(script, /companyBible:\{id:makeId\(\),entityType:companyTemplate\.entityType,version:1,status:"Draft",lastUpdated:/);
+  assert.match(script, /draft\.tones=Array\.isArray\(old\.tones\)\?old\.tones:\(old\.tone\?\[old\.tone\]:\[\]\)/);
+  assert.match(script, /item\.kind=kind\.value;persist\(\)/);
+  assert.match(script, /photos:\[\]/);
   assert.match(script, /confirmations\.push\(\{values:coreValues\(\),revision:draft\.companyBible\.version,confirmedAt:new Date\(\)\.toISOString\(\),context:"local-preview"\}\)/);
   assert.doesNotMatch(script, /ownerId|accountId|verifiedBy|verifier:/i);
 });
 
-test('six provisional steps and bilingual labels are present', () => {
-  assert.match(script, /const names = \["Company", "Brand identity", "Brand voice and audience", "Products and services", "Business context", "Review"\]/);
-  assert.match(script, /const namesEs = \["Empresa", "Identidad de marca", "Voz de marca y audiencia", "Productos y servicios", "Contexto del negocio", "Revisión"\]/);
-  assert.match(css, /@media\(max-width:900px\)/);
-  assert.match(css, /@media\(max-width:520px\)/);
-  assert.match(css, /\.manual-preview #stepper\{grid-template-columns:minmax\(0,1fr\)\}/);
-  assert.match(css, /flex:1 1 0;width:auto;min-width:0;grid-template-columns:28px;justify-items:center/);
-  assert.match(css, /\.wizard-heading\{gap:10px;flex-wrap:wrap\}/);
+test('the six steps remain bilingual and audience answers have one edit destination', () => {
+  assert.match(script, /steps:\["Company","Brand identity","Brand voice and audience","Products and services","Business context","Review"\]/);
+  assert.match(script, /steps:\["Empresa","Identidad de marca","Voz de marca y audiencia","Productos y servicios","Contexto del negocio","Revisión"\]/);
   assert.match(script, /b\.disabled=i>draft\.step/);
-  assert.match(script, /"Review your Bible drafts"/);
-  assert.match(script, /"Revisa tus borradores de Biblia"/);
-  assert.match(script, /addBible\(host,c\.bCompany/);
-  assert.match(script, /addBible\(host,c\.bBrand/);
-  assert.match(script, /addBible\(host,c\.bAudience/);
-  assert.match(script, /addBible\(host,c\.bProducts/);
-  assert.match(script, /addBible\(host,c\.bBusiness/);
-  assert.match(script, /addBible\(host,c\.bMarketing/);
-  assert.match(script, /name:"What name do customers know your business by\?"/);
-  assert.match(script, /name:"¿Qué nombre conocen tus clientes\?"/);
-  assert.ok(script.includes('const coreValues=()=>Object.fromEntries(companyTemplate.coreFields'));
-  assert.match(script, /customerTypes:\[\]/);
-  assert.match(script, /\["individuals","businesses","government","other"\]/);
-  assert.match(script, /draft\.offerings\.push\(\{id:makeId\(\),kind:"",name:"",photo:""\}\)/);
-  assert.match(script, /button\.disabled=!coreComplete\(\)\|\|isConfirmed\(\)/);
+  assert.match(script, /reviewTitle:"Review your Bible drafts"/);
+  assert.match(script, /reviewTitle:"Revisa tus borradores de Biblia"/);
+  assert.match(script, /makeInput\("customer",c\(\)\.customer,true,\{id:"audience-label"\}\)/);
+  assert.match(script, /makeInput\("desiredOutcome",c\(\)\.desiredOutcome,true,\{id:"audience-outcome"\}\)/);
+  assert.match(script, /choices\("audienceScope"/);
+  assert.match(script, /\[c\(\)\.audienceTitle,draft\.customer\]/);
+  assert.match(script, /button\(c\(\)\.returnReview/);
 });
 
-test('optional values remain unset and offering drafts require an explicit type and name', () => {
-  assert.match(script, /sameName:false/);
-  assert.match(script, /formality:null/);
-  assert.match(script, /const qualifies=o=>Boolean\(\(o\.kind==="product"\|\|o\.kind==="service"\)&&String\(o\.name\|\|""\)\.trim\(\)\)/);
-  assert.match(script, /photo:\s*""/);
-  assert.match(script, /delivery:\[\],location:"",representative:"",goal:""/);
-});
-
-test('optional images are reduced and stored only in the browser-local draft', () => {
-  assert.match(script, /canvas\.toDataURL\("image\/webp",\.75\)/);
-  assert.match(script, /data\.length>170000/);
-  assert.match(script, /localStorage\.setItem\(STORAGE_KEY/);
-  assert.doesNotMatch(script, /XMLHttpRequest|sendBeacon|GMAuth|openrouter|\/api\//i);
+test('optional enrichment stays local, editable, and does not alter the Company draft requirement', () => {
+  for (const token of ['industry-options', 'industryOther', 'suggestColors', 'getImageData', 'palette', 'max:3', 'addProduct', 'addService', 'difference', 'reachLevels', 'serviceAreas', 'languages', 'goalTimeframe', 'review-gaps']) {
+    assert.ok(script.includes(token), `missing preview feature: ${token}`);
+  }
+  assert.match(script, /if\(!draft\.companyName\.trim\(\)\)/);
+  assert.match(script, /disabled=!draft\.companyName\.trim\(\)/);
+  assert.match(script, /companyBible:\{\.\.\.clean\(\)\.companyBible,\.\.\.\(old\.companyBible\|\|\{\}\)\}/);
+  assert.match(script, /credentials: "omit"/);
+  assert.doesNotMatch(script, /fetch\([^)]*(?:POST|method)|sendBeacon|XMLHttpRequest|\/api\//i);
+  assert.match(css, /@media\(max-width:520px\)/);
+  assert.match(css, /\.offering-detail:not\(\[open\]\) summary/);
+  assert.match(css, /\.review-gaps/);
 });

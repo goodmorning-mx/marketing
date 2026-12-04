@@ -49,6 +49,24 @@ test('Company save accepts only a name while explicit confirmation keeps four co
   assert.match(html, /id="clear-draft"/);
 });
 
+test('additional company details are bilingual, optional, saved, and reviewed', () => {
+  const companyStep = script.slice(script.indexOf('function renderCompany('), script.indexOf('function colorHex('));
+  for (const field of [
+    ['yearEstablished', 'Year established', 'Año de fundación', '#year-established'],
+    ['founders', 'Founder(s)', 'Fundador(es)', '#company-founders'],
+    ['employeeCount', 'Number of employees', 'Número de empleados', '#employee-count'],
+    ['website', 'Website', 'Sitio web', '#company-website']
+  ]) {
+    const [key, en, es, selector] = field;
+    assert.match(script, new RegExp(`${key}:""`));
+    assert.ok(script.includes(`${key}:"${en}"`), `missing English label for ${key}`);
+    assert.ok(script.includes(`${key}:"${es}"`), `missing Spanish label for ${key}`);
+    assert.ok(companyStep.includes(`input("${key}"`), `${key} is rendered in Company details`);
+    assert.ok(script.includes(`[c().${key},draft.${key}]`), `${key} appears in Company review`);
+    assert.ok(script.includes(`[c().${key},"${selector}"]`), `${key} can be edited from optional gaps`);
+  }
+});
+
 test('six bilingual steps keep brand, audience, offerings, and context separate', () => {
   assert.match(script, /steps:\["Company","Brand","Audience","Products and services","Business context","Review"\]/);
   assert.match(script, /steps:\["Empresa","Marca","Audiencia","Productos y servicios","Contexto del negocio","Revisión"\]/);

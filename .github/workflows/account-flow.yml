@@ -45,6 +45,8 @@ jobs:
         run: node --test frontend/tests/account-dev-enrollment.test.cjs
       - name: Test anonymous manual onboarding preview boundary and storage
         run: node --test frontend/tests/onboarding-preview.test.cjs
+      - name: Validate DEV architecture evidence
+        run: node --test frontend/tests/architecture.test.cjs
       - name: Check Brand Brief scripts
         run: node --check frontend/workspace/brand-brief-flow.js && node --check frontend/workspace/workspace.js
       - name: Check scheduling and connection scripts
@@ -76,6 +78,11 @@ jobs:
             sleep 1
           done
           docker exec goodmarketing-frontend-ci nginx -t
+          for asset in "" data.json viewer.js topology.js viewer.css revision.json; do
+            url="http://127.0.0.1:8080/dev/architecture/$asset"
+            curl --fail --silent -H 'Host: dev.marketing.goodmorning.mx' "$url" >/dev/null
+            test "$(curl --silent -o /dev/null -w '%{http_code}' -H 'Host: marketing.goodmorning.mx' "$url")" = 404
+          done
           curl --fail --silent http://127.0.0.1:8080/health | grep -q '^ok$'
           curl --fail --silent http://127.0.0.1:8080/onboarding-preview/ | grep -q 'id="start-manual"'
           curl --fail --silent http://127.0.0.1:8080/onboarding-preview/ | grep -q 'Set up with AI'

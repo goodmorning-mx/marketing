@@ -1,0 +1,1062 @@
+{
+  "schemaVersion": 1,
+  "snapshot": {
+    "marketing": {
+      "repository": "goodmorning-mx/marketing",
+      "revision": "40799868bef4bfee0e533ea8dd733b917481415d"
+    },
+    "factory": {
+      "repository": "goodmorning-mx/goodmorning-factory",
+      "revision": "ae9571fdb13b7f57072506122f8ef24f82cdb706"
+    },
+    "sharedModules": {
+      "gm-auth": "138d66cb44a94781e0d38d8afd1be2dbf718c294",
+      "gm-mcp": "698fb12ae9dfb691e451d12300a3177551afc9a1"
+    }
+  },
+  "groups": [
+    {
+      "id": "workspace_ui",
+      "label": "Workspace UI",
+      "owner": "Marketing frontend"
+    },
+    {
+      "id": "api",
+      "label": "Marketing API",
+      "owner": "Marketing backend"
+    },
+    {
+      "id": "storage",
+      "label": "Data storage",
+      "owner": "Marketing backend and browser"
+    },
+    {
+      "id": "workers",
+      "label": "Background workers",
+      "owner": "Marketing backend operations"
+    },
+    {
+      "id": "shared_modules",
+      "label": "Shared GoodMorning.mx modules",
+      "owner": "GoodMorning shared-module repositories"
+    },
+    {
+      "id": "factory_infrastructure",
+      "label": "Factory infrastructure",
+      "owner": "GoodMorning Factory catalog"
+    },
+    {
+      "id": "external_providers",
+      "label": "External providers",
+      "owner": "Meta and connected social platforms"
+    }
+  ],
+  "evidenceStatuses": {
+    "source-confirmed": "Marketing source at the pinned revision directly implements or calls this relationship.",
+    "implementation-confirmed": "Shared-module source at the pinned module revision implements this behavior.",
+    "declared-config": "Factory product manifest declares this resource or binding; it does not prove live state.",
+    "catalog-confirmed": "Factory registry lists the module; it does not establish a Marketing dependency.",
+    "external-boundary": "Marketing source calls or identifies an external provider boundary; no provider outcome is asserted.",
+    "not-established": "The checked-in sources do not establish this deployment or runtime fact."
+  },
+  "nodes": [
+    {
+      "id": "login_ui",
+      "group": "workspace_ui",
+      "label": "Sign-in page",
+      "purpose": "Collects credentials, chooses a workspace when needed, and sends the browser to the authenticated workspace after sign-in.",
+      "owner": "Marketing frontend",
+      "evidenceStatus": "source-confirmed",
+      "sources": [
+        {
+          "label": "Login submission and session calls",
+          "url": "https://github.com/goodmorning-mx/marketing/blob/40799868bef4bfee0e533ea8dd733b917481415d/frontend/login.js#L29-L63"
+        }
+      ]
+    },
+    {
+      "id": "workspace_ui",
+      "group": "workspace_ui",
+      "label": "Authenticated workspace",
+      "purpose": "Loads the signed-in identity and workspace profile, then exposes authenticated workspace actions through GMAuth.request.",
+      "owner": "Marketing frontend",
+      "evidenceStatus": "source-confirmed",
+      "sources": [
+        {
+          "label": "Workspace boot and authenticated request wrapper",
+          "url": "https://github.com/goodmorning-mx/marketing/blob/40799868bef4bfee0e533ea8dd733b917481415d/frontend/auth.js#L8-L48"
+        }
+      ]
+    },
+    {
+      "id": "manual_preview_ui",
+      "group": "workspace_ui",
+      "label": "Signed-out preview",
+      "purpose": "Standalone local onboarding preview; its own copy says its draft stays in this browser and it does not create an account or contact an AI provider.",
+      "owner": "Marketing frontend",
+      "evidenceStatus": "source-confirmed",
+      "sources": [
+        {
+          "label": "Preview setup and local-only notice",
+          "url": "https://github.com/goodmorning-mx/marketing/blob/40799868bef4bfee0e533ea8dd733b917481415d/frontend/onboarding-preview/preview.js#L1-L8"
+        },
+        {
+          "label": "Preview copy and local-only boundary",
+          "url": "https://github.com/goodmorning-mx/marketing/blob/40799868bef4bfee0e533ea8dd733b917481415d/frontend/onboarding-preview/preview.js#L15-L22"
+        }
+      ]
+    },
+    {
+      "id": "delivery_ui",
+      "group": "workspace_ui",
+      "label": "Delivery scheduler",
+      "purpose": "Schedules an already approved content item for selected channels and displays the API response; it sends an idempotency key and content validator.",
+      "owner": "Marketing frontend",
+      "evidenceStatus": "source-confirmed",
+      "sources": [
+        {
+          "label": "Approved-item checks and scheduling request",
+          "url": "https://github.com/goodmorning-mx/marketing/blob/40799868bef4bfee0e533ea8dd733b917481415d/frontend/workspace/deliveries.js#L195-L230"
+        }
+      ]
+    },
+    {
+      "id": "marketing_api",
+      "group": "api",
+      "label": "Workspace API",
+      "purpose": "Serves workspace data and authenticated operations, including campaign content, approval, media, and scheduled delivery routes.",
+      "owner": "Marketing backend",
+      "evidenceStatus": "source-confirmed",
+      "sources": [
+        {
+          "label": "Registered API routers",
+          "url": "https://github.com/goodmorning-mx/marketing/blob/40799868bef4bfee0e533ea8dd733b917481415d/backend/app/main.py#L58-L62"
+        },
+        {
+          "label": "Workspace delivery endpoints",
+          "url": "https://github.com/goodmorning-mx/marketing/blob/40799868bef4bfee0e533ea8dd733b917481415d/backend/app/publish_routes.py#L32-L55"
+        },
+        {
+          "label": "Campaign content, approval, and media routes",
+          "url": "https://github.com/goodmorning-mx/marketing/blob/40799868bef4bfee0e533ea8dd733b917481415d/backend/app/main.py#L1312-L1330"
+        },
+        {
+          "label": "Content approval and upload routes",
+          "url": "https://github.com/goodmorning-mx/marketing/blob/40799868bef4bfee0e533ea8dd733b917481415d/backend/app/main.py#L1445-L1481"
+        }
+      ]
+    },
+    {
+      "id": "tools_api",
+      "group": "api",
+      "label": "Tools API",
+      "purpose": "Lists and invokes Marketing tools, deriving the gm-mcp request context from verified identity and workspace permissions. No workspace UI call site is established in this repository snapshot.",
+      "owner": "Marketing backend with gm-mcp",
+      "evidenceStatus": "source-confirmed",
+      "reuse": {
+        "mode": "embedded",
+        "sharedModule": "gm-mcp",
+        "manifestDeclared": false,
+        "registryCandidateVersion": "0.3.2",
+        "marketingPinRevision": "698fb12ae9dfb691e451d12300a3177551afc9a1"
+      },
+      "sources": [
+        {
+          "label": "gm-mcp imports and tool registry wiring",
+          "url": "https://github.com/goodmorning-mx/marketing/blob/40799868bef4bfee0e533ea8dd733b917481415d/backend/app/adapters.py#L14-L20"
+        },
+        {
+          "label": "Verified identity to tool request context",
+          "url": "https://github.com/goodmorning-mx/marketing/blob/40799868bef4bfee0e533ea8dd733b917481415d/backend/app/adapters.py#L103-L130"
+        },
+        {
+          "label": "Tool routes",
+          "url": "https://github.com/goodmorning-mx/marketing/blob/40799868bef4bfee0e533ea8dd733b917481415d/backend/app/adapters.py#L162-L180"
+        },
+        {
+          "label": "gm-mcp registry and confirmation behavior",
+          "url": "https://github.com/goodmorning-mx/gm-mcp/blob/698fb12ae9dfb691e451d12300a3177551afc9a1/gm_mcp/registry.py#L51-L83"
+        }
+      ]
+    },
+    {
+      "id": "postgres_data",
+      "group": "storage",
+      "label": "Workspace PostgreSQL",
+      "purpose": "Stores Marketing workspace entities, approved content, connections, and scheduled delivery jobs; auth metadata uses the same configured database connection.",
+      "owner": "Marketing backend and configured PostgreSQL resource",
+      "evidenceStatus": "source-confirmed",
+      "sources": [
+        {
+          "label": "Database engine from DATABASE_URL",
+          "url": "https://github.com/goodmorning-mx/marketing/blob/40799868bef4bfee0e533ea8dd733b917481415d/backend/app/database.py#L8-L23"
+        },
+        {
+          "label": "Marketing workspace models",
+          "url": "https://github.com/goodmorning-mx/marketing/blob/40799868bef4bfee0e533ea8dd733b917481415d/backend/app/models.py#L11-L45"
+        },
+        {
+          "label": "Startup migration setup for gm-auth and Marketing tables",
+          "url": "https://github.com/goodmorning-mx/marketing/blob/40799868bef4bfee0e533ea8dd733b917481415d/backend/app/main.py#L246-L279"
+        }
+      ]
+    },
+    {
+      "id": "browser_preview_storage",
+      "group": "storage",
+      "label": "Browser local storage",
+      "purpose": "Persists standalone preview drafts in localStorage in this browser; it is separate from authenticated workspace persistence.",
+      "owner": "Browser / Marketing preview UI",
+      "evidenceStatus": "source-confirmed",
+      "sources": [
+        {
+          "label": "Preview localStorage load and save/clear",
+          "url": "https://github.com/goodmorning-mx/marketing/blob/40799868bef4bfee0e533ea8dd733b917481415d/frontend/onboarding-preview/preview.js#L2-L8"
+        },
+        {
+          "label": "Preview localStorage read and persist functions",
+          "url": "https://github.com/goodmorning-mx/marketing/blob/40799868bef4bfee0e533ea8dd733b917481415d/frontend/onboarding-preview/preview.js#L51-L77"
+        }
+      ]
+    },
+    {
+      "id": "session_cookies",
+      "group": "storage",
+      "label": "Session cookies",
+      "purpose": "Marketing sets secure, HTTP-only gm_access and gm_refresh cookies after successful customer login and clears them on logout.",
+      "owner": "Marketing backend / browser cookie jar",
+      "evidenceStatus": "source-confirmed",
+      "sources": [
+        {
+          "label": "Session cookie creation",
+          "url": "https://github.com/goodmorning-mx/marketing/blob/40799868bef4bfee0e533ea8dd733b917481415d/backend/app/main.py#L183-L187"
+        },
+        {
+          "label": "Session cookie clearing",
+          "url": "https://github.com/goodmorning-mx/marketing/blob/40799868bef4bfee0e533ea8dd733b917481415d/backend/app/main.py#L190-L195"
+        }
+      ]
+    },
+    {
+      "id": "delivery_worker",
+      "group": "workers",
+      "label": "Publishing worker",
+      "purpose": "A separate process claims due jobs and calls Meta. Factory declares only the frontend and API applications. Whether a DEV worker is running is unknown.",
+      "owner": "Marketing backend operations",
+      "evidenceStatus": "source-confirmed",
+      "deploymentBinding": "not-declared-in-factory-product-manifest",
+      "servingRevision": "unknown",
+      "sources": [
+        {
+          "label": "Worker is a separate executable and requires explicit publishing configuration",
+          "url": "https://github.com/goodmorning-mx/marketing/blob/40799868bef4bfee0e533ea8dd733b917481415d/backend/app/publish_worker.py#L1-L51"
+        },
+        {
+          "label": "Worker claims jobs and executes delivery steps",
+          "url": "https://github.com/goodmorning-mx/marketing/blob/40799868bef4bfee0e533ea8dd733b917481415d/backend/app/publish_worker.py#L164-L199"
+        },
+        {
+          "label": "Worker process loop",
+          "url": "https://github.com/goodmorning-mx/marketing/blob/40799868bef4bfee0e533ea8dd733b917481415d/backend/app/publish_worker.py#L357-L385"
+        },
+        {
+          "label": "Factory application list contains API and frontend; no worker application",
+          "url": "https://github.com/goodmorning-mx/goodmorning-factory/blob/ae9571fdb13b7f57072506122f8ef24f82cdb706/products/marketing.json#L8-L63"
+        }
+      ]
+    },
+    {
+      "id": "gm_auth_module",
+      "group": "shared_modules",
+      "label": "gm-auth",
+      "purpose": "Marketing pins gm-auth 0.1.5 and imports its AuthService to verify credentials. Factory also declares this exact revision for Marketing.",
+      "owner": "GoodMorning.mx · gm-auth maintainers",
+      "evidenceStatus": "implementation-confirmed",
+      "reuse": {
+        "mode": "embedded",
+        "marketingDirectPin": "138d66cb44a94781e0d38d8afd1be2dbf718c294",
+        "factoryManifestVersion": "0.1.5",
+        "factoryManifestCommit": "138d66cb44a94781e0d38d8afd1be2dbf718c294"
+      },
+      "sources": [
+        {
+          "label": "Marketing dependency pin",
+          "url": "https://github.com/goodmorning-mx/marketing/blob/40799868bef4bfee0e533ea8dd733b917481415d/backend/requirements.txt#L10-L11"
+        },
+        {
+          "label": "Factory Marketing gm-auth manifest declaration",
+          "url": "https://github.com/goodmorning-mx/goodmorning-factory/blob/ae9571fdb13b7f57072506122f8ef24f82cdb706/products/marketing.json#L85-L121"
+        },
+        {
+          "label": "Shared auth router implementation",
+          "url": "https://github.com/goodmorning-mx/gm-auth/blob/138d66cb44a94781e0d38d8afd1be2dbf718c294/gm_auth/router.py#L34-L57"
+        },
+        {
+          "label": "Marketing imports AuthService",
+          "url": "https://github.com/goodmorning-mx/marketing/blob/40799868bef4bfee0e533ea8dd733b917481415d/backend/app/main.py#L42-L43"
+        },
+        {
+          "label": "Marketing calls the shared service",
+          "url": "https://github.com/goodmorning-mx/marketing/blob/40799868bef4bfee0e533ea8dd733b917481415d/backend/app/main.py#L488-L497"
+        },
+        {
+          "label": "Marketing locks the user row and delegates login to gm-auth",
+          "url": "https://github.com/goodmorning-mx/marketing/blob/40799868bef4bfee0e533ea8dd733b917481415d/backend/app/self_service.py#L279-L283"
+        },
+        {
+          "label": "Factory catalogs the shared auth module",
+          "url": "https://github.com/goodmorning-mx/goodmorning-factory/blob/ae9571fdb13b7f57072506122f8ef24f82cdb706/modules/registry.json#L4-L60"
+        }
+      ]
+    },
+    {
+      "id": "gm_mcp_module",
+      "group": "shared_modules",
+      "label": "gm-mcp",
+      "purpose": "Marketing pins and imports the shared Python tool registry. It maps workspace permissions to gm-mcp capabilities before dispatching tool calls. Factory lists a different catalog revision and declares no gm-mcp module for Marketing.",
+      "owner": "GoodMorning.mx · gm-mcp maintainers",
+      "evidenceStatus": "implementation-confirmed",
+      "reuse": {
+        "mode": "embedded",
+        "marketingDirectPin": "698fb12ae9dfb691e451d12300a3177551afc9a1",
+        "factoryRegistryCandidateVersion": "0.3.2",
+        "factoryRegistryCandidateCommit": "631dee26fc057d10a4cc09ff8f3f89dfaa8a08bc",
+        "factoryManifestDeclared": false,
+        "versionOrRevisionMismatch": true
+      },
+      "sources": [
+        {
+          "label": "Marketing dependency pin",
+          "url": "https://github.com/goodmorning-mx/marketing/blob/40799868bef4bfee0e533ea8dd733b917481415d/backend/requirements.txt#L10-L11"
+        },
+        {
+          "label": "Marketing manifest module list declares gm-auth only",
+          "url": "https://github.com/goodmorning-mx/goodmorning-factory/blob/ae9571fdb13b7f57072506122f8ef24f82cdb706/products/marketing.json#L85-L121"
+        },
+        {
+          "label": "Factory catalog gm-mcp candidate",
+          "url": "https://github.com/goodmorning-mx/goodmorning-factory/blob/ae9571fdb13b7f57072506122f8ef24f82cdb706/modules/registry.json#L118-L181"
+        },
+        {
+          "label": "Shared gm-mcp registry implementation",
+          "url": "https://github.com/goodmorning-mx/gm-mcp/blob/698fb12ae9dfb691e451d12300a3177551afc9a1/gm_mcp/registry.py#L51-L83"
+        },
+        {
+          "label": "Shared gm-mcp permission context",
+          "url": "https://github.com/goodmorning-mx/gm-mcp/blob/698fb12ae9dfb691e451d12300a3177551afc9a1/gm_mcp/context.py#L6-L18"
+        },
+        {
+          "label": "Marketing imports and constructs the registry",
+          "url": "https://github.com/goodmorning-mx/marketing/blob/40799868bef4bfee0e533ea8dd733b917481415d/backend/app/tool_registry.py#L1-L10"
+        },
+        {
+          "label": "Marketing invokes the registry",
+          "url": "https://github.com/goodmorning-mx/marketing/blob/40799868bef4bfee0e533ea8dd733b917481415d/backend/app/adapters.py#L162-L188"
+        }
+      ]
+    },
+    {
+      "id": "gm_agent_catalog",
+      "group": "shared_modules",
+      "label": "gm-agent",
+      "purpose": "A separate module in Factory's catalog; no Marketing direct pin, source import, or product-manifest declaration is established in this snapshot.",
+      "owner": "goodmorning-mx/gm-agent",
+      "evidenceStatus": "catalog-confirmed",
+      "reuse": {
+        "mode": "catalog-only",
+        "activeMarketingConsumer": false
+      },
+      "sources": [
+        {
+          "label": "Factory registry module and release candidates",
+          "url": "https://github.com/goodmorning-mx/goodmorning-factory/blob/ae9571fdb13b7f57072506122f8ef24f82cdb706/modules/registry.json#L63-L115"
+        },
+        {
+          "label": "Marketing direct dependency list",
+          "url": "https://github.com/goodmorning-mx/marketing/blob/40799868bef4bfee0e533ea8dd733b917481415d/backend/requirements.txt#L1-L11"
+        }
+      ]
+    },
+    {
+      "id": "gm_billing_catalog",
+      "group": "shared_modules",
+      "label": "gm-billing",
+      "purpose": "A separate billing module in Factory's catalog; no Marketing direct pin, source import, or product-manifest declaration is established in this snapshot.",
+      "owner": "goodmorning-mx/gm-billing",
+      "evidenceStatus": "catalog-confirmed",
+      "reuse": {
+        "mode": "catalog-only",
+        "activeMarketingConsumer": false
+      },
+      "sources": [
+        {
+          "label": "Factory registry module and release candidates",
+          "url": "https://github.com/goodmorning-mx/goodmorning-factory/blob/ae9571fdb13b7f57072506122f8ef24f82cdb706/modules/registry.json#L184-L225"
+        },
+        {
+          "label": "Marketing direct dependency list",
+          "url": "https://github.com/goodmorning-mx/marketing/blob/40799868bef4bfee0e533ea8dd733b917481415d/backend/requirements.txt#L1-L11"
+        }
+      ]
+    },
+    {
+      "id": "gm_payments_catalog",
+      "group": "shared_modules",
+      "label": "gm-payments",
+      "purpose": "A separate payments module in Factory's catalog; no Marketing direct pin, source import, or product-manifest declaration is established in this snapshot.",
+      "owner": "goodmorning-mx/gm-payments",
+      "evidenceStatus": "catalog-confirmed",
+      "reuse": {
+        "mode": "catalog-only",
+        "activeMarketingConsumer": false
+      },
+      "sources": [
+        {
+          "label": "Factory registry module and release metadata",
+          "url": "https://github.com/goodmorning-mx/goodmorning-factory/blob/ae9571fdb13b7f57072506122f8ef24f82cdb706/modules/registry.json#L267-L330"
+        },
+        {
+          "label": "Marketing direct dependency list",
+          "url": "https://github.com/goodmorning-mx/marketing/blob/40799868bef4bfee0e533ea8dd733b917481415d/backend/requirements.txt#L1-L11"
+        }
+      ]
+    },
+    {
+      "id": "factory_frontend",
+      "group": "factory_infrastructure",
+      "label": "Frontend deployment",
+      "purpose": "Factory declares which Marketing directory to build, where to serve it, and how the frontend reaches the API.",
+      "owner": "GoodMorning Factory",
+      "evidenceStatus": "declared-config",
+      "servingRevision": "unknown",
+      "sources": [
+        {
+          "label": "Factory Marketing frontend app configuration",
+          "url": "https://github.com/goodmorning-mx/goodmorning-factory/blob/ae9571fdb13b7f57072506122f8ef24f82cdb706/products/marketing.json#L47-L62"
+        }
+      ]
+    },
+    {
+      "id": "factory_api",
+      "group": "factory_infrastructure",
+      "label": "API deployment",
+      "purpose": "Factory declares the Marketing API container, its health check and its connection to PostgreSQL. The serving API revision is unknown.",
+      "owner": "GoodMorning Factory",
+      "evidenceStatus": "declared-config",
+      "servingRevision": "unknown",
+      "sources": [
+        {
+          "label": "Factory Marketing API application configuration",
+          "url": "https://github.com/goodmorning-mx/goodmorning-factory/blob/ae9571fdb13b7f57072506122f8ef24f82cdb706/products/marketing.json#L8-L45"
+        }
+      ]
+    },
+    {
+      "id": "factory_postgres",
+      "group": "factory_infrastructure",
+      "label": "PostgreSQL resource",
+      "purpose": "Factory declares a private PostgreSQL 16 database and enables backups. Its live health is unknown.",
+      "owner": "GoodMorning Factory",
+      "evidenceStatus": "declared-config",
+      "servingRevision": "unknown",
+      "sources": [
+        {
+          "label": "Factory Marketing database and Redis configuration",
+          "url": "https://github.com/goodmorning-mx/goodmorning-factory/blob/ae9571fdb13b7f57072506122f8ef24f82cdb706/products/marketing.json#L64-L74"
+        },
+        {
+          "label": "Factory configured backup schedule and retention",
+          "url": "https://github.com/goodmorning-mx/goodmorning-factory/blob/ae9571fdb13b7f57072506122f8ef24f82cdb706/products/marketing.json#L75-L84"
+        }
+      ]
+    },
+    {
+      "id": "meta_graph",
+      "group": "external_providers",
+      "label": "Meta Graph API",
+      "purpose": "External Facebook and Instagram authorization and delivery boundary called by backend code; no provider runtime outcome is asserted.",
+      "owner": "Meta",
+      "evidenceStatus": "external-boundary",
+      "sources": [
+        {
+          "label": "Provider hosts and Graph version",
+          "url": "https://github.com/goodmorning-mx/marketing/blob/40799868bef4bfee0e533ea8dd733b917481415d/backend/app/meta_delivery.py#L1-L16"
+        },
+        {
+          "label": "Facebook delivery and Instagram media workflow calls",
+          "url": "https://github.com/goodmorning-mx/marketing/blob/40799868bef4bfee0e533ea8dd733b917481415d/backend/app/meta_delivery.py#L106-L143"
+        }
+      ]
+    },
+    {
+      "id": "social_destinations",
+      "group": "external_providers",
+      "label": "Facebook or Instagram account",
+      "purpose": "A selected provider-side destination/account addressed by the delivery job. This snapshot does not establish provider success or a live destination.",
+      "owner": "Customer-selected social platform account",
+      "evidenceStatus": "external-boundary",
+      "sources": [
+        {
+          "label": "Delivery uses the configured destination ID",
+          "url": "https://github.com/goodmorning-mx/marketing/blob/40799868bef4bfee0e533ea8dd733b917481415d/backend/app/meta_delivery.py#L106-L143"
+        }
+      ]
+    },
+    {
+      "id": "customer_session_api",
+      "group": "api",
+      "label": "Customer sessions",
+      "purpose": "Verifies credentials through the shared auth service and sets the browser session cookies for workspace sign-in.",
+      "owner": "Marketing backend with gm-auth",
+      "evidenceStatus": "source-confirmed",
+      "reuse": {
+        "sharedModule": "gm-auth",
+        "operation": "AuthService.login"
+      },
+      "sources": [
+        {
+          "label": "customer_login calls service.login then sets session",
+          "url": "https://github.com/goodmorning-mx/marketing/blob/40799868bef4bfee0e533ea8dd733b917481415d/backend/app/main.py#L488-L497"
+        },
+        {
+          "label": "set_session cookie behavior",
+          "url": "https://github.com/goodmorning-mx/marketing/blob/40799868bef4bfee0e533ea8dd733b917481415d/backend/app/main.py#L183-L187"
+        },
+        {
+          "label": "Shared AuthService.login implementation",
+          "url": "https://github.com/goodmorning-mx/gm-auth/blob/138d66cb44a94781e0d38d8afd1be2dbf718c294/gm_auth/service.py#L67-L88"
+        }
+      ]
+    },
+    {
+      "id": "offerings_ui",
+      "group": "workspace_ui",
+      "label": "Authenticated offering editor",
+      "purpose": "Edits company onboarding offerings inside the owner-only workspace setup flow and flushes draft changes to the authenticated API.",
+      "owner": "Marketing frontend",
+      "evidenceStatus": "source-confirmed",
+      "sources": [
+        {
+          "label": "Workspace navigation to company setup",
+          "url": "https://github.com/goodmorning-mx/marketing/blob/40799868bef4bfee0e533ea8dd733b917481415d/frontend/workspace/index.html#L21"
+        },
+        {
+          "label": "Onboarding UI uses workspace onboarding API",
+          "url": "https://github.com/goodmorning-mx/marketing/blob/40799868bef4bfee0e533ea8dd733b917481415d/frontend/workspace/onboarding/setup.js#L1-L23"
+        },
+        {
+          "label": "Offering editor",
+          "url": "https://github.com/goodmorning-mx/marketing/blob/40799868bef4bfee0e533ea8dd733b917481415d/frontend/workspace/onboarding/setup.js#L266-L296"
+        },
+        {
+          "label": "Owner gate",
+          "url": "https://github.com/goodmorning-mx/marketing/blob/40799868bef4bfee0e533ea8dd733b917481415d/frontend/workspace/onboarding/setup.js#L557-L585"
+        },
+        {
+          "label": "Debounced flush sends revisioned PUT",
+          "url": "https://github.com/goodmorning-mx/marketing/blob/40799868bef4bfee0e533ea8dd733b917481415d/frontend/workspace/onboarding/setup.js#L54-L110"
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "workspace_calls_marketing_api",
+      "source": "workspace_ui",
+      "target": "marketing_api",
+      "verb": "calls workspace routes",
+      "purpose": "Authenticated workspace UI actions use GMAuth.request, which sends credentialed requests to the API.",
+      "owner": "Marketing frontend",
+      "evidenceStatus": "source-confirmed",
+      "sources": [
+        {
+          "label": "Authenticated credentialed request wrapper",
+          "url": "https://github.com/goodmorning-mx/marketing/blob/40799868bef4bfee0e533ea8dd733b917481415d/frontend/auth.js#L8-L10"
+        },
+        {
+          "label": "Workspace client request wiring",
+          "url": "https://github.com/goodmorning-mx/marketing/blob/40799868bef4bfee0e533ea8dd733b917481415d/frontend/auth.js#L32-L48"
+        }
+      ]
+    },
+    {
+      "id": "marketing_api_persists",
+      "source": "marketing_api",
+      "target": "postgres_data",
+      "verb": "reads and writes records",
+      "purpose": "Marketing API handlers use the shared database engine and models for persistent workspace data.",
+      "owner": "Marketing backend",
+      "evidenceStatus": "source-confirmed",
+      "sources": [
+        {
+          "label": "Database engine and session factory",
+          "url": "https://github.com/goodmorning-mx/marketing/blob/40799868bef4bfee0e533ea8dd733b917481415d/backend/app/database.py#L8-L23"
+        },
+        {
+          "label": "Workspace database models",
+          "url": "https://github.com/goodmorning-mx/marketing/blob/40799868bef4bfee0e533ea8dd733b917481415d/backend/app/models.py#L11-L45"
+        }
+      ]
+    },
+    {
+      "id": "preview_saves_locally",
+      "source": "manual_preview_ui",
+      "target": "browser_preview_storage",
+      "verb": "writes the local draft",
+      "purpose": "The preview reads, writes, and clears its own localStorage key in the current browser.",
+      "owner": "Marketing frontend and browser",
+      "evidenceStatus": "source-confirmed",
+      "sources": [
+        {
+          "label": "Preview localStorage functions",
+          "url": "https://github.com/goodmorning-mx/marketing/blob/40799868bef4bfee0e533ea8dd733b917481415d/frontend/onboarding-preview/preview.js#L51-L77"
+        }
+      ]
+    },
+    {
+      "id": "tools_api_uses_gm_mcp",
+      "source": "tools_api",
+      "target": "gm_mcp_module",
+      "verb": "calls the pinned registry",
+      "purpose": "Marketing passes verified identity context to the shared tool registry; gm-mcp enforces permission and confirmation metadata at invocation.",
+      "owner": "Marketing backend and gm-mcp",
+      "evidenceStatus": "implementation-confirmed",
+      "sources": [
+        {
+          "label": "Marketing context and invocation",
+          "url": "https://github.com/goodmorning-mx/marketing/blob/40799868bef4bfee0e533ea8dd733b917481415d/backend/app/adapters.py#L162-L180"
+        },
+        {
+          "label": "gm-mcp permission and confirmation dispatch",
+          "url": "https://github.com/goodmorning-mx/gm-mcp/blob/698fb12ae9dfb691e451d12300a3177551afc9a1/gm_mcp/registry.py#L74-L83"
+        }
+      ]
+    },
+    {
+      "id": "delivery_ui_posts_schedule",
+      "source": "delivery_ui",
+      "target": "marketing_api",
+      "verb": "requests a delivery",
+      "purpose": "The interactive UI schedules delivery through the workspace content deliveries route using the content ETag and an idempotency key. The API checks publishing configuration before accepting the request.",
+      "owner": "Marketing frontend",
+      "evidenceStatus": "source-confirmed",
+      "sources": [
+        {
+          "label": "Workspace delivery request",
+          "url": "https://github.com/goodmorning-mx/marketing/blob/40799868bef4bfee0e533ea8dd733b917481415d/frontend/workspace/deliveries.js#L195-L230"
+        },
+        {
+          "label": "Matching API route",
+          "url": "https://github.com/goodmorning-mx/marketing/blob/40799868bef4bfee0e533ea8dd733b917481415d/backend/app/publish_routes.py#L40-L48"
+        }
+      ]
+    },
+    {
+      "id": "delivery_api_queues_job",
+      "source": "marketing_api",
+      "target": "postgres_data",
+      "verb": "queues delivery jobs",
+      "purpose": "Schedule validation inserts a scheduled job with connection, approval, destination, content revision, and request identity data.",
+      "owner": "Marketing backend",
+      "evidenceStatus": "source-confirmed",
+      "sources": [
+        {
+          "label": "Job creation and database insert",
+          "url": "https://github.com/goodmorning-mx/marketing/blob/40799868bef4bfee0e533ea8dd733b917481415d/backend/app/publish_jobs.py#L94-L142"
+        }
+      ]
+    },
+    {
+      "id": "worker_claims_jobs",
+      "source": "delivery_worker",
+      "target": "postgres_data",
+      "verb": "reads and updates due jobs",
+      "purpose": "The worker claims eligible work, records its phase before provider writes, and persists results through database sessions.",
+      "owner": "Marketing backend worker",
+      "evidenceStatus": "source-confirmed",
+      "sources": [
+        {
+          "label": "Worker claim and state update flow",
+          "url": "https://github.com/goodmorning-mx/marketing/blob/40799868bef4bfee0e533ea8dd733b917481415d/backend/app/publish_worker.py#L164-L199"
+        }
+      ]
+    },
+    {
+      "id": "worker_sends_provider",
+      "source": "delivery_worker",
+      "target": "meta_graph",
+      "verb": "calls publishing endpoints",
+      "purpose": "The worker sends eligible Facebook posts to the feed or photos endpoint. For Instagram, it creates a media container, checks its status, then requests publication. Worker execution and provider acceptance in DEV are unknown.",
+      "owner": "Marketing backend worker",
+      "evidenceStatus": "external-boundary",
+      "sources": [
+        {
+          "label": "Worker invokes provider operations",
+          "url": "https://github.com/goodmorning-mx/marketing/blob/40799868bef4bfee0e533ea8dd733b917481415d/backend/app/publish_worker.py#L277-L315"
+        },
+        {
+          "label": "Meta delivery implementation",
+          "url": "https://github.com/goodmorning-mx/marketing/blob/40799868bef4bfee0e533ea8dd733b917481415d/backend/app/meta_delivery.py#L106-L143"
+        }
+      ]
+    },
+    {
+      "id": "provider_targets_destination",
+      "source": "meta_graph",
+      "target": "social_destinations",
+      "verb": "addresses the selected account",
+      "purpose": "Provider API requests use the delivery job destination ID for the selected Facebook or Instagram account.",
+      "owner": "Meta and customer-selected social platform",
+      "evidenceStatus": "external-boundary",
+      "sources": [
+        {
+          "label": "Destination IDs in delivery requests",
+          "url": "https://github.com/goodmorning-mx/marketing/blob/40799868bef4bfee0e533ea8dd733b917481415d/backend/app/meta_delivery.py#L106-L143"
+        }
+      ]
+    },
+    {
+      "id": "login_to_customer_session",
+      "source": "login_ui",
+      "target": "customer_session_api",
+      "verb": "submits sign-in credentials",
+      "purpose": "The sign-in page lists memberships and then submits credentials to Marketing customer_login to create a session.",
+      "owner": "Marketing frontend and backend",
+      "evidenceStatus": "source-confirmed",
+      "sources": [
+        {
+          "label": "Login flow calls session login",
+          "url": "https://github.com/goodmorning-mx/marketing/blob/40799868bef4bfee0e533ea8dd733b917481415d/frontend/login.js#L39-L63"
+        },
+        {
+          "label": "Actual customer_login endpoint",
+          "url": "https://github.com/goodmorning-mx/marketing/blob/40799868bef4bfee0e533ea8dd733b917481415d/backend/app/main.py#L488-L497"
+        }
+      ]
+    },
+    {
+      "id": "customer_session_uses_gm_auth",
+      "source": "customer_session_api",
+      "target": "gm_auth_module",
+      "verb": "calls the pinned login service",
+      "purpose": "Marketing opens a database transaction and locks the user row. Its account service then calls the pinned gm-auth login implementation to verify the credentials and workspace membership.",
+      "owner": "Marketing backend and gm-auth",
+      "evidenceStatus": "source-confirmed",
+      "sources": [
+        {
+          "label": "Marketing customer_login service call",
+          "url": "https://github.com/goodmorning-mx/marketing/blob/40799868bef4bfee0e533ea8dd733b917481415d/backend/app/main.py#L488-L497"
+        },
+        {
+          "label": "Shared login implementation",
+          "url": "https://github.com/goodmorning-mx/gm-auth/blob/138d66cb44a94781e0d38d8afd1be2dbf718c294/gm_auth/service.py#L67-L88"
+        },
+        {
+          "label": "Marketing locks the user row and delegates login to gm-auth",
+          "url": "https://github.com/goodmorning-mx/marketing/blob/40799868bef4bfee0e533ea8dd733b917481415d/backend/app/self_service.py#L279-L283"
+        }
+      ]
+    },
+    {
+      "id": "customer_session_sets_cookies",
+      "source": "customer_session_api",
+      "target": "session_cookies",
+      "verb": "sets session cookies",
+      "purpose": "After successful credential verification, Marketing sets the HTTP-only session cookies returned to the browser.",
+      "owner": "Marketing backend",
+      "evidenceStatus": "source-confirmed",
+      "sources": [
+        {
+          "label": "Successful login sets session",
+          "url": "https://github.com/goodmorning-mx/marketing/blob/40799868bef4bfee0e533ea8dd733b917481415d/backend/app/main.py#L488-L497"
+        },
+        {
+          "label": "Cookie attributes",
+          "url": "https://github.com/goodmorning-mx/marketing/blob/40799868bef4bfee0e533ea8dd733b917481415d/backend/app/main.py#L183-L187"
+        }
+      ]
+    },
+    {
+      "id": "workspace_checks_session",
+      "source": "workspace_ui",
+      "target": "customer_session_api",
+      "verb": "checks the session",
+      "purpose": "The browser boot flow calls Marketing session identity and refresh endpoints before exposing the authenticated workspace.",
+      "owner": "Marketing frontend and backend",
+      "evidenceStatus": "source-confirmed",
+      "sources": [
+        {
+          "label": "Credentialed session requests and workspace boot",
+          "url": "https://github.com/goodmorning-mx/marketing/blob/40799868bef4bfee0e533ea8dd733b917481415d/frontend/auth.js#L8-L38"
+        },
+        {
+          "label": "Marketing session endpoints",
+          "url": "https://github.com/goodmorning-mx/marketing/blob/40799868bef4bfee0e533ea8dd733b917481415d/backend/app/main.py#L527-L550"
+        }
+      ]
+    },
+    {
+      "id": "onboarding_save_request",
+      "source": "offerings_ui",
+      "target": "marketing_api",
+      "verb": "calls PUT /workspace/onboarding",
+      "purpose": "The owner-only setup UI sends its onboarding draft and current revision to the workspace onboarding endpoint.",
+      "owner": "Marketing frontend",
+      "evidenceStatus": "source-confirmed",
+      "sources": [
+        {
+          "label": "Offering editor",
+          "url": "https://github.com/goodmorning-mx/marketing/blob/40799868bef4bfee0e533ea8dd733b917481415d/frontend/workspace/onboarding/setup.js#L266-L296"
+        },
+        {
+          "label": "Flush sends revisioned PUT",
+          "url": "https://github.com/goodmorning-mx/marketing/blob/40799868bef4bfee0e533ea8dd733b917481415d/frontend/workspace/onboarding/setup.js#L64-L99"
+        }
+      ]
+    },
+    {
+      "id": "onboarding_owner_gate",
+      "source": "marketing_api",
+      "target": "postgres_data",
+      "verb": "writes onboarding draft",
+      "purpose": "The API requires a workspace owner, validates the submitted draft, then writes its offerings array inside goodmarketing_company_onboarding.draft (JSONB). A revision check prevents overwriting a newer draft.",
+      "owner": "Marketing backend",
+      "evidenceStatus": "source-confirmed",
+      "sources": [
+        {
+          "label": "Owner gate and PUT endpoint",
+          "url": "https://github.com/goodmorning-mx/marketing/blob/40799868bef4bfee0e533ea8dd733b917481415d/backend/app/main.py#L1737-L1745"
+        },
+        {
+          "label": "Revision compare-and-swap offering draft persistence",
+          "url": "https://github.com/goodmorning-mx/marketing/blob/40799868bef4bfee0e533ea8dd733b917481415d/backend/app/onboarding.py#L139-L164"
+        }
+      ]
+    },
+    {
+      "id": "factory_deploys_workspace_ui",
+      "source": "factory_frontend",
+      "target": "workspace_ui",
+      "verb": "declares frontend deployment",
+      "purpose": "The Factory manifest names Marketing frontend as an application built from the frontend directory on the DEV domain; live revision remains unknown.",
+      "owner": "GoodMorning Factory",
+      "evidenceStatus": "declared-config",
+      "sources": [
+        {
+          "label": "Factory frontend app declaration",
+          "url": "https://github.com/goodmorning-mx/goodmorning-factory/blob/ae9571fdb13b7f57072506122f8ef24f82cdb706/products/marketing.json#L47-L62"
+        }
+      ]
+    },
+    {
+      "id": "factory_deploys_marketing_api",
+      "source": "factory_api",
+      "target": "marketing_api",
+      "verb": "declares API deployment",
+      "purpose": "The Factory manifest names Marketing API as an application built from the backend directory; live revision remains unknown.",
+      "owner": "GoodMorning Factory",
+      "evidenceStatus": "declared-config",
+      "sources": [
+        {
+          "label": "Factory API app declaration",
+          "url": "https://github.com/goodmorning-mx/goodmorning-factory/blob/ae9571fdb13b7f57072506122f8ef24f82cdb706/products/marketing.json#L8-L45"
+        }
+      ]
+    },
+    {
+      "id": "factory_binds_postgres",
+      "source": "factory_postgres",
+      "target": "postgres_data",
+      "verb": "provides database configuration",
+      "purpose": "Factory config declares a private PostgreSQL 16 resource and binds API DATABASE_URL to it; serving revision is unknown.",
+      "owner": "GoodMorning Factory",
+      "evidenceStatus": "declared-config",
+      "sources": [
+        {
+          "label": "Factory API DATABASE_URL binding",
+          "url": "https://github.com/goodmorning-mx/goodmorning-factory/blob/ae9571fdb13b7f57072506122f8ef24f82cdb706/products/marketing.json#L30-L43"
+        },
+        {
+          "label": "Factory PostgreSQL resource",
+          "url": "https://github.com/goodmorning-mx/goodmorning-factory/blob/ae9571fdb13b7f57072506122f8ef24f82cdb706/products/marketing.json#L64-L74"
+        }
+      ]
+    },
+    {
+      "id": "factory_declares_gm_auth",
+      "source": "factory_api",
+      "target": "gm_auth_module",
+      "verb": "declares embedded module",
+      "purpose": "The Marketing product manifest declares gm-auth 0.1.5 at the same source commit pinned by Marketing requirements.",
+      "owner": "GoodMorning.mx Factory",
+      "evidenceStatus": "declared-config",
+      "sources": [
+        {
+          "label": "Factory Marketing module declaration",
+          "url": "https://github.com/goodmorning-mx/goodmorning-factory/blob/ae9571fdb13b7f57072506122f8ef24f82cdb706/products/marketing.json#L85-L121"
+        },
+        {
+          "label": "Marketing gm-auth pin",
+          "url": "https://github.com/goodmorning-mx/marketing/blob/40799868bef4bfee0e533ea8dd733b917481415d/backend/requirements.txt#L10-L11"
+        }
+      ]
+    },
+    {
+      "id": "workspace_opens_offerings",
+      "source": "workspace_ui",
+      "target": "offerings_ui",
+      "verb": "opens company setup",
+      "purpose": "The authenticated workspace provides an owner-only navigation link to company setup, where offerings are edited.",
+      "owner": "Marketing frontend",
+      "evidenceStatus": "source-confirmed",
+      "sources": [
+        {
+          "label": "Owner-only Company setup navigation",
+          "url": "https://github.com/goodmorning-mx/marketing/blob/40799868bef4bfee0e533ea8dd733b917481415d/frontend/workspace/index.html#L21"
+        }
+      ]
+    },
+    {
+      "id": "gm_auth_reads_membership",
+      "source": "gm_auth_module",
+      "target": "postgres_data",
+      "verb": "reads user and membership",
+      "owner": "GoodMorning.mx · gm-auth maintainers",
+      "evidenceStatus": "implementation-confirmed",
+      "purpose": "Sign-in reads the user and workspace membership from the database configured for the embedded auth service.",
+      "sources": [
+        {
+          "label": "Shared login reads users and memberships",
+          "url": "https://github.com/goodmorning-mx/gm-auth/blob/138d66cb44a94781e0d38d8afd1be2dbf718c294/gm_auth/service.py#L67-L88"
+        },
+        {
+          "label": "Marketing configures the service",
+          "url": "https://github.com/goodmorning-mx/marketing/blob/40799868bef4bfee0e533ea8dd733b917481415d/backend/app/main.py#L71-L105"
+        }
+      ]
+    }
+  ],
+  "journeys": [
+    {
+      "id": "sign_in_and_open_workspace",
+      "label": "Sign in",
+      "nodeIds": [
+        "login_ui",
+        "customer_session_api",
+        "gm_auth_module",
+        "session_cookies",
+        "workspace_ui",
+        "marketing_api",
+        "postgres_data"
+      ],
+      "edgeIds": [
+        "login_to_customer_session",
+        "customer_session_uses_gm_auth",
+        "gm_auth_reads_membership",
+        "customer_session_sets_cookies",
+        "workspace_checks_session",
+        "workspace_calls_marketing_api"
+      ]
+    },
+    {
+      "id": "save_authenticated_offering",
+      "label": "Save an offering",
+      "nodeIds": [
+        "workspace_ui",
+        "offerings_ui",
+        "marketing_api",
+        "postgres_data"
+      ],
+      "edgeIds": [
+        "workspace_opens_offerings",
+        "onboarding_save_request",
+        "onboarding_owner_gate"
+      ]
+    },
+    {
+      "id": "preview_only",
+      "label": "Signed-out onboarding preview",
+      "nodeIds": [
+        "manual_preview_ui",
+        "browser_preview_storage"
+      ],
+      "edgeIds": [
+        "preview_saves_locally"
+      ]
+    },
+    {
+      "id": "schedule_approved_post",
+      "label": "Publish an approved post",
+      "nodeIds": [
+        "delivery_ui",
+        "marketing_api",
+        "postgres_data",
+        "delivery_worker",
+        "meta_graph",
+        "social_destinations"
+      ],
+      "edgeIds": [
+        "delivery_ui_posts_schedule",
+        "delivery_api_queues_job",
+        "worker_claims_jobs",
+        "worker_sends_provider",
+        "provider_targets_destination"
+      ]
+    }
+  ],
+  "notes": [
+    {
+      "id": "gm_mcp_manifest_gap",
+      "status": "not-established",
+      "text": "Marketing directly pins and imports gm-mcp, and the pinned source is identified from requirements.txt. The Factory catalog has a separate gm-mcp candidate revision, but the Marketing product manifest lists gm-auth only. No active Factory manifest edge is inferred for gm-mcp.",
+      "sourceIds": [
+        "tools_api",
+        "gm_mcp_module"
+      ]
+    },
+    {
+      "id": "inactive_catalog_candidates",
+      "status": "catalog-confirmed",
+      "text": "gm-agent, gm-billing, and gm-payments are separate Factory catalog entries. The pinned Marketing source has no direct requirements pin or import relationship for these modules; they are inactive catalog notes, not active dependency edges.",
+      "sourceIds": [
+        "gm_agent_catalog",
+        "gm_billing_catalog",
+        "gm_payments_catalog"
+      ]
+    },
+    {
+      "id": "local_preview_boundary",
+      "status": "source-confirmed",
+      "text": "The onboarding preview writes only its browser localStorage draft; it is a separate flow from the authenticated owner-only onboarding editor that saves a revisioned draft to PostgreSQL. The preview copy explicitly says it does not create an account or contact an AI provider.",
+      "sourceIds": [
+        "manual_preview_ui",
+        "browser_preview_storage",
+        "offerings_ui",
+        "marketing_api",
+        "postgres_data"
+      ]
+    },
+    {
+      "id": "publishing_path_distinction",
+      "status": "source-confirmed",
+      "text": "The scheduler records approved jobs in PostgreSQL. The source shows how a worker delivers them to Meta. Worker execution and provider acceptance in DEV are unverified.",
+      "sourceIds": [
+        "delivery_ui",
+        "marketing_api",
+        "delivery_worker",
+        "meta_graph"
+      ]
+    },
+    {
+      "id": "factory_resource_revision",
+      "status": "not-established",
+      "text": "Factory product manifest declares the frontend, API, and PostgreSQL resource. Their serving revisions and live health are not in that manifest. The manifest declares no separate worker app and does not establish whether a worker is provisioned elsewhere or running in DEV. It declares no Redis resource.",
+      "sourceIds": [
+        "factory_frontend",
+        "factory_api",
+        "factory_postgres",
+        "delivery_worker"
+      ]
+    }
+  ]
+}

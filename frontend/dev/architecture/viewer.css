@@ -122,6 +122,8 @@ h1 { margin-bottom: 8px; font-size: clamp(1.85rem, 3vw, 2.7rem); font-weight: 66
 .domain-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: start; gap: 8px; padding: 8px; }
 .domain-card { min-width: 0; padding: 11px; border: 1px solid var(--border); border-radius: 12px; background: linear-gradient(155deg, rgb(20 30 48 / 94%), rgb(14 22 35 / 95%)); }
 .domain-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.domain-inspect { flex: 0 0 auto; padding: 4px 6px; border: 1px solid #435b7a; border-radius: 6px; background: #15243a; color: #c7d9f3; cursor: pointer; font-size: .61rem; font-weight: 650; }
+.domain-inspect:hover { border-color: #7ea6dc; color: white; }
 .domain-title { margin: 0; color: #d7e1f2; font-size: .81rem; font-weight: 680; letter-spacing: -.01em; }
 .domain-count { display: grid; width: 23px; height: 23px; place-items: center; border: 1px solid #31415a; border-radius: 7px; color: #8d9bb2; font-family: ui-monospace, monospace; font-size: .64rem; }
 .component-list { display: grid; gap: 5px; }
@@ -228,6 +230,7 @@ h1 { margin-bottom: 8px; font-size: clamp(1.85rem, 3vw, 2.7rem); font-weight: 66
   .detail-layout { grid-template-columns: 1fr; }
   .path-steps { grid-template-columns: 1fr; }
   .offering-paths { grid-template-columns: 1fr; }
+  .factory-revision-cards { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 500px) {

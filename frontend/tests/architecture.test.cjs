@@ -5,6 +5,7 @@ const test = require("node:test");
 
 const dataPath = path.join(__dirname, "../dev/architecture/data.json");
 const map = JSON.parse(fs.readFileSync(dataPath, "utf8"));
+const viewerSource = fs.readFileSync(path.join(__dirname, "../dev/architecture/viewer.js"), "utf8");
 
 test("architecture snapshot has seven distinct domains and unique component IDs", () => {
   assert.equal(map.schemaVersion, 1);
@@ -95,4 +96,11 @@ test("shared-module arrows carry module-specific call and import evidence", () =
   assert.ok(registry.sources.some((source) => source.label === "Marketing imports and constructs the registry"));
   assert.equal(registry.target, "gm_mcp_module");
   assert.equal(map.nodes.find((node) => node.id === "gm_mcp_module").shareId, "gm-mcp");
+});
+
+test("connection fragments restore before optional journey filters", () => {
+  const connectionBranch = viewerSource.indexOf('} else if (params.has("connection"))');
+  const journeyBranch = viewerSource.indexOf('} else if (params.has("journey"))');
+  assert.ok(connectionBranch >= 0 && journeyBranch > connectionBranch,
+    "a connection plus journey fragment must restore the selected connection and its journey");
 });

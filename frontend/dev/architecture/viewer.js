@@ -71,7 +71,7 @@ function fragmentForState() {
   const params = new URLSearchParams();
   if (selected?.type === "node") {
     const node = getNode(selected.id);
-    if (node?.shareId) params.set("module", node.shareId);
+    if (node?.shareId && !activeJourney) params.set("module", node.shareId);
     else params.set("component", node.id);
   } else if (selected?.type === "edge") params.set("connection", selected.id);
   if (selected && activeJourney) params.set("journey", activeJourney);
@@ -102,6 +102,7 @@ function returnToMap() {
   renderAll();
   const target = locateControl(returnLocator) || (reuseHighlight ? elements.reuseToggle : null);
   returnLocator = null;
+  target?.scrollIntoView({ block: "center" });
   target?.focus({ preventScroll: true });
 }
 
@@ -120,14 +121,11 @@ function restoreFragment() {
     keys.every((key) => ["module", "component", "journey", "connection", "view"].includes(key));
   if (params.has("module")) {
     const node = map.nodes.find((item) => item.shareId === params.get("module"));
-    const journey = params.has("journey") && map.journeys.find((item) => item.id === params.get("journey"));
-    valid = valid && Boolean(node) && keys.every((key) => ["module", "journey"].includes(key)) &&
-      (!params.has("journey") || Boolean(journey));
+    valid = valid && keys.length === 1 && Boolean(node);
     if (valid) {
-      activeJourney = journey?.id || null;
       reuseHighlight = true;
       selected = { type: "node", id: node.id };
-      selectionBase = { journey: activeJourney, reuse: true };
+      selectionBase = { journey: null, reuse: true };
       returnLocator = { key: "reuse-toggle" };
       inspectionOpen = true;
     }
@@ -145,10 +143,6 @@ function restoreFragment() {
       returnLocator = { key: "component", id: node.id };
       inspectionOpen = true;
     }
-  } else if (params.has("journey")) {
-    const journey = map.journeys.find((item) => item.id === params.get("journey"));
-    valid = valid && keys.length === 1 && Boolean(journey);
-    if (valid) activeJourney = journey.id;
   } else if (params.has("connection")) {
     const edge = getEdge(params.get("connection"));
     const journey = params.has("journey") && map.journeys.find((item) => item.id === params.get("journey"));
@@ -163,6 +157,10 @@ function restoreFragment() {
       returnLocator = { key: "edge", id: edge.id };
       inspectionOpen = true;
     }
+  } else if (params.has("journey")) {
+    const journey = map.journeys.find((item) => item.id === params.get("journey"));
+    valid = valid && keys.length === 1 && Boolean(journey);
+    if (valid) activeJourney = journey.id;
   } else if (params.get("view") === "reuse" && keys.length === 1) {
     reuseHighlight = true;
   } else if (params.get("view") !== "overview" || keys.length !== 1) valid = false;
@@ -279,6 +277,14 @@ function renderDomains() {
     const title = make("h3", "domain-title", group.label);
     title.id = `domain-${group.id}`;
     head.append(title);
+    if (group.id === "factory_infrastructure") {
+      const inspect = make("button", "domain-inspect", "Inspect Factory");
+      inspect.type = "button";
+      inspect.dataset.group = group.id;
+      inspect.setAttribute("aria-label", "Inspect Factory domain");
+      inspect.addEventListener("click", () => selectGroup(group.id));
+      head.append(inspect);
+    }
     section.append(head);
     const list = make("div", "component-list");
     for (const node of nodes) list.append(nodeButton(node));
@@ -416,6 +422,7 @@ function renderNotes() {
       if (!node) continue;
       const button = make("button", "inline-select", node.label);
       button.type = "button";
+      button.dataset.component = node.id;
       button.addEventListener("click", () => selectNode(node.id));
       links.append(button);
     }

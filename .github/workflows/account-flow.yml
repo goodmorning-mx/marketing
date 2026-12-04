@@ -52,6 +52,7 @@ jobs:
       - name: Check scheduling and connection scripts
         run: |
           node --check frontend/auth.js
+          node --test frontend/tests/workspace-navigation.test.cjs
           node --check frontend/workspace/dev-data-mode.js
           node --check frontend/workspace/onboarding/copy.js
           node --check frontend/workspace/onboarding/setup.js

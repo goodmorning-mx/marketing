@@ -52,57 +52,113 @@
     const nav = document.querySelector('.side-nav');
     if (!nav || !window.GMAuth?.identity) return;
     const language = () => document.documentElement.lang === 'es' ? 'es' : 'en';
-    const labels = { en: { up: 'Move up', down: 'Move down', group: 'Reorder navigation' }, es: { up: 'Subir', down: 'Bajar', group: 'Reordenar navegación' } };
+    const labels = {
+      en: { drag: 'Drag to reorder', pickup: 'Press Space to pick up. Use arrow keys to move, Space to drop, or Escape to cancel.', dropped: (name, index, total) => `${name} moved to position ${index} of ${total}.` },
+      es: { drag: 'Arrastra para reordenar', pickup: 'Presiona Espacio para tomar. Usa las flechas para mover, Espacio para soltar o Escape para cancelar.', dropped: (name, index, total) => `${name} se movió a la posición ${index} de ${total}.` }
+    };
     const anchors = [...nav.querySelectorAll(':scope > a')];
+    const announcement = document.createElement('span');
+    announcement.className = 'side-nav-live';
+    announcement.setAttribute('aria-live', 'polite');
+    announcement.setAttribute('aria-atomic', 'true');
+    nav.after(announcement);
+    let activeDrag = null;
     const rows = anchors.map((link) => {
       const id = link.dataset.navId || link.getAttribute('href');
       link.dataset.navId = id;
       const row = document.createElement('div');
       row.className = 'side-nav-item';
-      const controls = document.createElement('span');
-      controls.className = 'side-nav-reorder';
-      controls.setAttribute('role', 'group');
-      controls.setAttribute('aria-label', labels[language()].group);
-      for (const direction of ['up', 'down']) {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.className = `side-nav-move side-nav-move-${direction}`;
-        button.dataset.direction = direction;
-        button.textContent = direction === 'up' ? '↑' : '↓';
-        button.addEventListener('click', () => {
-          const index = [...nav.children].indexOf(row);
-          const next = index + (direction === 'up' ? -1 : 1);
-          const items = [...nav.children];
-          if (next < 0 || next >= items.length) return;
-          if (direction === 'up') nav.insertBefore(row, items[next]);
-          else nav.insertBefore(items[next], row);
-          persist();
-          updateControls();
-          const movedControl = row.querySelector(`button[data-direction="${direction}"]`);
-          const focusTarget = movedControl.disabled
-            ? row.querySelector(`button[data-direction="${direction === 'up' ? 'down' : 'up'}"]`)
-            : movedControl;
-          focusTarget?.focus();
-        });
-        controls.append(button);
-      }
-      row.append(link, controls);
+      const handle = document.createElement('button');
+      handle.type = 'button';
+      handle.className = 'side-nav-drag-handle';
+      handle.textContent = '⠿';
+      handle.setAttribute('aria-pressed', 'false');
+      handle.setAttribute('aria-label', `${labels[language()].drag}: ${link.querySelector('[data-en]')?.dataset.en || link.textContent.trim()}`);
+      handle.title = labels[language()].pickup;
+
+      const orderedRows = () => [...nav.children];
+      const saveOrder = () => {
+        try { localStorage.setItem(window.GMAuth.key('workspace-navigation-order'), JSON.stringify(orderedRows().map((item) => item.querySelector('a').dataset.navId))); } catch {}
+      };
+      const announce = () => {
+        const name = link.querySelector('[data-en]')?.dataset[language()] || link.textContent.trim();
+        announcement.textContent = labels[language()].dropped(name, orderedRows().indexOf(row) + 1, nav.children.length);
+      };
+      const snapshotOrder = () => orderedRows().map((item) => item.querySelector('a').dataset.navId);
+      const restoreOrder = (order) => {
+        const rowById = new Map(orderedRows().map((item) => [item.querySelector('a').dataset.navId, item]));
+        order.forEach((itemId) => { const item = rowById.get(itemId); if (item) nav.append(item); });
+      };
+      const finishDrag = (save) => {
+        if (!activeDrag || activeDrag.row !== row) return;
+        row.classList.remove('is-dragging', 'is-keyboard-dragging');
+        handle.setAttribute('aria-pressed', 'false');
+        const shouldAnnounce = activeDrag.moved;
+        const restore = activeDrag.restore;
+        activeDrag = null;
+        if (!save && restore) restoreOrder(restore);
+        if (save && shouldAnnounce) { saveOrder(); announce(); }
+        handle.focus();
+      };
+      const moveBy = (offset) => {
+        const items = orderedRows();
+        const index = items.indexOf(row);
+        const target = index + offset;
+        if (target < 0 || target >= items.length) return false;
+        if (offset < 0) nav.insertBefore(row, items[target]);
+        else nav.insertBefore(row, items[target].nextElementSibling);
+        if (activeDrag) activeDrag.moved = true;
+        return true;
+      };
+      handle.addEventListener('pointerdown', (event) => {
+        if (event.button !== 0 || activeDrag) return;
+        activeDrag = { row, pointerId: event.pointerId, x: event.clientX, y: event.clientY, moved: false, restore: snapshotOrder(), mode: 'pointer' };
+        handle.setPointerCapture(event.pointerId);
+      });
+      handle.addEventListener('pointermove', (event) => {
+        if (!activeDrag || activeDrag.row !== row || activeDrag.mode !== 'pointer' || activeDrag.pointerId !== event.pointerId) return;
+        if (!activeDrag.moved && Math.hypot(event.clientX - activeDrag.x, event.clientY - activeDrag.y) < 5) return;
+        activeDrag.moved = true;
+        row.classList.add('is-dragging');
+        const target = document.elementFromPoint(event.clientX, event.clientY)?.closest('.side-nav-item');
+        if (!target || target.parentElement !== nav || target === row) return;
+        const bounds = target.getBoundingClientRect();
+        const first = nav.children[0]?.getBoundingClientRect();
+        const second = nav.children[1]?.getBoundingClientRect();
+        const horizontal = Boolean(first && second && Math.abs(first.top - second.top) < 8);
+        const after = horizontal
+          ? event.clientX > bounds.left + bounds.width / 2
+          : event.clientY > bounds.top + bounds.height / 2;
+        nav.insertBefore(row, after ? target.nextElementSibling : target);
+      });
+      handle.addEventListener('pointerup', () => finishDrag(true));
+      handle.addEventListener('pointercancel', () => finishDrag(false));
+      handle.addEventListener('keydown', (event) => {
+        if (event.key === ' ' || event.key === 'Spacebar') {
+          event.preventDefault();
+          if (!activeDrag) {
+            activeDrag = { row, moved: false, restore: snapshotOrder(), mode: 'keyboard' };
+            row.classList.add('is-keyboard-dragging');
+            handle.setAttribute('aria-pressed', 'true');
+            announcement.textContent = labels[language()].pickup;
+          } else if (activeDrag.row === row && activeDrag.mode === 'keyboard') finishDrag(true);
+          return;
+        }
+        if (!activeDrag || activeDrag.row !== row || activeDrag.mode !== 'keyboard') return;
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          finishDrag(false);
+        } else if (['ArrowUp', 'ArrowLeft'].includes(event.key)) {
+          event.preventDefault();
+          if (moveBy(-1)) { handle.focus(); announce(); }
+        } else if (['ArrowDown', 'ArrowRight'].includes(event.key)) {
+          event.preventDefault();
+          if (moveBy(1)) { handle.focus(); announce(); }
+        }
+      });
+      row.append(link, handle);
       return row;
     });
-    const persist = () => {
-      try { localStorage.setItem(window.GMAuth.key('workspace-navigation-order'), JSON.stringify([...nav.children].map((row) => row.querySelector('a').dataset.navId))); } catch {}
-    };
-    const updateControls = () => {
-      nav.querySelectorAll('.side-nav-reorder').forEach((group) => group.setAttribute('aria-label', labels[language()].group));
-      [...nav.children].forEach((row, index, items) => {
-        row.querySelectorAll('button').forEach((button) => {
-          const direction = button.dataset.direction;
-          button.disabled = direction === 'up' ? index === 0 : index === items.length - 1;
-          button.setAttribute('aria-label', labels[language()][direction]);
-          button.title = labels[language()][direction];
-        });
-      });
-    };
     rows.forEach((row) => nav.append(row));
     try {
       const saved = JSON.parse(localStorage.getItem(window.GMAuth.key('workspace-navigation-order')) || 'null');
@@ -113,8 +169,14 @@
         ordered.forEach((row) => nav.append(row));
       }
     } catch {}
-    updateControls();
-    document.addEventListener('goodmarketing:language-change', updateControls);
+    const updateHandles = () => nav.querySelectorAll('.side-nav-drag-handle').forEach((handle) => {
+      const link = handle.closest('.side-nav-item')?.querySelector('a');
+      const name = link?.querySelector('[data-en]')?.dataset[language()] || link?.textContent.trim();
+      handle.setAttribute('aria-label', `${labels[language()].drag}: ${name}`);
+      handle.title = labels[language()].pickup;
+    });
+    updateHandles();
+    document.addEventListener('goodmarketing:language-change', updateHandles);
   }
   function showWorkspaceError(recoverable = false, identity = null) {
     const section = document.createElement('main');

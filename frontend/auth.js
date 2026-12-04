@@ -192,7 +192,8 @@
         if (!lastLine) return;
         const rowBounds = row.getBoundingClientRect();
         const handleWidth = handle.getBoundingClientRect().width;
-        const left = Math.min(lastLine.right - rowBounds.left + 8, rowBounds.width - handleWidth);
+        const rightmostLine = Math.max(...Array.from(lines, (line) => line.right));
+        const left = Math.min(rightmostLine - rowBounds.left + 8, rowBounds.width - handleWidth);
         handle.style.left = `${Math.max(0, left)}px`;
         handle.style.top = `${lastLine.top - rowBounds.top + lastLine.height / 2}px`;
       });

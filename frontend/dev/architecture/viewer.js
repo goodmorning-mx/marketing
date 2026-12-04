@@ -191,7 +191,7 @@ function restoreFragment() {
       reuseHighlight = params.get("view") === "reuse";
       selected = { type: "group", id: group.id };
       selectionBase = { journey: activeJourney, reuse: reuseHighlight };
-      returnLocator = { mapControl: `domain-directory:${group.id}` };
+      returnLocator = { mapControl: `topology-domain:${group.id}` };
       inspectionOpen = true;
     }
   } else if (params.has("journey")) {

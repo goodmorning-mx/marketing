@@ -110,4 +110,6 @@ test("repeatable map controls have occurrence-specific focus return keys", () =>
   assert.ok(viewerSource.includes("journey-path:${journey.id}:${edge.id}:target"));
   assert.ok(viewerSource.includes("evidence-note:${note.id}:${node.id}"));
   assert.ok(viewerSource.includes('params.has("domain")'), "domain inspector selections get a history fragment");
+  assert.ok(viewerSource.includes('returnLocator = { mapControl: `topology-domain:${group.id}` }'),
+    "domain fragments return focus to the visible diagram control, with a narrow-list fallback");
 });

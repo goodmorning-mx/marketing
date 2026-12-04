@@ -24,7 +24,7 @@ test('each workspace navigation has all three destinations after existing links'
     const html = fs.readFileSync(file, 'utf8');
     const nav = html.match(/<nav class="side-nav"[\s\S]*?<\/nav>/)?.[0];
     if (!nav) continue;
-    assert.match(html, /\/auth\.js\?v=workspace-navigation-1/, file);
+    assert.match(html, /\/auth\.js\?v=workspace-navigation-2/, file);
     const paths = [...nav.matchAll(/href="(\/workspace\/[^"]+\/)"/g)].map((match) => match[1]);
     assert.deepEqual(paths.slice(-3), destinations.map(([slug]) => `/workspace/${slug}/`), file);
   }
@@ -41,18 +41,31 @@ test('new destinations are authenticated shell pages with localized active links
   }
 });
 
-test('navigation order uses user and organization scoped storage and accessible move controls', () => {
+test('navigation order uses scoped storage with pointer, touch, and keyboard drag controls', () => {
   const auth = fs.readFileSync(path.join(root, 'auth.js'), 'utf8');
+  const css = fs.readFileSync(path.join(root, 'workspace/workspace.css'), 'utf8');
   assert.match(auth, /goodmarketing:\$\{identity\.organization_id\}:\$\{identity\.user_id\}:\$\{name\}/);
   assert.match(auth, /workspace-navigation-order/);
   assert.match(auth, /JSON\.parse\(localStorage\.getItem/);
   assert.match(auth, /Array\.isArray\(saved\)/);
   assert.match(auth, /new Set\(saved\.filter/);
   assert.match(auth, /rowById\.has\(id\)/);
-  assert.match(auth, /button\.disabled/);
-  assert.match(auth, /aria-label/);
+  assert.match(auth, /side-nav-drag-handle/);
+  assert.match(auth, /addEventListener\('pointerdown'/);
+  assert.match(auth, /addEventListener\('pointermove'/);
+  assert.match(auth, /addEventListener\('pointerup'/);
+  assert.match(auth, /addEventListener\('pointercancel'/);
+  assert.match(auth, /setPointerCapture/);
+  assert.match(auth, /aria-pressed/);
+  assert.match(auth, /ArrowUp/);
+  assert.match(auth, /ArrowDown/);
+  assert.match(auth, /event\.key === 'Escape'/);
+  assert.match(auth, /aria-live/);
   assert.match(auth, /nav\.insertBefore/);
-  assert.match(auth, /focusTarget\?\.focus\(\)/);
+  assert.match(css, /\.side-nav-drag-handle/);
+  assert.match(css, /touch-action:none/);
+  assert.doesNotMatch(auth, /side-nav-move/);
+  assert.doesNotMatch(css, /side-nav-move/);
 });
 
 test('nginx normalizes the three direct routes and protects workspace pages', () => {

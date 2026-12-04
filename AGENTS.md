@@ -1,5 +1,7 @@
 ## Retries and delegated work
 
+For GoodMarketing work, keep one accountable owner per outcome. Apply the scope, routing and evidence rules in [the engineering handoff guide](docs/sol-luna-handoffs.md) at every level, including subagent assignments. A finding enters the existing ledger as a candidate. Implement it only when it falls within a user-approved outcome. Every changed behavior and file must support that outcome.
+
 Before asking the user to retry a failed action, identify the two most likely causes, the observation that will distinguish them, and what you will do for each result. Use existing evidence first. If the retry cannot distinguish the causes, prepare that check before asking the user to repeat the action.
 
 Use the [Sol and Luna handoff instructions](docs/sol-luna-handoffs.md). Include the applicable instructions directly in every delegated prompt, including follow-ups.

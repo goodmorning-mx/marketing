@@ -13,7 +13,7 @@ const repositoryCompanyTemplate = JSON.parse(fs.readFileSync(path.join(root, '..
 
 test('manual preview stays signed out, local, and AI-disabled', () => {
   assert.match(html, /href="\/workspace\/workspace\.css"/);
-  assert.match(html, /src="\/onboarding-preview\/preview\.js"/);
+  assert.match(html, /src="\/onboarding-preview\/preview\.js\?v=\d+"/);
   assert.doesNotMatch(html, /auth\.js|workspace\/onboarding\/setup\.js|workspace\/workspace\.js/);
   assert.match(html, /id="start-manual"/);
   assert.match(html, /Set up with AI/);

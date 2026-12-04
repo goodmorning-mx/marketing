@@ -40,6 +40,12 @@ test('Company save accepts only a name while explicit confirmation keeps four co
   assert.match(script, /companyName:"Business name"/);
   assert.match(script, /offerType:"What do you offer\?"/);
   assert.match(script, /moreCompany:"More company details"/);
+  const companyStep = script.slice(script.indexOf('function renderCompany('), script.indexOf('function colorHex('));
+  const offeringsStep = script.slice(script.indexOf('function renderOfferings('), script.indexOf('function addValues('));
+  assert.ok(companyStep.indexOf('input("companyName"') < companyStep.indexOf('input("description"'), 'business description follows business name');
+  assert.ok(companyStep.indexOf('input("description"') < companyStep.indexOf('c().moreCompany'), 'business description is outside More company details');
+  assert.doesNotMatch(companyStep, /choiceGroup\(c\(\)\.offerType/);
+  assert.match(offeringsStep, /choiceGroup\(c\(\)\.offerType/);
   assert.match(html, /id="clear-draft"/);
 });
 

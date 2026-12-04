@@ -67,9 +67,8 @@
   function editTo(step,selector){draft.step=step;draft.returnToReview=true;persist();renderStep();requestAnimationFrame(()=>{const target=$("step-content").querySelector(selector);if(target?.closest("details"))target.closest("details").open=true;target?.focus();});}
   function renderCompany(host){
     host.append(input("companyName",c().companyName,{core:true,id:"business-name"}));
-    const details=el("details","disclosure"),summary=el("summary","",c().moreCompany);details.open=Boolean(draft.description||draft.industry||draft.industryOther);details.append(summary);
-    host.append(choiceGroup(c().offerType,"companyType",[["products",c().product],["services",c().service],["both",c().both]],{onchange:()=>updateConfirm()}));
-    details.append(input("description",c().description,{area:true,core:true}));
+    host.append(input("description",c().description,{area:true,core:true}));
+    const details=el("details","disclosure"),summary=el("summary","",c().moreCompany);details.open=Boolean(draft.industry||draft.industryOther);details.append(summary);
     const ind=document.createElement("input");ind.setAttribute("list","industry-options");ind.className="industry-choice";ind.value=draft.industry==="Other"?draft.industryOther:draft.industry;ind.placeholder=c().industryPlaceholder;ind.setAttribute("aria-label",c().industry);const options=el("datalist");options.id="industry-options";c().industries.forEach(x=>{const o=el("option");o.value=x;options.append(o);});ind.addEventListener("input",()=>{const val=ind.value,all=[...translations.en.industries,...translations.es.industries];draft.industry=all.includes(val)?(val===translations.en.other||val===translations.es.other?"Other":val):(val?"Other":"");draft.industryOther=draft.industry==="Other"&&val!==translations.en.other&&val!==translations.es.other?val:"";persist();});details.append(label(c().industry,ind),options);host.append(details);
     const save=btn(c().save,saveDraft,"primary-link");save.id="save-company-draft";host.append(save);updateSave();
   }
@@ -118,6 +117,7 @@
     return statements.join(" ");
   }
   function renderOfferings(host){
+    host.append(choiceGroup(c().offerType,"companyType",[["products",c().product],["services",c().service],["both",c().both]]));
     const hint=el("p","step-hint",c().offeringHint);host.append(hint);const list=el("div","offering-list");
     draft.offerings.forEach((item,index)=>{const card=el("section","offering-card"),row=el("div","offering-row"),name=document.createElement("input"),kind=document.createElement("select");
       const options=[["",c().chooseType],["product",c().product],["service",c().service]];options.forEach(([v,t])=>{const o=el("option","",t);o.value=v;kind.append(o);});kind.value=item.kind||"";kind.setAttribute("aria-label",`${c().chooseType} ${index+1}`);kind.addEventListener("change",()=>{item.kind=kind.value;name.placeholder=item.kind==="service"?c().serviceName:c().productName;name.setAttribute("aria-label",`${item.kind==="service"?c().serviceName:c().productName} ${index+1}`);persist();});

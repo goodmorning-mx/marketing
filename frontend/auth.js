@@ -63,6 +63,41 @@
     announcement.setAttribute('aria-atomic', 'true');
     nav.after(announcement);
     let activeDrag = null;
+    const orderedRows = () => [...nav.children];
+    const saveOrder = () => {
+      try { localStorage.setItem(window.GMAuth.key('workspace-navigation-order'), JSON.stringify(orderedRows().map((item) => item.querySelector('a').dataset.navId))); } catch {}
+    };
+    const snapshotOrder = () => orderedRows().map((item) => item.querySelector('a').dataset.navId);
+    const restoreOrder = (order) => {
+      const rowById = new Map(orderedRows().map((item) => [item.querySelector('a').dataset.navId, item]));
+      order.forEach((itemId) => { const item = rowById.get(itemId); if (item) nav.append(item); });
+    };
+    const announcePosition = (row) => {
+      const link = row.querySelector('a');
+      const name = link?.querySelector('[data-en]')?.dataset[language()] || link?.textContent.trim();
+      announcement.textContent = labels[language()].dropped(name, orderedRows().indexOf(row) + 1, nav.children.length);
+    };
+    const finishDrag = (save) => {
+      if (!activeDrag) return;
+      const { row, moved, restore } = activeDrag;
+      const handle = row.querySelector('.side-nav-drag-handle');
+      row.classList.remove('is-dragging', 'is-keyboard-dragging');
+      handle?.setAttribute('aria-pressed', 'false');
+      activeDrag = null;
+      if (!save) restoreOrder(restore);
+      else if (moved) { saveOrder(); announcePosition(row); }
+      handle?.focus();
+    };
+    const moveBy = (row, offset) => {
+      const items = orderedRows();
+      const index = items.indexOf(row);
+      const target = index + offset;
+      if (target < 0 || target >= items.length) return false;
+      if (offset < 0) nav.insertBefore(row, items[target]);
+      else nav.insertBefore(row, items[target].nextElementSibling);
+      if (activeDrag) activeDrag.moved = true;
+      return true;
+    };
     const rows = anchors.map((link) => {
       const id = link.dataset.navId || link.getAttribute('href');
       link.dataset.navId = id;
@@ -75,64 +110,6 @@
       handle.setAttribute('aria-pressed', 'false');
       handle.setAttribute('aria-label', `${labels[language()].drag}: ${link.querySelector('[data-en]')?.dataset.en || link.textContent.trim()}`);
       handle.title = labels[language()].pickup;
-
-      const orderedRows = () => [...nav.children];
-      const saveOrder = () => {
-        try { localStorage.setItem(window.GMAuth.key('workspace-navigation-order'), JSON.stringify(orderedRows().map((item) => item.querySelector('a').dataset.navId))); } catch {}
-      };
-      const announce = () => {
-        const name = link.querySelector('[data-en]')?.dataset[language()] || link.textContent.trim();
-        announcement.textContent = labels[language()].dropped(name, orderedRows().indexOf(row) + 1, nav.children.length);
-      };
-      const snapshotOrder = () => orderedRows().map((item) => item.querySelector('a').dataset.navId);
-      const restoreOrder = (order) => {
-        const rowById = new Map(orderedRows().map((item) => [item.querySelector('a').dataset.navId, item]));
-        order.forEach((itemId) => { const item = rowById.get(itemId); if (item) nav.append(item); });
-      };
-      const finishDrag = (save) => {
-        if (!activeDrag || activeDrag.row !== row) return;
-        row.classList.remove('is-dragging', 'is-keyboard-dragging');
-        handle.setAttribute('aria-pressed', 'false');
-        const shouldAnnounce = activeDrag.moved;
-        const restore = activeDrag.restore;
-        activeDrag = null;
-        if (!save && restore) restoreOrder(restore);
-        if (save && shouldAnnounce) { saveOrder(); announce(); }
-        handle.focus();
-      };
-      const moveBy = (offset) => {
-        const items = orderedRows();
-        const index = items.indexOf(row);
-        const target = index + offset;
-        if (target < 0 || target >= items.length) return false;
-        if (offset < 0) nav.insertBefore(row, items[target]);
-        else nav.insertBefore(row, items[target].nextElementSibling);
-        if (activeDrag) activeDrag.moved = true;
-        return true;
-      };
-      handle.addEventListener('pointerdown', (event) => {
-        if (event.button !== 0 || activeDrag) return;
-        activeDrag = { row, pointerId: event.pointerId, x: event.clientX, y: event.clientY, moved: false, restore: snapshotOrder(), mode: 'pointer' };
-        handle.setPointerCapture(event.pointerId);
-      });
-      handle.addEventListener('pointermove', (event) => {
-        if (!activeDrag || activeDrag.row !== row || activeDrag.mode !== 'pointer' || activeDrag.pointerId !== event.pointerId) return;
-        if (!activeDrag.moved && Math.hypot(event.clientX - activeDrag.x, event.clientY - activeDrag.y) < 5) return;
-        activeDrag.moved = true;
-        row.classList.add('is-dragging');
-        const target = document.elementFromPoint(event.clientX, event.clientY)?.closest('.side-nav-item');
-        if (!target || target.parentElement !== nav || target === row) return;
-        const bounds = target.getBoundingClientRect();
-        const first = nav.children[0]?.getBoundingClientRect();
-        const second = nav.children[1]?.getBoundingClientRect();
-        const horizontal = Boolean(first && second && Math.abs(first.top - second.top) < 8);
-        const after = horizontal
-          ? event.clientX > bounds.left + bounds.width / 2
-          : event.clientY > bounds.top + bounds.height / 2;
-        nav.insertBefore(row, after ? target.nextElementSibling : target);
-      });
-      handle.addEventListener('pointerup', () => finishDrag(true));
-      handle.addEventListener('pointercancel', () => finishDrag(false));
       handle.addEventListener('keydown', (event) => {
         if (event.key === ' ' || event.key === 'Spacebar') {
           event.preventDefault();
@@ -141,7 +118,7 @@
             row.classList.add('is-keyboard-dragging');
             handle.setAttribute('aria-pressed', 'true');
             announcement.textContent = labels[language()].pickup;
-          } else if (activeDrag.row === row && activeDrag.mode === 'keyboard') finishDrag(true);
+        } else if (activeDrag.row === row && activeDrag.mode === 'keyboard') finishDrag(true);
           return;
         }
         if (!activeDrag || activeDrag.row !== row || activeDrag.mode !== 'keyboard') return;
@@ -150,16 +127,42 @@
           finishDrag(false);
         } else if (['ArrowUp', 'ArrowLeft'].includes(event.key)) {
           event.preventDefault();
-          if (moveBy(-1)) { handle.focus(); announce(); }
+          if (moveBy(row, -1)) { handle.focus(); announcePosition(row); }
         } else if (['ArrowDown', 'ArrowRight'].includes(event.key)) {
           event.preventDefault();
-          if (moveBy(1)) { handle.focus(); announce(); }
+          if (moveBy(row, 1)) { handle.focus(); announcePosition(row); }
         }
       });
       row.append(link, handle);
       return row;
     });
     rows.forEach((row) => nav.append(row));
+    nav.addEventListener('pointerdown', (event) => {
+      const handle = event.target.closest('.side-nav-drag-handle');
+      const row = handle?.closest('.side-nav-item');
+      if (!handle || !row || event.button !== 0 || activeDrag) return;
+      activeDrag = { row, pointerId: event.pointerId, x: event.clientX, y: event.clientY, moved: false, restore: snapshotOrder(), mode: 'pointer' };
+      nav.setPointerCapture(event.pointerId);
+    });
+    nav.addEventListener('pointermove', (event) => {
+      if (!activeDrag || activeDrag.mode !== 'pointer' || activeDrag.pointerId !== event.pointerId) return;
+      if (!activeDrag.moved && Math.hypot(event.clientX - activeDrag.x, event.clientY - activeDrag.y) < 5) return;
+      activeDrag.moved = true;
+      activeDrag.row.classList.add('is-dragging');
+      activeDrag.row.querySelector('.side-nav-drag-handle')?.setAttribute('aria-pressed', 'true');
+      const target = document.elementFromPoint(event.clientX, event.clientY)?.closest('.side-nav-item');
+      if (!target || target.parentElement !== nav || target === activeDrag.row) return;
+      const bounds = target.getBoundingClientRect();
+      const first = nav.children[0]?.getBoundingClientRect();
+      const second = nav.children[1]?.getBoundingClientRect();
+      const horizontal = Boolean(first && second && Math.abs(first.top - second.top) < 8);
+      const after = horizontal
+        ? event.clientX > bounds.left + bounds.width / 2
+        : event.clientY > bounds.top + bounds.height / 2;
+      nav.insertBefore(activeDrag.row, after ? target.nextElementSibling : target);
+    });
+    nav.addEventListener('pointerup', () => { if (activeDrag?.mode === 'pointer') finishDrag(true); });
+    nav.addEventListener('pointercancel', () => { if (activeDrag?.mode === 'pointer') finishDrag(false); });
     try {
       const saved = JSON.parse(localStorage.getItem(window.GMAuth.key('workspace-navigation-order')) || 'null');
       if (Array.isArray(saved)) {

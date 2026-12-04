@@ -269,6 +269,7 @@
       "id": "gm_auth_module",
       "group": "shared_modules",
       "label": "gm-auth",
+      "shareId": "gm-auth",
       "purpose": "Marketing pins gm-auth 0.1.5 and imports its AuthService to verify credentials. Factory also declares this exact revision for Marketing.",
       "owner": "GoodMorning.mx · gm-auth maintainers",
       "evidenceStatus": "implementation-confirmed",
@@ -313,6 +314,7 @@
       "id": "gm_mcp_module",
       "group": "shared_modules",
       "label": "gm-mcp",
+      "shareId": "gm-mcp",
       "purpose": "Marketing pins and imports the shared Python tool registry. It maps workspace permissions to gm-mcp capabilities before dispatching tool calls. Factory lists a different catalog revision and declares no gm-mcp module for Marketing.",
       "owner": "GoodMorning.mx · gm-mcp maintainers",
       "evidenceStatus": "implementation-confirmed",
@@ -359,6 +361,7 @@
       "id": "gm_agent_catalog",
       "group": "shared_modules",
       "label": "gm-agent",
+      "shareId": "gm-agent",
       "purpose": "A separate module in Factory's catalog; no Marketing direct pin, source import, or product-manifest declaration is established in this snapshot.",
       "owner": "goodmorning-mx/gm-agent",
       "evidenceStatus": "catalog-confirmed",
@@ -381,6 +384,7 @@
       "id": "gm_billing_catalog",
       "group": "shared_modules",
       "label": "gm-billing",
+      "shareId": "gm-billing",
       "purpose": "A separate billing module in Factory's catalog; no Marketing direct pin, source import, or product-manifest declaration is established in this snapshot.",
       "owner": "goodmorning-mx/gm-billing",
       "evidenceStatus": "catalog-confirmed",
@@ -403,6 +407,7 @@
       "id": "gm_payments_catalog",
       "group": "shared_modules",
       "label": "gm-payments",
+      "shareId": "gm-payments",
       "purpose": "A separate payments module in Factory's catalog; no Marketing direct pin, source import, or product-manifest declaration is established in this snapshot.",
       "owner": "goodmorning-mx/gm-payments",
       "evidenceStatus": "catalog-confirmed",
@@ -617,11 +622,15 @@
       "id": "tools_api_uses_gm_mcp",
       "source": "tools_api",
       "target": "gm_mcp_module",
-      "verb": "calls the pinned registry",
-      "purpose": "Marketing passes verified identity context to the shared tool registry; gm-mcp enforces permission and confirmation metadata at invocation.",
+      "verb": "imports and calls the pinned registry",
+      "purpose": "Marketing imports the shared tool registry and passes verified identity context to it; gm-mcp enforces permission and confirmation metadata at invocation.",
       "owner": "Marketing backend and gm-mcp",
       "evidenceStatus": "implementation-confirmed",
       "sources": [
+        {
+          "label": "Marketing imports and constructs the registry",
+          "url": "https://github.com/goodmorning-mx/marketing/blob/40799868bef4bfee0e533ea8dd733b917481415d/backend/app/tool_registry.py#L1-L10"
+        },
         {
           "label": "Marketing context and invocation",
           "url": "https://github.com/goodmorning-mx/marketing/blob/40799868bef4bfee0e533ea8dd733b917481415d/backend/app/adapters.py#L162-L180"

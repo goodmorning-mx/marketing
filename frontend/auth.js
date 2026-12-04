@@ -178,8 +178,31 @@
       handle.setAttribute('aria-label', `${labels[language()].drag}: ${name}`);
       handle.title = labels[language()].pickup;
     });
-    updateHandles();
-    document.addEventListener('goodmarketing:language-change', updateHandles);
+    const updateGripPositions = () => {
+      const compact = window.matchMedia('(max-width: 820px)').matches;
+      nav.querySelectorAll('.side-nav-drag-handle').forEach((handle) => {
+        if (compact) { handle.style.removeProperty('left'); handle.style.removeProperty('top'); return; }
+        const row = handle.closest('.side-nav-item');
+        const label = row?.querySelector('a [data-en]');
+        if (!row || !label) return;
+        const range = document.createRange();
+        range.selectNodeContents(label);
+        const lines = range.getClientRects();
+        const lastLine = lines[lines.length - 1];
+        if (!lastLine) return;
+        const rowBounds = row.getBoundingClientRect();
+        const handleWidth = handle.getBoundingClientRect().width;
+        const rightmostLine = Math.max(...Array.from(lines, (line) => line.right));
+        const left = Math.min(rightmostLine - rowBounds.left + 8, rowBounds.width - handleWidth);
+        handle.style.left = `${Math.max(0, left)}px`;
+        handle.style.top = `${lastLine.top - rowBounds.top + lastLine.height / 2}px`;
+      });
+    };
+    const updateNavigationLabels = () => { updateHandles(); updateGripPositions(); };
+    updateNavigationLabels();
+    document.addEventListener('goodmarketing:language-change', updateNavigationLabels);
+    window.addEventListener('resize', updateGripPositions, { passive: true });
+    if (document.fonts?.ready) document.fonts.ready.then(updateGripPositions);
   }
   function showWorkspaceError(recoverable = false, identity = null) {
     const section = document.createElement('main');

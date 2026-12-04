@@ -24,7 +24,8 @@ test('each workspace navigation has all three destinations after existing links'
     const html = fs.readFileSync(file, 'utf8');
     const nav = html.match(/<nav class="side-nav"[\s\S]*?<\/nav>/)?.[0];
     if (!nav) continue;
-    assert.match(html, /\/auth\.js\?v=workspace-navigation-2/, file);
+    assert.match(html, /\/auth\.js\?v=sidebar-grip-2/, file);
+    assert.match(html, /\/workspace\/workspace\.css\?v=sidebar-grip-1/, file);
     const paths = [...nav.matchAll(/href="(\/workspace\/[^"]+\/)"/g)].map((match) => match[1]);
     assert.deepEqual(paths.slice(-3), destinations.map(([slug]) => `/workspace/${slug}/`), file);
   }

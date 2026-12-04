@@ -14,6 +14,8 @@ test("architecture snapshot has seven distinct domains and unique component IDs"
 
   const nodeIds = new Set(map.nodes.map((node) => node.id));
   assert.equal(nodeIds.size, map.nodes.length);
+  const shareIds = map.nodes.map((node) => node.shareId).filter(Boolean);
+  assert.equal(new Set(shareIds).size, shareIds.length, "component share IDs are unique");
   for (const node of map.nodes) {
     assert.ok(groupIds.has(node.group), `${node.id} references an unknown group`);
     assert.ok(node.purpose && node.owner && node.evidenceStatus, `${node.id} lacks description or evidence status`);
@@ -70,4 +72,27 @@ test("unobserved runtime revisions stay explicitly unknown", () => {
   for (const id of ["factory_frontend", "factory_api", "factory_postgres"]) {
     assert.equal(map.nodes.find((node) => node.id === id)?.servingRevision, "unknown", `${id} must not inherit another resource's revision`);
   }
+});
+
+test("offering paths show separate signed-in and signed-out storage actions", () => {
+  const save = map.journeys.find((journey) => journey.id === "save_authenticated_offering");
+  const preview = map.journeys.find((journey) => journey.id === "preview_only");
+  const saveEdges = save.edgeIds.map((id) => map.edges.find((edge) => edge.id === id));
+  const previewEdge = map.edges.find((edge) => edge.id === "preview_saves_locally");
+  assert.deepEqual(saveEdges.map((edge) => edge.id), ["workspace_opens_offerings", "onboarding_save_request", "onboarding_owner_gate"]);
+  assert.equal(saveEdges.at(-1).target, "postgres_data");
+  assert.equal(previewEdge.target, "browser_preview_storage");
+  assert.ok(preview.edgeIds.includes(previewEdge.id), "standalone preview journey remains available");
+  assert.ok(!save.edgeIds.includes(previewEdge.id), "the two save actions remain separate");
+});
+
+test("shared-module arrows carry module-specific call and import evidence", () => {
+  const login = map.edges.find((edge) => edge.id === "customer_session_uses_gm_auth");
+  const registry = map.edges.find((edge) => edge.id === "tools_api_uses_gm_mcp");
+  assert.match(login.verb, /login service/i);
+  assert.ok(login.sources.some((source) => source.label === "Marketing customer_login service call"));
+  assert.match(registry.verb, /imports/i);
+  assert.ok(registry.sources.some((source) => source.label === "Marketing imports and constructs the registry"));
+  assert.equal(registry.target, "gm_mcp_module");
+  assert.equal(map.nodes.find((node) => node.id === "gm_mcp_module").shareId, "gm-mcp");
 });

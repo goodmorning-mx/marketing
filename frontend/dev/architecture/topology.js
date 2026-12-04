@@ -10,19 +10,19 @@ const domains = {
   external_providers: [1058, 286, "Meta Graph API"],
 };
 
-// [source domain, target domain, line, label x, label y, short action]
+// [source domain, target domain, line, label x, label y, default edge ID]
 const routes = [
-  ["workspace_ui", "api", "M227 103 H311", 268, 103, "calls"],
-  ["api", "storage", "M525 103 H620", 571, 103, "writes"],
-  ["workers", "storage", "M953 103 H838", 897, 103, "claims jobs"],
-  ["workspace_ui", "storage", "M122 70 V31 H729 V66", 419, 31, "writes local preview"],
-  ["factory_infrastructure", "workspace_ui", "M126 253 V140", 126, 201, "declares deployment"],
-  ["factory_infrastructure", "api", "M240 253 L393 141", 306, 202, "declares deployment"],
-  ["factory_infrastructure", "storage", "M276 270 L335 228 H692 L721 142", 624, 228, "provides database"],
-  ["api", "shared_modules", "M455 136 L565 250", 502, 183, "imports"],
-  ["shared_modules", "storage", "M657 253 L750 141", 718, 177, "reads membership"],
-  ["factory_infrastructure", "shared_modules", "M276 286 H485", 378, 286, "declares gm-auth"],
-  ["workers", "external_providers", "M1058 136 V249", 1058, 194, "calls provider"],
+  ["workspace_ui", "api", "M227 103 H311", 268, 51, "workspace_calls_marketing_api"],
+  ["api", "storage", "M525 103 H620", 571, 51, "marketing_api_persists"],
+  ["workers", "storage", "M953 103 H838", 897, 151, "worker_claims_jobs"],
+  ["workspace_ui", "storage", "M122 70 V31 H729 V66", 419, 18, "preview_saves_locally"],
+  ["factory_infrastructure", "workspace_ui", "M126 253 V140", 126, 187, "factory_deploys_workspace_ui"],
+  ["factory_infrastructure", "api", "M240 253 L393 141", 302, 214, "factory_deploys_marketing_api"],
+  ["factory_infrastructure", "storage", "M276 270 L335 228 H692 L721 142", 845, 230, "factory_binds_postgres"],
+  ["api", "shared_modules", "M455 136 L565 250", 480, 170, "tools_api_uses_gm_mcp"],
+  ["shared_modules", "storage", "M657 253 L750 141", 756, 167, "gm_auth_reads_membership"],
+  ["factory_infrastructure", "shared_modules", "M276 286 H485", 378, 322, "factory_declares_gm_auth"],
+  ["workers", "external_providers", "M1058 136 V249", 1058, 194, "worker_sends_provider"],
 ];
 
 const svgNS = "http://www.w3.org/2000/svg";
@@ -37,7 +37,7 @@ function position(button, x, y) {
   button.style.top = (y / 350 * 100) + "%";
 }
 
-export function drawTopology(host, map, isDimmed, selectGroup, selectEdge) {
+export function drawTopology(host, map, isDimmed, selectGroup, selectEdge, activeJourney, selected) {
   host.replaceChildren();
   const svg = svgElement("svg", {viewBox: "0 0 1200 350", "aria-hidden": "true", preserveAspectRatio: "none"});
   const defs = svgElement("defs", {});
@@ -47,10 +47,14 @@ export function drawTopology(host, map, isDimmed, selectGroup, selectEdge) {
   svg.append(defs);
   host.append(svg);
   const nodes = new Map(map.nodes.map(node => [node.id, node]));
-  for (const [from, to, line, x, y, label] of routes) {
+  for (const [from, to, line, x, y, defaultEdgeId] of routes) {
     const links = map.edges.filter(edge => nodes.get(edge.source).group === from && nodes.get(edge.target).group === to);
     if (!links.length) continue;
-    const edge = links.find(item => !isDimmed("edge", item.id)) || links[0];
+    const journey = map.journeys.find((item) => item.id === activeJourney);
+    const journeyEdge = journey && links.find((item) => journey.edgeIds.includes(item.id));
+    const selectedEdge = selected?.type === "edge" && links.find((item) => item.id === selected.id);
+    const selectedNodeEdge = selected?.type === "node" && links.find((item) => item.source === selected.id || item.target === selected.id);
+    const edge = selectedEdge || journeyEdge || selectedNodeEdge || links.find(item => item.id === defaultEdgeId) || links.find(item => !isDimmed("edge", item.id)) || links[0];
     const dimmed = isDimmed("edge", edge.id);
     const path = svgElement("path", {d: line, class: dimmed ? "wire muted-wire" : "wire", "marker-end": "url(#arrowhead)"});
     svg.append(path);
@@ -58,9 +62,9 @@ export function drawTopology(host, map, isDimmed, selectGroup, selectEdge) {
     button.type = "button";
     button.className = "wire-label" + (dimmed ? " dimmed" : "");
     button.dataset.edge = edge.id;
-    button.textContent = edge.id === "delivery_api_queues_job" ? "queues jobs" : label;
+    button.textContent = edge.verb;
     button.title = nodes.get(edge.source).label + " → " + edge.verb + " → " + nodes.get(edge.target).label;
-    button.setAttribute("aria-label", button.title);
+    button.setAttribute("aria-label", `${button.title}. Inspect connection.`);
     button.onclick = () => selectEdge(edge.id);
     position(button, x, y);
     host.append(button);
@@ -71,6 +75,7 @@ export function drawTopology(host, map, isDimmed, selectGroup, selectEdge) {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "domain-anchor domain-" + group.id;
+    button.dataset.group = group.id;
     button.classList.toggle("dimmed", members.every(node => isDimmed("node", node.id)));
     const title = document.createElement("strong");
     title.textContent = group.label;

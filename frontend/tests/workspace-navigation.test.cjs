@@ -51,6 +51,7 @@ test('navigation order uses user and organization scoped storage and accessible 
   assert.match(auth, /button\.disabled/);
   assert.match(auth, /aria-label/);
   assert.match(auth, /nav\.insertBefore/);
+  assert.match(auth, /focusTarget\?\.focus\(\)/);
 });
 
 test('nginx normalizes the three direct routes and protects workspace pages', () => {

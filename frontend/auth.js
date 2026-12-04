@@ -78,6 +78,11 @@
           else nav.insertBefore(items[next], row);
           persist();
           updateControls();
+          const movedControl = row.querySelector(`button[data-direction="${direction}"]`);
+          const focusTarget = movedControl.disabled
+            ? row.querySelector(`button[data-direction="${direction === 'up' ? 'down' : 'up'}"]`)
+            : movedControl;
+          focusTarget?.focus();
         });
         controls.append(button);
       }

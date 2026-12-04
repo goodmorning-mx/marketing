@@ -37,6 +37,7 @@
       key: (name) => `goodmarketing:${identity.organization_id}:${identity.user_id}:${name}`,
       request
     };
+    initializeWorkspaceNavigation();
     document.documentElement.classList.remove('auth-pending');
     document.documentElement.classList.add('auth-ready');
     renderAccount(identity);
@@ -46,6 +47,69 @@
     document.querySelectorAll('[data-brand-name]').forEach((node) => node.textContent = profile.brand_name);
     document.querySelectorAll('[data-account-name]').forEach((node) => node.textContent = identity.name || identity.email);
     document.dispatchEvent(new CustomEvent('goodmarketing:account-ready', { detail: { identity, workspace: profile } }));
+  }
+  function initializeWorkspaceNavigation() {
+    const nav = document.querySelector('.side-nav');
+    if (!nav || !window.GMAuth?.identity) return;
+    const language = () => document.documentElement.lang === 'es' ? 'es' : 'en';
+    const labels = { en: { up: 'Move up', down: 'Move down', group: 'Reorder navigation' }, es: { up: 'Subir', down: 'Bajar', group: 'Reordenar navegación' } };
+    const anchors = [...nav.querySelectorAll(':scope > a')];
+    const rows = anchors.map((link) => {
+      const id = link.dataset.navId || link.getAttribute('href');
+      link.dataset.navId = id;
+      const row = document.createElement('div');
+      row.className = 'side-nav-item';
+      const controls = document.createElement('span');
+      controls.className = 'side-nav-reorder';
+      controls.setAttribute('role', 'group');
+      controls.setAttribute('aria-label', labels[language()].group);
+      for (const direction of ['up', 'down']) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = `side-nav-move side-nav-move-${direction}`;
+        button.dataset.direction = direction;
+        button.textContent = direction === 'up' ? '↑' : '↓';
+        button.addEventListener('click', () => {
+          const index = [...nav.children].indexOf(row);
+          const next = index + (direction === 'up' ? -1 : 1);
+          const items = [...nav.children];
+          if (next < 0 || next >= items.length) return;
+          if (direction === 'up') nav.insertBefore(row, items[next]);
+          else nav.insertBefore(items[next], row);
+          persist();
+          updateControls();
+        });
+        controls.append(button);
+      }
+      row.append(link, controls);
+      return row;
+    });
+    const persist = () => {
+      try { localStorage.setItem(window.GMAuth.key('workspace-navigation-order'), JSON.stringify([...nav.children].map((row) => row.querySelector('a').dataset.navId))); } catch {}
+    };
+    const updateControls = () => {
+      nav.querySelectorAll('.side-nav-reorder').forEach((group) => group.setAttribute('aria-label', labels[language()].group));
+      [...nav.children].forEach((row, index, items) => {
+        row.querySelectorAll('button').forEach((button) => {
+          const direction = button.dataset.direction;
+          button.disabled = direction === 'up' ? index === 0 : index === items.length - 1;
+          button.setAttribute('aria-label', labels[language()][direction]);
+          button.title = labels[language()][direction];
+        });
+      });
+    };
+    rows.forEach((row) => nav.append(row));
+    try {
+      const saved = JSON.parse(localStorage.getItem(window.GMAuth.key('workspace-navigation-order')) || 'null');
+      if (Array.isArray(saved)) {
+        const rowById = new Map(rows.map((row) => [row.querySelector('a').dataset.navId, row]));
+        const ordered = [...new Set(saved.filter((id) => typeof id === 'string' && rowById.has(id)))].map((id) => rowById.get(id));
+        rows.filter((row) => !ordered.includes(row)).forEach((row) => ordered.push(row));
+        ordered.forEach((row) => nav.append(row));
+      }
+    } catch {}
+    updateControls();
+    document.addEventListener('goodmarketing:language-change', updateControls);
   }
   function showWorkspaceError(recoverable = false, identity = null) {
     const section = document.createElement('main');

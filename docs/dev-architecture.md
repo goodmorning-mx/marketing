@@ -2,6 +2,10 @@
 
 Open `/dev/architecture/` on the Marketing DEV frontend. The viewer reads a checked-in snapshot from `frontend/dev/architecture/data.json`. On container startup, a map-specific entrypoint writes the deployment platform’s frontend commit to a second static file, `revision.json`. It accepts only a full lowercase Git SHA. Missing metadata leaves the serving revision unknown.
 
+The journey inventory in `journeys.json` covers customer entry points and branches. Update the affected record when a journey changes. Record the observed gap, customer impact, difficulty and smallest proposed fix. The engineering lead confirms authorization separately from the finding. For work in development, keep one owner and the remaining acceptance steps.
+
+The Bible register in `bibles.json` tracks field collection capability by intended use. A confirmed count needs a customer-accessible collection path and storage evidence for that field’s subject. A browser-only preview or a related value at a different scope can supply partial evidence. Keep the original field and section names, distinguish missing inventories from zero collection, and review provisional importance ranks against the named consumer. Keep account values out of this register.
+
 1. Record the full Marketing and Factory DEV commits. Follow each changed customer action from its UI handler to the API route, storage operation and any worker or provider call. For the signed-out preview, check the browser storage handler.
 2. Compare Marketing's dependency pins and import sites with Factory's module registry and `products/marketing.json`. Read shared implementation at the revision Marketing pins. Track the catalog entry, direct use and product declaration independently.
 3. Update the affected nodes, connections, journey order and snapshot revisions. When a domain or its representative connection changes, adjust the layout and labels in `topology.js`. Pin evidence to the exact file and lines that establish each claim. Cite public code and configuration paths only. Keep customer data, runtime values, credentials and logs out of the snapshot.

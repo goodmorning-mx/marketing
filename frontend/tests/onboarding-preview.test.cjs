@@ -11,7 +11,7 @@ const dockerfile = fs.readFileSync(path.join(root, 'Dockerfile'), 'utf8');
 const companyTemplate = JSON.parse(fs.readFileSync(path.join(root, 'templates/bibles/company/profile.json'), 'utf8'));
 const repositoryCompanyTemplate = JSON.parse(fs.readFileSync(path.join(root, '..', 'templates/bibles/company/profile.json'), 'utf8'));
 
-test('manual preview is directly served without workspace authentication or provider code', () => {
+test('manual preview stays signed out, local, and AI-disabled', () => {
   assert.match(html, /href="\/workspace\/workspace\.css"/);
   assert.match(html, /src="\/onboarding-preview\/preview\.js"/);
   assert.doesNotMatch(html, /auth\.js|workspace\/onboarding\/setup\.js|workspace\/workspace\.js/);
@@ -19,6 +19,7 @@ test('manual preview is directly served without workspace authentication or prov
   assert.match(html, /Set up with AI/);
   assert.match(html, /disabled aria-disabled="true"/);
   assert.match(script, /fetch\("\/templates\/bibles\/company\/profile\.json", \{ credentials: "omit" \}\)/);
+  assert.match(script, /localStorage\.setItem\(STORAGE_KEY/);
   assert.doesNotMatch(script, /XMLHttpRequest|sendBeacon|GMAuth|openrouter|\/api\//i);
   assert.match(dockerfile, /COPY onboarding-preview \/usr\/share\/nginx\/html\/onboarding-preview/);
   assert.match(dockerfile, /COPY templates\/bibles\/company \/usr\/share\/nginx\/html\/templates\/bibles\/company/);
@@ -28,42 +29,69 @@ test('manual preview is directly served without workspace authentication or prov
   assert.deepEqual(companyTemplate, repositoryCompanyTemplate);
 });
 
-test('drafts retain the browser-local key and Company identity with legacy tone migration', () => {
+test('Company save accepts only a name while explicit confirmation keeps four core answers', () => {
   assert.match(script, /gm-manual-onboarding-preview-v1/);
-  assert.match(script, /localStorage\.setItem\(STORAGE_KEY/);
-  assert.match(script, /localStorage\.removeItem\(STORAGE_KEY\)/);
-  assert.match(html, /id="clear-draft"/);
-  assert.match(script, /companyBible:\{id:makeId\(\),entityType:companyTemplate\.entityType,version:1,status:"Draft",lastUpdated:/);
-  assert.match(script, /draft\.tones=Array\.isArray\(old\.tones\)\?old\.tones:\(old\.tone\?\[old\.tone\]:\[\]\)/);
-  assert.match(script, /item\.kind=kind\.value;persist\(\)/);
-  assert.match(script, /photos:\[\]/);
-  assert.match(script, /confirmations\.push\(\{values:coreValues\(\),revision:draft\.companyBible\.version,confirmedAt:new Date\(\)\.toISOString\(\),context:"local-preview"\}\)/);
-  assert.doesNotMatch(script, /ownerId|accountId|verifiedBy|verifier:/i);
-});
-
-test('the six steps remain bilingual and audience answers have one edit destination', () => {
-  assert.match(script, /steps:\["Company","Brand identity","Brand voice and audience","Products and services","Business context","Review"\]/);
-  assert.match(script, /steps:\["Empresa","Identidad de marca","Voz de marca y audiencia","Productos y servicios","Contexto del negocio","Revisión"\]/);
-  assert.match(script, /b\.disabled=i>draft\.step/);
-  assert.match(script, /reviewTitle:"Review your Bible drafts"/);
-  assert.match(script, /reviewTitle:"Revisa tus borradores de Biblia"/);
-  assert.match(script, /makeInput\("customer",c\(\)\.customer,true,\{id:"audience-label"\}\)/);
-  assert.match(script, /makeInput\("desiredOutcome",c\(\)\.desiredOutcome,true,\{id:"audience-outcome"\}\)/);
-  assert.match(script, /choices\("audienceScope"/);
-  assert.match(script, /\[c\(\)\.audienceTitle,draft\.customer\]/);
-  assert.match(script, /button\(c\(\)\.returnReview/);
-});
-
-test('optional enrichment stays local, editable, and does not alter the Company draft requirement', () => {
-  for (const token of ['industry-options', 'industryOther', 'suggestColors', 'getImageData', 'palette', 'max:3', 'addProduct', 'addService', 'difference', 'reachLevels', 'serviceAreas', 'languages', 'goalTimeframe', 'review-gaps']) {
-    assert.ok(script.includes(token), `missing preview feature: ${token}`);
-  }
-  assert.match(script, /if\(!draft\.companyName\.trim\(\)\)/);
+  assert.match(script, /nameRequired:/);
   assert.match(script, /disabled=!draft\.companyName\.trim\(\)/);
-  assert.match(script, /companyBible:\{\.\.\.clean\(\)\.companyBible,\.\.\.\(old\.companyBible\|\|\{\}\)\}/);
-  assert.match(script, /credentials: "omit"/);
-  assert.doesNotMatch(script, /fetch\([^)]*(?:POST|method)|sendBeacon|XMLHttpRequest|\/api\//i);
+  assert.match(script, /coreFields\.map\(/);
+  assert.match(script, /confirmations\.push\(\{values:coreValues\(\),revision:draft\.companyBible\.version/);
+  assert.match(script, /revision===draft\.companyBible\.version/);
+  assert.match(script, /commercialName|primaryCustomer/);
+  assert.match(script, /companyName:"Business name"/);
+  assert.match(script, /offerType:"What do you offer\?"/);
+  assert.match(script, /moreCompany:"More company details"/);
+  assert.match(html, /id="clear-draft"/);
+});
+
+test('six bilingual steps keep brand, audience, offerings, and context separate', () => {
+  assert.match(script, /steps:\["Company","Brand","Audience","Products and services","Business context","Review"\]/);
+  assert.match(script, /steps:\["Empresa","Marca","Audiencia","Productos y servicios","Contexto del negocio","Revisión"\]/);
+  for (const text of ['How do you sound?', 'Mostly casual', 'Balanced', 'Mostly formal', 'Visual style', 'Price position', 'Approach', 'Which customers?', 'What do they want?', 'What matters when they buy?', 'What are these answers based on?', 'Language name']) assert.ok(script.includes(text), `missing requested copy: ${text}`);
+  for (const text of ['¿Cómo se expresa tu marca?', 'Mayormente informal', 'Equilibrada', 'Mayormente formal', '¿Qué clientes?', '¿Qué buscan?', '¿En qué se basan estas respuestas?', 'Nombre del idioma']) assert.ok(script.includes(text), `missing Spanish copy: ${text}`);
+  assert.match(script, /function renderBrand\(/);
+  assert.match(script, /function renderAudience\(/);
+  assert.match(script, /function renderOfferings\(/);
+  assert.match(script, /function renderContext\(/);
+  assert.match(script, /function renderReview\(/);
+  assert.match(script, /btn\(c\(\)\.returnReview/);
+});
+
+test('formality and audience migrations preserve old information without false defaults', () => {
+  assert.match(script, /formality:null/);
+  assert.match(script, /old\.formality===0\)draft\.formality="casual"/);
+  assert.match(script, /old\.formality===4\)draft\.formality="formal"/);
+  assert.match(script, /draft\.legacyFormality=old\.formality/);
+  assert.match(script, /Previous tone choices|Tonos anteriores/);
+  assert.match(script, /A previous voice answer is preserved/);
+  assert.match(script, /draft\.tones=Array\.isArray\(old\.tones\)\?old\.tones:\(old\.tone\?\[old\.tone\]:\[\]\)/);
+  assert.match(script, /draft\.audienceSpecific=old\.customer/);
+  assert.match(script, /draft\.desiredOutcome="other";draft\.outcomeOther=String\(old\.desiredOutcome\)/);
+  assert.match(script, /draft\.languages=\[\.\.\.new Set/);
+  assert.match(script, /draft\.formality\?c\(\)\[draft\.formality\]:""/);
+  assert.ok(script.includes("{products:c().product,services:c().service,both:c().both})[draft.companyType]"));
+});
+
+test('audience profile attributes claims and excludes unanswered buying factors', () => {
+  assert.match(script, /function audienceProfile\(/);
+  assert.match(script, /sourceEstimate:"You estimate"/);
+  assert.match(script, /sourceConversations:"As you report it, customer conversations suggest"/);
+  assert.match(script, /sourceUnspecified:"Source unspecified"/);
+  assert.match(script, /value&&value!=="unknown"/);
+  assert.match(script, /they want to \$\{outcome\.toLowerCase\(\)\}/);
+  assert.match(script, /c\(\)\[key\]\.toLowerCase\(\)\} is \$\{c\(\)\[value\]\.toLowerCase\(\)\}/);
+  assert.match(script, /audienceText\(\)/);
+  assert.match(script, /audienceProfile\(\)/);
+});
+
+test('brand colors, repeatable offerings, languages, and review destinations remain editable', () => {
+  for (const token of ['suggestedPalette', 'getImageData', 'colorButton(color)', 'function addColor', 'draft.palette.splice(index,1)', 'photos:[]', 'item.difference', 'draft.offerings.push', 'serviceAreas', 'goalTimeframe', 'custom-language-name', 'toLocaleLowerCase', '#add-offering']) assert.ok(script.includes(token), `missing preview feature: ${token}`);
+  assert.match(script, /image is analyzed on this device and is not saved or uploaded/);
+  assert.match(script, /\["visualStyle",c\(\)\.visualStyle/);
+  assert.match(script, /\["pricePosition",c\(\)\.pricePosition/);
+  assert.match(script, /\["approach",c\(\)\.approach/);
+  assert.match(script, /\.closest\("details"\)\.open=true/);
+  assert.match(script, /\$\("step-content"\)\.querySelector\(selector\)/);
+  assert.match(css, /:focus-visible/);
   assert.match(css, /@media\(max-width:520px\)/);
-  assert.match(css, /\.offering-detail:not\(\[open\]\) summary/);
   assert.match(css, /\.review-gaps/);
 });

@@ -1,5 +1,15 @@
 # GoodMarketing Sol and Luna handoffs
 
+## Scope, usage and current context
+
+- Start from the approved customer outcome, current revision and a concrete acceptance check. Make the smallest sufficient change. Record adjacent findings once in the existing ledger. Ask for a decision only if proceeding requires changing the approved scope or resolving a material ambiguity. Continue independent authorized work.
+- Keep the current owner when a handoff would duplicate work. Choose the lowest capable role for a distinct assignment. Workspace Luna owns bounded UI implementation and inventory. Backend Luna owns bounded API, storage and collection tracing. Trace a shared mechanism once and check field-specific exceptions.
+- Use Product UI/UX Astra for consequential design decisions and Backend Architecture Astra for decisions involving shared data ownership, tenancy, scale or migrations. Sol owns DEV operating evidence. The engineering lead owns priorities, scope decisions within user authorization and final acceptance. Use the same routing rules for further delegation.
+- Named launches use medium reasoning and no history fork. Verify the recorded settings before reuse or dispatch: Luna uses `gpt-6-luna`, Astra uses `gpt-6.2-astra`, and Sol uses `gpt-6.2-sol`. If the required settings are unavailable, ask before substituting.
+- In every handoff include the exact model and effort, one owner, approved outcome and boundaries, revision, relevant paths or decisions, existing evidence, remaining acceptance check and authorized target. Include the applicable operating rules directly, including the Luna assignment text below. A follow-up needs only the applicable rules and changed context.
+- Use one current record in the existing issue, PR or ledger for each journey or shared mechanism. Link its owner, revision, decision, evidence and next unresolved step. Carry forward evidence while the inputs and affected behavior still match. Reopen checks when a change could invalidate them.
+- Verify through the normal entry point in proportion to risk. Check local copy in its screen, persistence through save and reload, and shared data through affected consumers. Add a specialist review only for a distinct unresolved question or a required project review. Report milestones, decisions and blockers without waking engineers for status-only turns.
+
 ## Starting a Sol chat
 
 Use GPT-6.2 Sol (`gpt-6.2-sol`) with medium reasoning. Own operating evidence, DEV release verification and any request to the tester. Check Coolify through the existing Factory integration. Never ask the user for Coolify login, credentials, dashboard access or deployment-history exports. If a record is inaccessible, state exactly which app and Marketing revision remain unverified, then continue independent checks.

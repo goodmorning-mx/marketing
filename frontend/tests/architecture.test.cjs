@@ -104,3 +104,10 @@ test("connection fragments restore before optional journey filters", () => {
   assert.ok(connectionBranch >= 0 && journeyBranch > connectionBranch,
     "a connection plus journey fragment must restore the selected connection and its journey");
 });
+
+test("repeatable map controls have occurrence-specific focus return keys", () => {
+  assert.ok(viewerSource.includes("journey-path:${journey.id}:${edge.id}:source"));
+  assert.ok(viewerSource.includes("journey-path:${journey.id}:${edge.id}:target"));
+  assert.ok(viewerSource.includes("evidence-note:${note.id}:${node.id}"));
+  assert.ok(viewerSource.includes('params.has("domain")'), "domain inspector selections get a history fragment");
+});

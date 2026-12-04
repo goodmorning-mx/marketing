@@ -62,6 +62,7 @@ export function drawTopology(host, map, isDimmed, selectGroup, selectEdge, activ
     button.type = "button";
     button.className = "wire-label" + (dimmed ? " dimmed" : "");
     button.dataset.edge = edge.id;
+    button.dataset.mapControl = `topology-edge:${edge.id}`;
     button.textContent = edge.verb;
     button.title = nodes.get(edge.source).label + " → " + edge.verb + " → " + nodes.get(edge.target).label;
     button.setAttribute("aria-label", `${button.title}. Inspect connection.`);
@@ -76,6 +77,7 @@ export function drawTopology(host, map, isDimmed, selectGroup, selectEdge, activ
     button.type = "button";
     button.className = "domain-anchor domain-" + group.id;
     button.dataset.group = group.id;
+    button.dataset.mapControl = `topology-domain:${group.id}`;
     button.classList.toggle("dimmed", members.every(node => isDimmed("node", node.id)));
     const title = document.createElement("strong");
     title.textContent = group.label;

@@ -38,6 +38,7 @@ const getGroup = (id) => map.groups.find((group) => group.id === id);
 
 function controlLocator(element) {
   if (!element?.matches?.("button")) return null;
+  if (element.dataset.mapControl) return { mapControl: element.dataset.mapControl };
   for (const key of ["component", "edge", "journey", "group"]) {
     if (element.dataset[key]) return { key, id: element.dataset[key], className: element.className };
   }
@@ -47,6 +48,27 @@ function controlLocator(element) {
 
 function locateControl(locator) {
   if (!locator) return null;
+  if (locator.mapControl) {
+    let target = document.querySelector(`[data-map-control="${CSS.escape(locator.mapControl)}"]`);
+    if (locator.mapControl.startsWith("directory-node:")) {
+      elements.directory.open = true;
+      target = document.querySelector(`[data-map-control="${CSS.escape(locator.mapControl)}"]`);
+    }
+    if (locator.mapControl.startsWith("all-edge:")) {
+      document.querySelector("#all-connections").open = true;
+      target = document.querySelector(`[data-map-control="${CSS.escape(locator.mapControl)}"]`);
+    }
+    if ((!target || !target.getClientRects().length) && locator.mapControl.startsWith("topology-domain:")) {
+      const groupId = locator.mapControl.slice("topology-domain:".length);
+      target = document.querySelector(`[data-map-control="domain-directory:${CSS.escape(groupId)}"]`);
+    }
+    if ((!target || !target.getClientRects().length) && locator.mapControl.startsWith("topology-edge:")) {
+      const edgeId = locator.mapControl.slice("topology-edge:".length);
+      document.querySelector("#all-connections").open = true;
+      target = document.querySelector(`[data-map-control="all-edge:${CSS.escape(edgeId)}"]`);
+    }
+    return target?.getClientRects().length ? target : null;
+  }
   if (locator.key === "reuse-toggle") return elements.reuseToggle;
   let matches = [...document.querySelectorAll(`[data-${locator.key}="${CSS.escape(locator.id)}"]`)];
   let target = matches.find((element) => element.className === locator.className && element.getClientRects().length) ||
@@ -74,6 +96,7 @@ function fragmentForState() {
     if (node?.shareId && !activeJourney) params.set("module", node.shareId);
     else params.set("component", node.id);
   } else if (selected?.type === "edge") params.set("connection", selected.id);
+  else if (selected?.type === "group") params.set("domain", selected.id);
   if (selected && activeJourney) params.set("journey", activeJourney);
   else if (selected && reuseHighlight && !params.has("module")) params.set("view", "reuse");
   else if (!selected && activeJourney) params.set("journey", activeJourney);
@@ -118,7 +141,7 @@ function restoreFragment() {
   const params = new URLSearchParams(raw);
   const keys = [...params.keys()];
   let valid = keys.length > 0 && new Set(keys).size === keys.length &&
-    keys.every((key) => ["module", "component", "journey", "connection", "view"].includes(key));
+    keys.every((key) => ["module", "component", "journey", "connection", "domain", "view"].includes(key));
   if (params.has("module")) {
     const node = map.nodes.find((item) => item.shareId === params.get("module"));
     valid = valid && keys.length === 1 && Boolean(node);
@@ -140,7 +163,7 @@ function restoreFragment() {
       reuseHighlight = params.get("view") === "reuse";
       selected = { type: "node", id: node.id };
       selectionBase = { journey: activeJourney, reuse: reuseHighlight };
-      returnLocator = { key: "component", id: node.id };
+      returnLocator = { mapControl: `directory-node:${node.id}` };
       inspectionOpen = true;
     }
   } else if (params.has("connection")) {
@@ -154,7 +177,21 @@ function restoreFragment() {
       reuseHighlight = params.get("view") === "reuse";
       selected = { type: "edge", id: edge.id };
       selectionBase = { journey: activeJourney, reuse: reuseHighlight };
-      returnLocator = { key: "edge", id: edge.id };
+      returnLocator = { mapControl: `all-edge:${edge.id}` };
+      inspectionOpen = true;
+    }
+  } else if (params.has("domain")) {
+    const group = getGroup(params.get("domain"));
+    const journey = params.has("journey") && map.journeys.find((item) => item.id === params.get("journey"));
+    valid = valid && Boolean(group) && keys.every((key) => ["domain", "journey", "view"].includes(key)) &&
+      !(params.has("journey") && params.has("view")) && (!params.has("journey") || Boolean(journey)) &&
+      (!params.has("view") || params.get("view") === "reuse");
+    if (valid) {
+      activeJourney = journey?.id || null;
+      reuseHighlight = params.get("view") === "reuse";
+      selected = { type: "group", id: group.id };
+      selectionBase = { journey: activeJourney, reuse: reuseHighlight };
+      returnLocator = { mapControl: `domain-directory:${group.id}` };
       inspectionOpen = true;
     }
   } else if (params.has("journey")) {
@@ -241,6 +278,9 @@ function nodeButton(node, extraClass = "") {
   const button = make("button", `component-button ${extraClass}`.trim());
   button.type = "button";
   button.dataset.component = node.id;
+  button.dataset.mapControl = extraClass === "directory-inline"
+    ? `domain-node:${node.group}:${node.id}`
+    : `directory-node:${node.id}`;
   button.setAttribute("aria-label", `${node.label}. ${node.purpose}`);
   button.setAttribute("aria-pressed", String(selected?.type === "node" && selected.id === node.id));
   button.classList.toggle("is-dimmed", isDimmed("node", node.id));
@@ -277,14 +317,13 @@ function renderDomains() {
     const title = make("h3", "domain-title", group.label);
     title.id = `domain-${group.id}`;
     head.append(title);
-    if (group.id === "factory_infrastructure") {
-      const inspect = make("button", "domain-inspect", "Inspect Factory");
-      inspect.type = "button";
-      inspect.dataset.group = group.id;
-      inspect.setAttribute("aria-label", "Inspect Factory domain");
-      inspect.addEventListener("click", () => selectGroup(group.id));
-      head.append(inspect);
-    }
+    const inspect = make("button", "domain-inspect", group.id === "factory_infrastructure" ? "Inspect Factory" : "Inspect domain");
+    inspect.type = "button";
+    inspect.dataset.group = group.id;
+    inspect.dataset.mapControl = `domain-directory:${group.id}`;
+    inspect.setAttribute("aria-label", `Inspect ${group.label} domain`);
+    inspect.addEventListener("click", () => selectGroup(group.id));
+    head.append(inspect);
     section.append(head);
     const list = make("div", "component-list");
     for (const node of nodes) list.append(nodeButton(node));
@@ -299,6 +338,7 @@ function renderJourneyCards() {
     const button = make("button", "journey-card");
     button.type = "button";
     button.dataset.journey = journey.id;
+    button.dataset.mapControl = `journey:${journey.id}`;
     button.setAttribute("aria-pressed", String(activeJourney === journey.id));
     button.setAttribute("aria-label", journey.label);
     const label = make("span", "journey-label", journey.label);
@@ -321,11 +361,12 @@ function renderJourneyCards() {
   elements.reuseToggle.classList.toggle("is-active", reuseHighlight);
 }
 
-function pathComponent(id) {
+function pathComponent(id, controlKey) {
   const node = getNode(id);
   const button = make("button", "path-component", node.label);
   button.type = "button";
   button.dataset.component = node.id;
+  button.dataset.mapControl = controlKey;
   button.addEventListener("click", () => selectNode(node.id));
   return button;
 }
@@ -348,6 +389,7 @@ function renderJourneyDetail() {
       const evidence = make("button", "offering-evidence", edge.verb);
       evidence.type = "button";
       evidence.dataset.edge = edge.id;
+      evidence.dataset.mapControl = `offering-edge:${edge.id}`;
       evidence.setAttribute("aria-label", `${getNode(edge.source).label} ${edge.verb} ${getNode(edge.target).label}. Inspect connection.`);
       evidence.addEventListener("click", () => selectEdge(edge.id));
       signedIn.append(evidence);
@@ -359,6 +401,7 @@ function renderJourneyDetail() {
     const preview = make("button", "offering-evidence", previewEdge.verb);
     preview.type = "button";
     preview.dataset.edge = previewEdge.id;
+    preview.dataset.mapControl = `offering-edge:${previewEdge.id}`;
     preview.setAttribute("aria-label", `${getNode(previewEdge.source).label} ${previewEdge.verb} ${getNode(previewEdge.target).label}. Inspect connection.`);
     preview.addEventListener("click", () => selectEdge(previewEdge.id));
     signedOut.append(preview);
@@ -376,13 +419,14 @@ function renderJourneyDetail() {
     const item = make("li", "path-step");
     item.append(make("span", "step-number", String(index + 1).padStart(2, "0")));
     const route = make("div", "step-route");
-    route.append(pathComponent(edge.source));
+    route.append(pathComponent(edge.source, `journey-path:${journey.id}:${edge.id}:source`));
     const connection = make("button", "path-verb", edge.verb);
     connection.type = "button";
     connection.dataset.edge = edge.id;
+    connection.dataset.mapControl = `journey-edge:${journey.id}:${edge.id}`;
     connection.setAttribute("aria-label", `${getNode(edge.source).label} ${edge.verb} ${getNode(edge.target).label}. Inspect connection.`);
     connection.addEventListener("click", () => selectEdge(edge.id));
-    route.append(connection, pathComponent(edge.target));
+    route.append(connection, pathComponent(edge.target, `journey-path:${journey.id}:${edge.id}:target`));
     item.append(route);
     list.append(item);
   });
@@ -391,10 +435,11 @@ function renderJourneyDetail() {
   elements.journeyDetail.append(section);
 }
 
-function edgeButton(edge, extraClass = "") {
+function edgeButton(edge, extraClass = "", controlKey = `edge:${edge.id}`) {
   const button = make("button", `connection-card ${extraClass}`.trim());
   button.type = "button";
   button.dataset.edge = edge.id;
+  button.dataset.mapControl = controlKey;
   button.setAttribute("aria-pressed", String(selected?.type === "edge" && selected.id === edge.id));
   button.classList.toggle("is-dimmed", isDimmed("edge", edge.id));
   const route = make("span", "connection-route");
@@ -408,7 +453,7 @@ function edgeButton(edge, extraClass = "") {
 
 function renderConnections() {
   elements.connections.replaceChildren();
-  for (const edge of map.edges) elements.connections.append(edgeButton(edge));
+  for (const edge of map.edges) elements.connections.append(edgeButton(edge, "", `all-edge:${edge.id}`));
 }
 
 function renderNotes() {
@@ -423,6 +468,7 @@ function renderNotes() {
       const button = make("button", "inline-select", node.label);
       button.type = "button";
       button.dataset.component = node.id;
+      button.dataset.mapControl = `evidence-note:${note.id}:${node.id}`;
       button.addEventListener("click", () => selectNode(node.id));
       links.append(button);
     }
@@ -644,7 +690,7 @@ function renderGroupDetail(group) {
   }
   evidence.append(make("h3", "detail-subhead", "Connected paths"));
   const list = make("div", "neighbor-list");
-  for (const edge of connected) list.append(edgeButton(edge, "neighbor-connection"));
+  for (const edge of connected) list.append(edgeButton(edge, "neighbor-connection", `domain-edge:${group.id}:${edge.id}`));
   evidence.append(list);
   layout.append(main, evidence);
   elements.selection.append(header, owner, layout);

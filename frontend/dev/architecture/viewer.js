@@ -160,7 +160,7 @@ function renderBibleDetails(bible) {
     renderBibleRows();
   });
   head.append(close);
-  details.append(head, make("p", "muted-copy", bible.source ? `Source inventory: ${bible.source}` : "Source inventory not recorded."));
+  details.append(head, make("p", "muted-copy", bible.source));
   const searchLabel = make("label", "field-search-label", "Find a field or section");
   const search = make("input", "field-search");
   search.type = "search";

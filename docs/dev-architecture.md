@@ -1,0 +1,9 @@
+# Refresh the DEV architecture map
+
+Open `/dev/architecture/` on the Marketing DEV frontend. The viewer reads a checked-in snapshot from `frontend/dev/architecture/data.json`. On container startup, a map-specific entrypoint writes the deployment platform’s frontend commit to a second static file, `revision.json`. It accepts only a full lowercase Git SHA. Missing metadata leaves the serving revision unknown.
+
+1. Record the full Marketing and Factory DEV commits. Follow each changed customer action from its UI handler to the API route, storage operation and any worker or provider call. For the signed-out preview, check the browser storage handler.
+2. Compare Marketing's dependency pins and import sites with Factory's module registry and `products/marketing.json`. Read shared implementation at the revision Marketing pins. Track the catalog entry, direct use and product declaration independently.
+3. Update the affected nodes, connections, journey order and snapshot revisions. When a domain or its representative connection changes, adjust the layout and labels in `topology.js`. Pin evidence to the exact file and lines that establish each claim. Cite public code and configuration paths only. Keep customer data, runtime values, credentials and logs out of the snapshot.
+4. Treat a manifest as configuration evidence. To record a serving revision, match Factory's deployment history for that application to the Marketing SHA, check for later rollbacks and confirm the deployed behavior. Record any missing observation explicitly. A frontend response cannot establish which API or worker process is running.
+5. Check each link at its pinned revision, exercise the changed path in the viewer and review the narrow-screen list. Verify that the production host configuration returns 404 for both the page and its data. Publish the change through a PR to Marketing DEV.

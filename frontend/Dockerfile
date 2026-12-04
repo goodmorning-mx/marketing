@@ -35,6 +35,8 @@ COPY data-deletion /usr/share/nginx/html/data-deletion
 COPY workspace /usr/share/nginx/html/workspace
 COPY onboarding-preview /usr/share/nginx/html/onboarding-preview
 COPY templates/bibles/company /usr/share/nginx/html/templates/bibles/company
+COPY docker-entrypoint.d/40-architecture-revision.sh /docker-entrypoint.d/40-architecture-revision.sh
+COPY dev/architecture /srv/marketing-dev/dev/architecture
 COPY nginx.conf /etc/nginx/templates/default.conf.template
 
 EXPOSE 80

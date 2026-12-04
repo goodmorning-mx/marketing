@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c1322">
+  <title>Marketing DEV architecture map</title>
+  <link rel="stylesheet" href="./viewer.css">
+  <script type="module" src="./viewer.js"></script>
+</head>
+<body>
+  <main class="architecture" id="architecture">
+    <header class="page-header">
+      <div class="title-block">
+        <p class="eyebrow">GOODMORNING · DEVELOPMENT</p>
+        <h1>GoodMarketing architecture</h1>
+        <p class="lede">A source-linked map of the DEV product, its shared modules, and the Factory declarations.</p>
+      </div>
+      <div class="snapshot" id="snapshot" aria-label="Source snapshot revisions">
+        <span class="loading-label">Loading source revisions…</span>
+      </div>
+    </header>
+
+    <div class="notice" id="load-error" role="alert" hidden></div>
+
+    <section class="journey-section" aria-labelledby="journey-heading">
+      <div class="section-heading compact-heading">
+        <div>
+          <h2 id="journey-heading">Journeys</h2>
+        </div>
+        <div class="journey-actions">
+          <button class="reuse-toggle" id="reuse-toggle" type="button" aria-pressed="false">Show GoodMorning.mx reuse</button>
+          <button class="quiet-button" id="clear-focus" type="button" hidden>Clear focus</button>
+        </div>
+      </div>
+      <div class="journey-list" id="journeys" aria-label="Architecture journeys"></div>
+      <div class="journey-detail" id="journey-detail" aria-live="polite"></div>
+    </section>
+
+    <section class="topology-section" aria-labelledby="topology-heading">
+      <div class="section-heading">
+        <div>
+          <h2 id="topology-heading">System connections</h2>
+        </div>
+        <p class="section-note">Select a domain to explore its components. Select a connection for its evidence.</p>
+      </div>
+      <div class="architecture-graph" id="topology"></div>
+    </section>
+
+    <details class="domain-directory" id="domain-directory">
+      <summary>Browse components by domain</summary>
+      <div class="domain-grid" id="domains"></div>
+    </details>
+
+    <section class="inspect-section" aria-label="Selected architecture detail">
+      <div id="selection-detail" class="selection-detail" aria-live="polite">
+        <div class="empty-detail">
+          <span class="detail-mark" aria-hidden="true">↗</span>
+          <div><h2>Inspect the map</h2><p>Select a component or connection to see its purpose, owner, neighbors, and pinned source links.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <details class="all-connections" id="all-connections">
+      <summary>All connections</summary>
+      <div class="connection-list" id="connections"></div>
+    </details>
+
+    <details class="evidence-notes">
+      <summary>Evidence notes and open boundaries</summary>
+      <div class="note-list" id="notes"></div>
+    </details>
+
+    <footer class="page-footer">
+      <span>Evidence describes checked-in code and declared configuration. It does not establish live service health or provider outcomes.</span>
+      <span id="evidence-legend"></span>
+    </footer>
+  </main>
+</body>
+</html>

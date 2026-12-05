@@ -56,6 +56,7 @@ def test_gm_auth_migrations_succeed_on_first_and_repeated_startup(monkeypatch):
             "marketing:instagram-permission-diagnostic:1",
             "marketing:instagram-asset-diagnostic:1",
             "marketing:instagram-page-task-diagnostic:1",
+            "marketing:campaign-draft-tombstones:1",
         }
         assert {
             "gm_auth_users", "gm_auth_organizations", "gm_auth_memberships",
@@ -179,7 +180,7 @@ def test_migrations_replay_over_preexisting_adapters_schema_without_losing_data(
         assert campaign_columns["workspace_id"] == "YES"
         assert campaign_columns["duration_days"] == "YES"
         assert campaign_columns["posting_frequency"] == "YES"
-        assert version_count == 28
+        assert version_count == 29
     finally:
         if main._runtime_engine is not None:
             main._runtime_engine.dispose()

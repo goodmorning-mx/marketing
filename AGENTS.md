@@ -4,6 +4,8 @@ For GoodMarketing work, keep one accountable owner per outcome. Apply the scope,
 
 Before delegating, identify the existing engineer chat and its current assignment. Default bounded inventory, implementation and evidence tracing to the appropriate Luna chat at medium reasoning. Keep small tasks with their current owner when a handoff costs more than it saves. Get explicit user approval before starting a temporary agent or assigning a second owner to the same outcome. Escalate to Astra only with a written unresolved question, the evidence Luna already gathered and the decision required.
 
+After handing work to its owner, yield. Resume on a completion notification, a concrete blocker, or the user's explicit status request. Avoid timed polling, repeated reads of an unfinished diff, and duplicate tests. Give the owner authority to finish through the approved PR path and hand the merged revision to Sol. Review the completed change once and reuse passing evidence unless a relevant input or behavior changes.
+
 If any participating chat or agent hits a model usage limit, stop work and further dispatch on that assignment. Report what is saved and what remains, and wait for explicit user approval before retrying, switching chats or changing models. Apply this stop rule at every delegation level.
 
 Let CI run independently. After an authorized merge, give the existing Sol release chat one verification assignment with the merged SHA and affected apps. Respect release holds. Reopen review only for a specific unresolved issue or a required project check.

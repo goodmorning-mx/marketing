@@ -22,6 +22,7 @@
     return labels[frequency] || frequency || (es() ? "No disponible" : "Unavailable");
   };
   let savedCampaignConfirmationId = null;
+  let deletedCampaignId = null;
   function campaignCard(campaign) {
     const windowText = campaign.start_date && campaign.end_date ? `${date(campaign.start_date)} – ${date(campaign.end_date)}` : "";
     return `<article class="campaign-list-item"><div class="campaign-list-copy"><div class="campaign-list-title"><div><span class="status-pill">${statusLabel(campaign)}</span><h3>${esc(campaign.name)}</h3></div><span class="campaign-window">${esc(windowText)}</span></div><p>${esc(campaign.objective || "")}</p><div class="campaign-list-bottom"><span>${campaign.duration_days ? `${campaign.duration_days} ${es() ? "días" : "days"} · ${esc(frequencyLabel(campaign.posting_frequency))}` : (es() ? "Duración y frecuencia no disponibles" : "Duration and frequency unavailable")}</span><a class="secondary-link" href="${detailUrl(campaign.id)}">${es() ? "Abrir campaña" : "Open campaign"}</a></div></div></article>`;
@@ -55,13 +56,26 @@
     if (!host) return;
     const id = new URLSearchParams(location.search).get("id");
     if (!id || !/^[1-9]\d{0,9}$/.test(id)) { host.textContent = es() ? "Esta campaña no está disponible." : "This campaign is unavailable."; return; }
+    if (deletedCampaignId === id) {
+      host.replaceChildren();
+      const notice = document.createElement("p"); notice.setAttribute("role", "status"); notice.textContent = es() ? "Borrador eliminado." : "Draft deleted.";
+      const link = document.createElement("a"); link.className = "secondary-link"; link.href = "/workspace/campaigns/"; link.textContent = es() ? "Ver todas las campañas" : "View all campaigns";
+      host.append(notice, link);
+      return;
+    }
     try {
       const response = await request(`/workspace/campaigns/${encodeURIComponent(id)}`);
       if (!response.ok) throw new Error();
       const campaign = (await response.json()).campaign;
-      const text = es() ? { archived: "ARCHIVADA", draft: "BORRADOR", noObjective: "No se guardó un objetivo.", platforms: "Plataformas", none: "Ninguna seleccionada", duration: "Duración", days: "días", frequency: "Frecuencia de publicación", dates: "Fechas de campaña", unavailable: "No disponible", calendar: "Ver calendario de campaña", edit: "Editar plan", archive: "Archivar campaña", stale: "Esta campaña cambió. Recarga antes de archivarla.", failed: "No se pudo archivar la campaña.", offline: "No se pudo conectar con el espacio. No se confirmó el archivo de la campaña." } : { archived: "ARCHIVED", draft: "DRAFT", noObjective: "No objective saved.", platforms: "Platforms", none: "None selected", duration: "Duration", days: "days", frequency: "Posting frequency", dates: "Campaign dates", unavailable: "Unavailable", calendar: "View campaign calendar", edit: "Edit plan", archive: "Archive campaign", stale: "This campaign changed. Reload before archiving.", failed: "Could not archive campaign.", offline: "Could not reach the workspace. Your campaign was not confirmed as archived." };
+      const text = es() ? {
+        archived: "ARCHIVADA", draft: "BORRADOR", noObjective: "No se guardó un objetivo.", platforms: "Plataformas", none: "Ninguna seleccionada", duration: "Duración", days: "días", frequency: "Frecuencia de publicación", dates: "Fechas de campaña", unavailable: "No disponible", calendar: "Ver calendario de campaña", edit: "Editar plan", archive: "Archivar campaña", stale: "Esta campaña cambió. Recarga antes de archivarla.", failed: "No se pudo archivar la campaña.", offline: "No se pudo conectar con el espacio. No se confirmó el archivo de la campaña.",
+        deleteDraft: "Eliminar borrador", confirmDelete: "¿Eliminar este borrador de campaña? Esta acción no se puede deshacer.", confirmDeleteAction: "Sí, eliminar borrador", cancelDelete: "Cancelar", deleting: "Eliminando borrador…", deleted: "Borrador eliminado.", deleteStale: "Esta campaña cambió. Recarga antes de eliminarla.", deleteConflict: "Este borrador ya no se puede eliminar porque tiene contenido activo o historial de revisión, aprobación o publicación. Recarga para ver su estado actual.", deleteUnavailable: "Quita los borradores de contenido que queden antes de eliminar este plan. Se conservan los planes con historial de revisión, aprobación o publicación.", deleteFailed: "No se pudo eliminar el borrador.", deleteOffline: "No se pudo conectar con el espacio. No se confirmó la eliminación del borrador.", allCampaigns: "Ver todas las campañas."
+      } : {
+        archived: "ARCHIVED", draft: "DRAFT", noObjective: "No objective saved.", platforms: "Platforms", none: "None selected", duration: "Duration", days: "days", frequency: "Posting frequency", dates: "Campaign dates", unavailable: "Unavailable", calendar: "View campaign calendar", edit: "Edit plan", archive: "Archive campaign", stale: "This campaign changed. Reload before archiving.", failed: "Could not archive the campaign.", offline: "Could not reach the workspace. Your campaign was not confirmed as archived.",
+        deleteDraft: "Delete draft", confirmDelete: "Delete this campaign draft? This action cannot be undone.", confirmDeleteAction: "Delete draft", cancelDelete: "Cancel", deleting: "Deleting draft…", deleted: "Draft deleted.", deleteStale: "This campaign changed. Reload before deleting it.", deleteConflict: "This draft can no longer be deleted because it has active content or review, approval, or delivery history. Reload to see its current state.", deleteUnavailable: "Remove any remaining content drafts before deleting this plan. Plans with review, approval, or delivery history are kept.", deleteFailed: "Could not delete the draft.", deleteOffline: "Could not reach the workspace. Deletion was not confirmed.", allCampaigns: "View all campaigns."
+      };
       const frequency = campaign.posting_frequency ? frequencyLabel(campaign.posting_frequency) : text.unavailable;
-      host.innerHTML = `<p class="eyebrow">${statusLabel(campaign)}</p><h1>${esc(campaign.name)}</h1><p>${esc(campaign.objective || text.noObjective)}</p><dl><dt>${text.platforms}</dt><dd>${esc((campaign.platforms || []).map((p) => es() ? ({ facebook: "Facebook", instagram: "Instagram" }[p] || p) : p).join(", ") || text.none)}</dd><dt>${text.duration}</dt><dd>${campaign.duration_days ? `${campaign.duration_days} ${text.days}` : text.unavailable}</dd><dt>${text.frequency}</dt><dd>${esc(frequency)}</dd><dt>${text.dates}</dt><dd>${campaign.start_date && campaign.end_date ? `${date(campaign.start_date)} – ${date(campaign.end_date)}` : text.unavailable}</dd></dl><a class="secondary-link" href="/workspace/calendar/?campaign_id=${encodeURIComponent(campaign.id)}">${text.calendar}</a><a class="secondary-link" href="/workspace/new-campaign/?id=${encodeURIComponent(campaign.id)}">${text.edit}</a>${campaign.archived_at ? "" : `<button type="button" id="archive-campaign">${text.archive}</button>`}<p id="campaign-detail-status" role="status"></p>`;
+      host.innerHTML = `<p class="eyebrow">${statusLabel(campaign)}</p><h1>${esc(campaign.name)}</h1><p>${esc(campaign.objective || text.noObjective)}</p><dl><dt>${text.platforms}</dt><dd>${esc((campaign.platforms || []).map((p) => es() ? ({ facebook: "Facebook", instagram: "Instagram" }[p] || p) : p).join(", ") || text.none)}</dd><dt>${text.duration}</dt><dd>${campaign.duration_days ? `${campaign.duration_days} ${text.days}` : text.unavailable}</dd><dt>${text.frequency}</dt><dd>${esc(frequency)}</dd><dt>${text.dates}</dt><dd>${campaign.start_date && campaign.end_date ? `${date(campaign.start_date)} – ${date(campaign.end_date)}` : text.unavailable}</dd></dl><a class="secondary-link" href="/workspace/calendar/?campaign_id=${encodeURIComponent(campaign.id)}">${text.calendar}</a><a class="secondary-link" href="/workspace/new-campaign/?id=${encodeURIComponent(campaign.id)}">${text.edit}</a>${campaign.archived_at ? "" : `<button type="button" id="archive-campaign">${text.archive}</button>`}${campaign.can_delete_draft ? `<button type="button" id="delete-campaign" class="campaign-delete-button" aria-controls="campaign-delete-confirmation" aria-expanded="false">${text.deleteDraft}</button><div id="campaign-delete-confirmation" class="campaign-delete-confirmation" role="group" aria-label="${text.confirmDelete}" hidden><p>${text.confirmDelete}</p><div><button type="button" id="confirm-delete-campaign" class="campaign-delete-confirm-button">${text.confirmDeleteAction}</button><button type="button" id="cancel-delete-campaign" class="secondary-link">${text.cancelDelete}</button></div></div>` : campaign.status === "draft" && !campaign.archived_at ? `<p class="campaign-delete-note">${text.deleteUnavailable}</p>` : ""}<p id="campaign-detail-status" role="status"></p>`;
       try {
         const confirmation = JSON.parse(sessionStorage.getItem("gm-campaign-navigation-status") || "null");
         if (confirmation?.workspace === api().identity.organization_id && confirmation.id === String(campaign.id) && confirmation.path === "/workspace/campaigns/detail/" && confirmation.message === "saved") {
@@ -81,6 +95,23 @@
         catch { host.querySelector("#campaign-detail-status").textContent = text.offline; archive.disabled = false; return; }
         if (result.ok) location.reload();
         else { host.querySelector("#campaign-detail-status").textContent = result.status === 412 ? text.stale : text.failed; archive.disabled = false; }
+      });
+      const deleteDraft = host.querySelector("#delete-campaign");
+      const confirmation = host.querySelector("#campaign-delete-confirmation");
+      const confirmDelete = host.querySelector("#confirm-delete-campaign");
+      const cancelDelete = host.querySelector("#cancel-delete-campaign");
+      deleteDraft?.addEventListener("click", () => { confirmation.hidden = false; deleteDraft.setAttribute("aria-expanded", "true"); confirmDelete.focus(); });
+      cancelDelete?.addEventListener("click", () => { confirmation.hidden = true; deleteDraft.setAttribute("aria-expanded", "false"); deleteDraft.focus(); });
+      confirmDelete?.addEventListener("click", async () => {
+        deleteDraft.disabled = true; confirmDelete.disabled = true; cancelDelete.disabled = true;
+        host.querySelector("#campaign-detail-status").textContent = text.deleting;
+        let result;
+        try { result = await request(`/workspace/campaigns/${encodeURIComponent(campaign.id)}`, { method: "DELETE", headers: { "If-Match": response.headers.get("ETag") || "" } }); }
+        catch { host.querySelector("#campaign-detail-status").textContent = text.deleteOffline; deleteDraft.disabled = false; confirmDelete.disabled = false; cancelDelete.disabled = false; return; }
+        if (result.ok) { deletedCampaignId = String(campaign.id); renderDetail(); return; }
+        const message = result.status === 412 ? text.deleteStale : result.status === 409 ? text.deleteConflict : text.deleteFailed;
+        host.querySelector("#campaign-detail-status").textContent = message;
+        deleteDraft.disabled = false; confirmDelete.disabled = false; cancelDelete.disabled = false;
       });
     } catch { host.textContent = es() ? "Esta campaña no está disponible." : "This campaign is unavailable."; }
   }

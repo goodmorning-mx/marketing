@@ -46,6 +46,7 @@ class Campaign(Base):
     duration_days: Mapped[int | None] = mapped_column(Integer, nullable=True)
     posting_frequency: Mapped[str | None] = mapped_column(String(16), nullable=True)
     archived_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     revision: Mapped[int] = mapped_column(Integer, nullable=False, default=1, server_default="1")
     create_request_id: Mapped[str | None] = mapped_column(Uuid(as_uuid=False), nullable=True)
     create_request_fingerprint: Mapped[str | None] = mapped_column(String(64), nullable=True)

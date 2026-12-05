@@ -278,6 +278,88 @@ def test_workspace_campaign_create_replay_edit_archive_and_tenant_scope(accounts
     archived = client.post(f"/workspace/campaigns/{campaign['id']}/archive", headers={**auth(accounts["owner"]), "If-Match": etag})
     assert archived.status_code == 200 and archived.json()["campaign"]["archived_at"]
     assert archived.json()["campaign"]["status"] == "draft"
+    assert client.get(f"/workspace/campaigns/{campaign['id']}", headers=auth(accounts["owner"])).json()["campaign"]["can_delete_draft"] is False
+    assert client.delete(f"/workspace/campaigns/{campaign['id']}", headers={**auth(accounts["owner"]), "If-Match": archived.headers["ETag"]}).status_code == 409
+
+
+def test_workspace_campaign_draft_delete_requires_confirmation_and_preserves_tombstones(accounts):
+    import uuid
+    from sqlalchemy import select
+    campaign_key = str(uuid.uuid4())
+    content_key = str(uuid.uuid4())
+    payload = {"name": "Disposable empty plan", "objective": "", "platforms": ["facebook"], "duration_days": 30, "posting_frequency": "medium"}
+    created = client.post("/workspace/campaigns", headers={**auth(accounts["owner"]), "Idempotency-Key": campaign_key}, json=payload)
+    campaign = created.json()["campaign"]
+    campaign_url = f"/workspace/campaigns/{campaign['id']}"
+    initial = client.get(campaign_url, headers=auth(accounts["owner"]))
+    assert initial.json()["campaign"]["can_delete_draft"] is True
+    assert client.delete(campaign_url, headers=auth(accounts["owner"])).status_code == 428
+    assert client.delete(campaign_url, headers={**auth(accounts["viewer"]), "If-Match": initial.headers["ETag"]}).status_code == 403
+    assert client.delete(campaign_url, headers={**auth(accounts["other"]), "If-Match": initial.headers["ETag"]}).status_code == 404
+
+    content = client.post(f"{campaign_url}/content", headers={**auth(accounts["owner"]), "Idempotency-Key": content_key},
+                          json={"kind": "text", "copy": "Ordinary draft", "platforms": ["facebook"]})
+    assert content.status_code == 201
+    assert client.get(campaign_url, headers=auth(accounts["owner"])).json()["campaign"]["can_delete_draft"] is False
+    still_has_content = client.get(campaign_url, headers=auth(accounts["owner"]))
+    assert client.delete(campaign_url, headers={**auth(accounts["owner"]), "If-Match": still_has_content.headers["ETag"]}).status_code == 409
+
+    item = content.json()["content"]
+    removed = client.delete(f"/workspace/content/{item['id']}", headers={**auth(accounts["owner"]), "If-Match": content.headers["ETag"]})
+    assert removed.status_code == 200
+    eligible = client.get(campaign_url, headers=auth(accounts["owner"]))
+    assert eligible.json()["campaign"]["can_delete_draft"] is True
+    changed = client.put(campaign_url, headers={**auth(accounts["owner"]), "If-Match": eligible.headers["ETag"]}, json={"objective": "Revised"})
+    assert client.delete(campaign_url, headers={**auth(accounts["owner"]), "If-Match": eligible.headers["ETag"]}).status_code == 412
+    deleted = client.delete(campaign_url, headers={**auth(accounts["owner"]), "If-Match": changed.headers["ETag"]})
+    assert deleted.status_code == 200 and deleted.json() == {"deleted": True, "id": campaign["id"]}
+    assert client.get(campaign_url, headers=auth(accounts["owner"])).status_code == 404
+    assert client.get("/workspace/campaigns", headers=auth(accounts["owner"])).json()["campaigns"] == []
+    assert client.post("/workspace/campaigns", headers={**auth(accounts["owner"]), "Idempotency-Key": campaign_key}, json=payload).status_code == 409
+    assert client.post(f"{campaign_url}/content", headers={**auth(accounts["owner"]), "Idempotency-Key": content_key},
+                       json={"kind": "text", "copy": "Ordinary draft", "platforms": ["facebook"]}).status_code == 404
+
+    from app.models import Campaign, ContentItem
+    with TestingSession() as session:
+        tombstone = session.get(Campaign, campaign["id"])
+        retained_content = session.scalar(select(ContentItem).where(ContentItem.campaign_id == campaign["id"]))
+        assert tombstone is not None and tombstone.deleted_at is not None and tombstone.create_request_id == campaign_key
+        assert retained_content is not None and retained_content.deleted_at is not None and retained_content.create_request_id == content_key
+
+
+def test_workspace_campaign_delete_keeps_approval_and_delivery_history(accounts):
+    import uuid
+    from app.models import PublishJob
+
+    def create_campaign(name):
+        return client.post("/workspace/campaigns", headers={**auth(accounts["owner"]), "Idempotency-Key": str(uuid.uuid4())},
+                           json={"name": name, "objective": "", "platforms": ["facebook"], "duration_days": 30, "posting_frequency": "medium"}).json()["campaign"]
+
+    campaign = create_campaign("Approved history")
+    url = f"/workspace/campaigns/{campaign['id']}"
+    item = client.post(f"{url}/content", headers={**auth(accounts["owner"]), "Idempotency-Key": str(uuid.uuid4())},
+                       json={"kind": "text", "copy": "Approved draft", "platforms": ["facebook"]}).json()["content"]
+    detail = client.get(f"/workspace/content/{item['id']}", headers=auth(accounts["owner"]))
+    reviewed = client.post(f"/workspace/content/{item['id']}/review", headers={**auth(accounts["owner"]), "If-Match": detail.headers["ETag"]})
+    approved = client.post(f"/workspace/content/{item['id']}/approve", headers={**auth(accounts["owner"]), "If-Match": reviewed.headers["ETag"]})
+    removed = client.delete(f"/workspace/content/{item['id']}", headers={**auth(accounts["owner"]), "If-Match": approved.headers["ETag"]})
+    assert removed.status_code == 200
+    campaign_detail = client.get(url, headers=auth(accounts["owner"]))
+    assert campaign_detail.json()["campaign"]["can_delete_draft"] is False
+    assert client.delete(url, headers={**auth(accounts["owner"]), "If-Match": campaign_detail.headers["ETag"]}).status_code == 409
+
+    delivered = create_campaign("Delivery history")
+    delivery_url = f"/workspace/campaigns/{delivered['id']}"
+    content = client.post(f"{delivery_url}/content", headers={**auth(accounts["owner"]), "Idempotency-Key": str(uuid.uuid4())},
+                          json={"kind": "text", "copy": "Removed before delivery history", "platforms": ["facebook"]}).json()["content"]
+    content_detail = client.get(f"/workspace/content/{content['id']}", headers=auth(accounts["owner"]))
+    client.delete(f"/workspace/content/{content['id']}", headers={**auth(accounts["owner"]), "If-Match": content_detail.headers["ETag"]})
+    with TestingSession() as session:
+        session.add(PublishJob(content_id=content["id"], platform="facebook", status="scheduled", remote_post_id="synthetic-job"))
+        session.commit()
+    delivery_detail = client.get(delivery_url, headers=auth(accounts["owner"]))
+    assert delivery_detail.json()["campaign"]["can_delete_draft"] is False
+    assert client.delete(delivery_url, headers={**auth(accounts["owner"]), "If-Match": delivery_detail.headers["ETag"]}).status_code == 409
 
 
 def test_workspace_campaigns_include_only_tenant_legacy_brand_rows(accounts):

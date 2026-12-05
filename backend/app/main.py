@@ -31,7 +31,7 @@ from app.brand_palette import MAX_PALETTE_BYTES, parse_gpl
 from app.database import get_db
 from app.analytics_routes import router as analytics_router
 from app.meta_connections import router as meta_connections_router
-from app.models import Base, Brand, Campaign, ContentItem, ContentMedia
+from app.models import Base, Brand, Campaign, ContentItem, ContentMedia, PublishJob
 from app.publish_routes import router as publish_router
 from app.content_media import MAX_PHOTO_BYTES, MAX_REEL_BYTES, MAX_WORKSPACE_BYTES, InvalidMedia, safe_filename, validate_jpeg, validate_mp4
 from app.adapters import router as adapters_router
@@ -289,6 +289,7 @@ def startup_database():
                     ("marketing:instagram-permission-diagnostic:1", "026_instagram_permission_diagnostic.sql"),
                     ("marketing:instagram-asset-diagnostic:1", "027_instagram_asset_diagnostic.sql"),
                     ("marketing:instagram-page-task-diagnostic:1", "028_instagram_page_task_diagnostic.sql"),
+                    ("marketing:campaign-draft-tombstones:1", "029_campaign_draft_tombstones.sql"),
                 ))
             for version, migration in migrations:
                 found = connection.execute("SELECT 1 FROM goodmarketing_schema_migrations WHERE version = %s", (version,)).fetchone()
@@ -995,10 +996,28 @@ def _workspace_campaign_etag(organization_id: str, campaign: Campaign) -> str:
     return '"wc-' + hashlib.sha256(serialized.encode()).hexdigest() + '"'
 
 
+def _workspace_campaign_can_delete_draft(db: Session, campaign: Campaign) -> bool:
+    if campaign.status != "draft" or campaign.archived_at is not None:
+        return False
+    delivery_history = db.scalar(select(PublishJob.id).join(ContentItem, ContentItem.id == PublishJob.content_id)
+                                 .where(ContentItem.campaign_id == campaign.id).limit(1))
+    if delivery_history is not None:
+        return False
+    # Removed ordinary drafts retain their content rows and idempotency keys.
+    # Live items, review/approval state, and approvals remain protected history.
+    protected_content = db.scalar(select(ContentItem.id).where(
+        ContentItem.campaign_id == campaign.id,
+        or_(ContentItem.deleted_at.is_(None), ContentItem.status != "draft",
+            ContentItem.approved_by_user_id.is_not(None), ContentItem.approved_at.is_not(None)),
+    ).limit(1))
+    return protected_content is None
+
+
 def _workspace_campaign_query(organization_id: str, campaign_id: int | None = None, *, lock: bool = False):
     owned_workspace = Campaign.workspace_id == organization_id
     owned_legacy_brand = and_(Campaign.workspace_id.is_(None), Brand.tenant_id == organization_id)
-    query = select(Campaign).outerjoin(Brand, Brand.id == Campaign.brand_id).where(or_(owned_workspace, owned_legacy_brand))
+    query = select(Campaign).outerjoin(Brand, Brand.id == Campaign.brand_id).where(
+        Campaign.deleted_at.is_(None), or_(owned_workspace, owned_legacy_brand))
     if campaign_id is not None:
         query = query.where(Campaign.id == campaign_id)
     if lock:
@@ -1070,6 +1089,11 @@ def create_workspace_campaign(payload: WorkspaceCampaignCreate, request: Request
     fingerprint = _campaign_create_fingerprint(payload)
     existing = _existing_campaign_request(db, identity.organization_id, request_id)
     if existing:
+        if existing.deleted_at is not None:
+            raise HTTPException(status_code=409, detail={
+                "code": "idempotency_key_reused",
+                "message": "This save request already created a deleted campaign.",
+            })
         if existing.create_request_fingerprint != fingerprint:
             raise _campaign_request_conflict(existing, identity.organization_id)
         response.status_code = 200
@@ -1098,6 +1122,11 @@ def create_workspace_campaign(payload: WorkspaceCampaignCreate, request: Request
         existing = _existing_campaign_request(db, identity.organization_id, request_id)
         if existing is None:
             raise
+        if existing.deleted_at is not None:
+            raise HTTPException(status_code=409, detail={
+                "code": "idempotency_key_reused",
+                "message": "This save request already created a deleted campaign.",
+            })
         if existing.create_request_fingerprint != fingerprint:
             raise _campaign_request_conflict(existing, identity.organization_id)
         campaign = existing
@@ -1119,7 +1148,7 @@ def read_workspace_campaign(response: Response, campaign_id: int = Path(..., ge=
         raise HTTPException(status_code=404, detail="Campaign not found.")
     response.headers["ETag"] = _workspace_campaign_etag(identity.organization_id, campaign)
     response.headers["Cache-Control"] = "private, no-store"
-    return {"campaign": _workspace_campaign_dict(campaign)}
+    return {"campaign": {**_workspace_campaign_dict(campaign), "can_delete_draft": _workspace_campaign_can_delete_draft(db, campaign)}}
 
 
 @app.put("/workspace/campaigns/{campaign_id}")
@@ -1158,6 +1187,24 @@ def archive_workspace_campaign(request: Request, response: Response,
     response.headers["ETag"] = _workspace_campaign_etag(identity.organization_id, campaign)
     response.headers["Cache-Control"] = "private, no-store"
     return {"campaign": _workspace_campaign_dict(campaign)}
+
+
+@app.delete("/workspace/campaigns/{campaign_id}")
+def delete_workspace_campaign(request: Request, response: Response,
+                              campaign_id: int = Path(..., ge=1, le=2_147_483_647),
+                              identity: AuthIdentity = Depends(current_customer), db: Session = Depends(get_db)):
+    _require_campaign_write(identity)
+    campaign = db.scalar(_workspace_campaign_query(identity.organization_id, campaign_id, lock=True))
+    if campaign is None:
+        raise HTTPException(status_code=404, detail="Campaign not found.")
+    _require_campaign_etag(request, identity.organization_id, campaign)
+    if not _workspace_campaign_can_delete_draft(db, campaign):
+        raise HTTPException(status_code=409, detail="Only an active draft without live content, approval history, or delivery history can be deleted.")
+    campaign.deleted_at = datetime.now(timezone.utc)
+    campaign.revision += 1
+    db.commit()
+    response.headers["Cache-Control"] = "private, no-store"
+    return {"deleted": True, "id": campaign_id}
 
 
 class WorkspaceContentInput(BaseModel):

@@ -32,12 +32,13 @@
     "status": "Done",
     "owner": "Product UI/UX Astra · source inventory",
     "steps": [
-      "Open the legacy /signup/ link and submit contact details and consent.",
-      "Read the queue acknowledgement. Staff review requests in Admin. A request creates no workspace."
+      "Submit contact details and consent on the legacy /signup/ page. A successful response is an intake acknowledgement: the request enters the review queue; it does not book a demo, create a workspace, or grant early access.",
+      "A Marketing admin manually reviews and qualifies requests in Admin, recording a status and notes. Follow-up is optional if selected; the source does not identify a named reviewer or promise a response."
     ],
     "evidence": [
       "frontend/signup/index.html",
-      "frontend/admin/index.html"
+      "frontend/admin/index.html",
+      "backend/app/main.py"
     ],
     "gaps": []
   },
@@ -122,16 +123,26 @@
     "status": "Done",
     "owner": "Product UI/UX Astra · source inventory",
     "steps": [
-      "From Login, open Forgot password, submit the account email and check the inbox for a reset link.",
-      "Open the link, set a new password and return to sign-in. Request a fresh link if the token is invalid or expired. Email delivery on DEV remains unverified in this inventory."
+      "From Login, open Forgot password and submit the account email. The request uses the configured account-email service to deliver a reset link; delivery on DEV has not been verified in this inventory.",
+      "Open the link, set a new password and return to sign-in. Invalid, expired or already-used tokens require a fresh reset request."
     ],
     "evidence": [
       "frontend/login/index.html",
       "frontend/forgot-password/index.html",
       "frontend/reset-password/index.html",
-      "frontend/account-flow.js"
+      "frontend/account-flow.js",
+      "backend/app/account_email.py",
+      "backend/app/main.py"
     ],
-    "gaps": []
+    "gaps": [
+      {
+        "gap": "Successful SMTP delivery and end-to-end password recovery remain unverified on DEV.",
+        "impact": "High",
+        "difficulty": "Moderate",
+        "why": "The code path alone does not show that a customer can receive and redeem the reset link.",
+        "fix": "Candidate for owner review: verify a synthetic DEV request through inbox delivery, link redemption, token expiry or reuse handling, password update and sign-in; record the revision and result."
+      }
+    ]
   },
   {
     "name": "Request deletion and check its status",
@@ -139,17 +150,27 @@
     "status": "Done",
     "owner": "Product UI/UX Astra · source inventory",
     "steps": [
-      "Follow the deletion instructions from Privacy. Sign in as the workspace owner and return to the form.",
-      "Select the account and owned workspace, Facebook data, or Instagram data. Confirm with the current password, save the private receipt and use it to check status. Existing social posts remain on the provider. Duplicate requests require the original receipt and shared workspaces require manual review."
+      "Sign in as the workspace owner, choose account, Facebook or Instagram scope, confirm the current password and submit. The accepted request is stored as pending and returns a private receipt; acceptance is intake, not completed deletion.",
+      "Use the receipt to check pending, withdrawn, declined or completed status. A staff-only fulfillment command performs deletion and records completion after its checks. Ownership changes, shared workspaces and unresolved provider-delivery outcomes require manual privacy review; the source does not name the assigned reviewer or fulfillment operator. Published social posts remain on the provider."
     ],
     "evidence": [
       "frontend/privacy/index.html",
       "frontend/data-deletion/index.html",
       "frontend/data-deletion/request.js",
       "frontend/login.js",
+      "backend/app/main.py",
+      "backend/app/data_deletion.py",
       "backend/tests/test_postgres_data_deletion.py"
     ],
-    "gaps": []
+    "gaps": [
+      {
+        "gap": "No named privacy reviewer or fulfillment operator is identified in source, although shared-workspace and unresolved provider-delivery cases require manual review.",
+        "impact": "High",
+        "difficulty": "Difficult",
+        "why": "Requests can remain pending until an operator completes the staff-run workflow, and local deletion alone cannot establish a provider-side outcome.",
+        "fix": "Candidate for owner review: name the privacy reviewer and fulfillment operator, document how they reconcile provider outcomes and set pending, declined or completed status, then verify the path with synthetic data."
+      }
+    ]
   },
   {
     "name": "Try manual onboarding while signed out",
@@ -284,8 +305,8 @@
     "owner": "Product UI/UX Astra · source inventory",
     "steps": [
       "Start from the sidebar, Overview or Campaigns. Name the plan, enter its objective, select Facebook or Instagram, set duration and posting frequency.",
-      "Save draft to open its detail, or continue to Content with the plan saved. Reopen the recent plan, select it from Campaigns, or follow a detail bookmark. The legacy Winter Campaign page links to the list.",
-      "From detail, edit strategy, inspect the campaign calendar, or archive the plan. Legacy plans retain unknown values until explicitly changed."
+      "Save the draft to open its detail, or continue to Content with the plan saved. Reopen the recent plan, select it from Campaigns, or follow a detail bookmark. The legacy Winter Campaign page links to the list.",
+      "At this inventory page’s pinned Marketing source revision, detail supports editing, calendar inspection and archiving but has no Delete draft action. The source does not verify which revision is currently deployed. Legacy plans retain unknown values until explicitly changed."
     ],
     "evidence": [
       "frontend/workspace/index.html",
@@ -303,6 +324,13 @@
         "difficulty": "Quick",
         "why": "An accidental activation archives the plan before the owner can reconsider.",
         "fix": "Candidate for owner review. Ask for confirmation at the existing archive control before submitting."
+      },
+      {
+        "gap": "A saved campaign plan can be archived, but the current pinned detail source has no Delete draft action.",
+        "impact": "Medium",
+        "difficulty": "Moderate",
+        "why": "An owner who wants to remove an eligible draft has no plan-level delete control; archiving preserves the plan and is a separate action.",
+        "fix": "Candidate for owner review: provide confirmed deletion for eligible drafts, protect approval and delivery history, and keep archive behavior separate."
       }
     ]
   },

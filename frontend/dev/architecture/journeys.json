@@ -306,7 +306,7 @@
     "steps": [
       "Start from the sidebar, Overview or Campaigns. Name the plan, enter its objective, select Facebook or Instagram, set duration and posting frequency.",
       "Save the draft to open its detail, or continue to Content with the plan saved. Reopen the recent plan, select it from Campaigns, or follow a detail bookmark. The legacy Winter Campaign page links to the list.",
-      "At this inventory page’s pinned Marketing source revision, detail supports editing, calendar inspection and archiving but has no Delete draft action. The source does not verify which revision is currently deployed. Legacy plans retain unknown values until explicitly changed."
+      "On December 4, 2026, a signed-in DEV draft detail showed Edit plan, View campaign calendar and Archive campaign. Delete draft was absent. The pinned source shows the same controls. Legacy plans retain unknown values until explicitly changed."
     ],
     "evidence": [
       "frontend/workspace/index.html",
@@ -326,10 +326,10 @@
         "fix": "Candidate for owner review. Ask for confirmation at the existing archive control before submitting."
       },
       {
-        "gap": "A saved campaign plan can be archived, but the current pinned detail source has no Delete draft action.",
+        "gap": "Delete draft is missing from campaign plan detail (verified on DEV).",
         "impact": "Medium",
         "difficulty": "Moderate",
-        "why": "An owner who wants to remove an eligible draft has no plan-level delete control; archiving preserves the plan and is a separate action.",
+        "why": "Workspace owners cannot remove an unwanted campaign draft from its detail page. The available Archive campaign action retains the plan.",
         "fix": "Candidate for owner review: provide confirmed deletion for eligible drafts, protect approval and delivery history, and keep archive behavior separate."
       }
     ]

@@ -2,6 +2,12 @@
 
 For GoodMarketing work, keep one accountable owner per outcome. Apply the scope, routing and evidence rules in [the engineering handoff guide](docs/sol-luna-handoffs.md) at every level, including subagent assignments. A finding enters the existing ledger as a candidate. Implement it only when it falls within a user-approved outcome. Every changed behavior and file must support that outcome.
 
+Before delegating, identify the existing engineer chat and its current assignment. Default bounded inventory, implementation and evidence tracing to the appropriate Luna chat at medium reasoning. Keep small tasks with their current owner when a handoff costs more than it saves. Get explicit user approval before starting a temporary agent or assigning a second owner to the same outcome. Escalate to Astra only with a written unresolved question, the evidence Luna already gathered and the decision required.
+
+If any participating chat or agent hits a model usage limit, stop work and further dispatch on that assignment. Report what is saved and what remains, and wait for explicit user approval before retrying, switching chats or changing models. Apply this stop rule at every delegation level.
+
+Let CI run independently. After an authorized merge, give the existing Sol release chat one verification assignment with the merged SHA and affected apps. Respect release holds. Reopen review only for a specific unresolved issue or a required project check.
+
 Before asking the user to retry a failed action, identify the two most likely causes, the observation that will distinguish them, and what you will do for each result. Use existing evidence first. If the retry cannot distinguish the causes, prepare that check before asking the user to repeat the action.
 
 Use the [Sol and Luna handoff instructions](docs/sol-luna-handoffs.md). Include the applicable instructions directly in every delegated prompt, including follow-ups.

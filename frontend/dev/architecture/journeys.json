@@ -1,0 +1,506 @@
+[
+  {
+    "name": "Explore the product before creating an account",
+    "area": "Public site",
+    "status": "Done",
+    "owner": "Product UI/UX Astra · source inventory",
+    "steps": [
+      "Open the homepage in English or Spanish. Explore Brand Messaging, preview a template, and try strategy, content and rollout controls in the How It Works section.",
+      "Follow Learn More for research links, Pricing for its undecided status, or Coming Soon. The repeated account links open registration."
+    ],
+    "evidence": [
+      "frontend/index.html",
+      "frontend/workflow.js",
+      "frontend/language.js",
+      "frontend/learn-more/index.html",
+      "frontend/pricing/index.html",
+      "frontend/coming-soon/index.html"
+    ],
+    "gaps": [
+      {
+        "gap": "The public rollout example shows connected accounts and the content example offers AI generation.",
+        "impact": "Medium",
+        "difficulty": "Quick",
+        "why": "Visitors can read a preview as a capability they can use immediately in their workspace.",
+        "fix": "Candidate for owner review. Label the interactive example and identify the currently supported Facebook and Instagram paths."
+      }
+    ]
+  },
+  {
+    "name": "Request an early-access demo",
+    "area": "Public site",
+    "status": "Done",
+    "owner": "Product UI/UX Astra · source inventory",
+    "steps": [
+      "Open the legacy /signup/ link and submit contact details and consent.",
+      "Read the queue acknowledgement. Staff review requests in Admin. A request creates no workspace."
+    ],
+    "evidence": [
+      "frontend/signup/index.html",
+      "frontend/admin/index.html"
+    ],
+    "gaps": []
+  },
+  {
+    "name": "Register by email and review consent",
+    "area": "Account access",
+    "status": "Deferred",
+    "owner": "Product UI/UX Astra · source inventory",
+    "steps": [
+      "Choose Create an account, enter an email, and review the linked terms and privacy policy.",
+      "When registration is enabled, open the verification link, set name, brand and password, confirm consent and sign in. An invalid or expired link routes back to registration.",
+      "Signup and consent are on owner hold. The code path and policy-draft handling are present in source."
+    ],
+    "evidence": [
+      "frontend/register/index.html",
+      "frontend/verify-email/index.html",
+      "frontend/account-flow.js",
+      "frontend/terms/index.html",
+      "frontend/privacy/index.html"
+    ],
+    "gaps": [
+      {
+        "gap": "The homepage directs visitors to the deferred registration path.",
+        "impact": "High",
+        "difficulty": "Quick",
+        "why": "A visitor can enter an email and review draft policies before learning why enrollment is unavailable.",
+        "fix": "Candidate for owner review. While the hold applies, surface availability at the registration entry before the form."
+      }
+    ]
+  },
+  {
+    "name": "Enter with a DEV enrollment credential or invitation",
+    "area": "Account access",
+    "status": "In development",
+    "owner": "Sol · DEV acceptance",
+    "steps": [
+      "At Register, the DEV enrollment form appears only when its availability endpoint allows it. Submit the supplied credential, user and brand details, password and consent. Sign in to reach Company setup.",
+      "Alternatively open an activation invitation, enter account details and consent, and continue to Overview on success. Previously used credentials and invalid links have distinct recovery messages.",
+      "Remaining acceptance step 1: Verify the approved synthetic enrollment or invitation on DEV when a dedicated credential is available.",
+      "Remaining acceptance step 2: Confirm the resulting workspace identity, and record the revision and result."
+    ],
+    "evidence": [
+      "frontend/register/index.html",
+      "frontend/activate/index.html",
+      "frontend/account-flow.js",
+      "frontend/activate.js",
+      "frontend/login.js",
+      "frontend/tests/account-dev-enrollment.test.cjs"
+    ],
+    "gaps": []
+  },
+  {
+    "name": "Sign in, return to a bookmark, or sign out",
+    "area": "Account access",
+    "status": "Done",
+    "owner": "Product UI/UX Astra · source inventory",
+    "steps": [
+      "Open Login, follow the sign-in link on Register, or visit a protected workspace bookmark. Enter credentials and choose a workspace if prompted.",
+      "Continue to the validated return path, Company setup after registration, or Overview by default. Channels also has an inline sign-in path.",
+      "Use the signed-in account control to log out. A failed logout keeps its error and retry control visible."
+    ],
+    "evidence": [
+      "frontend/login/index.html",
+      "frontend/login.js",
+      "frontend/auth.js",
+      "frontend/nginx.conf",
+      "frontend/workspace/meta-channels.js"
+    ],
+    "gaps": [
+      {
+        "gap": "The public homepage offers Create an account without a direct Log in link.",
+        "impact": "Medium",
+        "difficulty": "Quick",
+        "why": "A returning customer without a bookmark has to enter registration to find sign-in.",
+        "fix": "Candidate for owner review. Add a Log in link to the existing public navigation in both languages."
+      }
+    ]
+  },
+  {
+    "name": "Recover a forgotten password",
+    "area": "Account access",
+    "status": "Done",
+    "owner": "Product UI/UX Astra · source inventory",
+    "steps": [
+      "From Login, open Forgot password, submit the account email and check the inbox for a reset link.",
+      "Open the link, set a new password and return to sign-in. Request a fresh link if the token is invalid or expired. Email delivery on DEV remains unverified in this inventory."
+    ],
+    "evidence": [
+      "frontend/login/index.html",
+      "frontend/forgot-password/index.html",
+      "frontend/reset-password/index.html",
+      "frontend/account-flow.js"
+    ],
+    "gaps": []
+  },
+  {
+    "name": "Request deletion and check its status",
+    "area": "Privacy",
+    "status": "Done",
+    "owner": "Product UI/UX Astra · source inventory",
+    "steps": [
+      "Follow the deletion instructions from Privacy. Sign in as the workspace owner and return to the form.",
+      "Select the account and owned workspace, Facebook data, or Instagram data. Confirm with the current password, save the private receipt and use it to check status. Existing social posts remain on the provider. Duplicate requests require the original receipt and shared workspaces require manual review."
+    ],
+    "evidence": [
+      "frontend/privacy/index.html",
+      "frontend/data-deletion/index.html",
+      "frontend/data-deletion/request.js",
+      "frontend/login.js",
+      "backend/tests/test_postgres_data_deletion.py"
+    ],
+    "gaps": []
+  },
+  {
+    "name": "Try manual onboarding while signed out",
+    "area": "Onboarding preview",
+    "status": "Done",
+    "owner": "Product UI/UX Astra · source inventory",
+    "steps": [
+      "Open /onboarding-preview/ in English or Spanish. Choose manual setup. AI is disabled in this preview.",
+      "Work through Company, Brand, Audience, Products and services, and Business context. Review the drafts, follow Edit or optional gap links, and return to Review.",
+      "Save a Company draft, confirm eligible core facts, revisit the browser-local draft or clear it. Authenticated Company setup is a separate journey."
+    ],
+    "evidence": [
+      "frontend/onboarding-preview/index.html",
+      "frontend/onboarding-preview/preview.js",
+      "frontend/tests/onboarding-preview.test.cjs"
+    ],
+    "gaps": []
+  },
+  {
+    "name": "Set up a company in the authenticated workspace",
+    "area": "Company setup",
+    "status": "In development",
+    "owner": "Sol · DEV acceptance",
+    "steps": [
+      "Enter after registration or from Company setup on Overview. Choose guided questions or chat. Complete Company, Brand, offerings and locations, then review.",
+      "Add multiple offerings and optional photos. Review appearance choices in Brand. Use Back, step navigation, Skip or Not applicable where available. Review each section, edit and confirm.",
+      "Changes save against the workspace revision. Chat can retry or switch to manual after an error. Reopen setup to continue with saved facts.",
+      "Remaining acceptance step 1: Use a dedicated synthetic workspace to save one product and one service.",
+      "Remaining acceptance step 2: Reload, rename one offering, and verify stable IDs and account isolation."
+    ],
+    "evidence": [
+      "frontend/workspace/index.html",
+      "frontend/workspace/onboarding/index.html",
+      "frontend/workspace/onboarding/setup.js",
+      "frontend/workspace/onboarding/copy.js",
+      "backend/tests/test_company_onboarding.py"
+    ],
+    "gaps": [
+      {
+        "gap": "Chat handles service and quota failures with the same unavailable message.",
+        "impact": "Medium",
+        "difficulty": "Moderate",
+        "why": "An owner cannot tell whether retrying can help or whether continuing manually is the immediate route.",
+        "fix": "Candidate for owner review. Distinguish quota exhaustion from temporary failures using the existing response status and keep the manual option."
+      }
+    ]
+  },
+  {
+    "name": "Browse and filter saved products and services",
+    "area": "Offerings",
+    "status": "Done",
+    "owner": "Product UI/UX Astra · source inventory",
+    "steps": [
+      "Open Products & Services in the sidebar. Browse cards by type, or switch to Filter for compact rows with type and completeness controls.",
+      "Read draft qualification and offering ID. Loading errors offer retry. Edit offering details through Company setup. Line membership and a Bible editor remain deferred."
+    ],
+    "evidence": [
+      "frontend/workspace/products-services/index.html",
+      "frontend/workspace/products-services/products-services.js",
+      "frontend/workspace/products-services/data.js",
+      "frontend/workspace/onboarding/setup.js",
+      "docs/mvp-implementation-ledger.md"
+    ],
+    "gaps": [
+      {
+        "gap": "Browse hides the completeness controls but still applies the previous Filter selection.",
+        "impact": "Medium",
+        "difficulty": "Quick",
+        "why": "After filtering to incomplete items, a customer can switch to Browse and see missing offerings with no visible reason.",
+        "fix": "Candidate for owner review. Apply completeness only in Filter view, preserving the selection for the return to Filter."
+      },
+      {
+        "gap": "The empty catalog has no direct path to enter the first offering.",
+        "impact": "Medium",
+        "difficulty": "Quick",
+        "why": "A new owner has to discover Company setup elsewhere to populate the list.",
+        "fix": "Candidate for owner review. Link the empty message to the existing Company setup journey."
+      }
+    ]
+  },
+  {
+    "name": "Save brand messaging and reusable visual assets",
+    "area": "Brand Brief & Accounts",
+    "status": "Done",
+    "owner": "Product UI/UX Astra · source inventory",
+    "steps": [
+      "Open the sidebar account shortcut. Edit brand name, description, audience, voice and primary goal, then Save brief. Unsaved edits and concurrent changes have recovery paths.",
+      "Upload or remove a logo, choose a template or custom palette, and preview, replace or remove fonts. Save brand assets separately and reload the saved selection. Brand appearance is also available during Company setup.",
+      "Settings lists automated replies as coming soon. Connect social accounts through Channels."
+    ],
+    "evidence": [
+      "frontend/workspace/brand-brief/index.html",
+      "frontend/workspace/workspace.js",
+      "frontend/workspace/brand-assets.js",
+      "frontend/workspace/brand-brief-flow.js",
+      "frontend/workspace/onboarding/setup.js",
+      "frontend/tests/brand-brief-flow.test.cjs"
+    ],
+    "gaps": []
+  },
+  {
+    "name": "Navigate Overview and inspect development examples",
+    "area": "Workspace",
+    "status": "Done",
+    "owner": "Product UI/UX Astra · source inventory",
+    "steps": [
+      "Use the sidebar or mobile navigation to open workspace destinations. Select EN or ES and use the account control to sign out. Overview links to Company setup, Channels, recent plans and the new campaign builder.",
+      "On supported DEV/local hosts, Overview and Products & Services offer Real, Demo and No data modes. Real is the default. Fixture reads illustrate states and do not supply saved customer campaigns."
+    ],
+    "evidence": [
+      "frontend/workspace/index.html",
+      "frontend/auth.js",
+      "frontend/language.js",
+      "frontend/workspace/campaigns.js",
+      "frontend/workspace/dev-data-mode.js",
+      "frontend/tests/workspace-navigation.test.cjs"
+    ],
+    "gaps": [
+      {
+        "gap": "Next campaign launch always shows the same message and links to starting another campaign.",
+        "impact": "Medium",
+        "difficulty": "Quick",
+        "why": "An owner looking for an existing scheduled launch has to find Calendar independently.",
+        "fix": "Candidate for owner review. Link the card to the existing all-campaign delivery calendar and describe what it shows."
+      }
+    ]
+  },
+  {
+    "name": "Create, revisit or archive a campaign plan",
+    "area": "Campaigns",
+    "status": "Done",
+    "owner": "Product UI/UX Astra · source inventory",
+    "steps": [
+      "Start from the sidebar, Overview or Campaigns. Name the plan, enter its objective, select Facebook or Instagram, set duration and posting frequency.",
+      "Save draft to open its detail, or continue to Content with the plan saved. Reopen the recent plan, select it from Campaigns, or follow a detail bookmark. The legacy Winter Campaign page links to the list.",
+      "From detail, edit strategy, inspect the campaign calendar, or archive the plan. Legacy plans retain unknown values until explicitly changed."
+    ],
+    "evidence": [
+      "frontend/workspace/index.html",
+      "frontend/workspace/campaigns/index.html",
+      "frontend/workspace/new-campaign/index.html",
+      "frontend/workspace/campaigns/winter-campaign/index.html",
+      "frontend/workspace/campaigns/detail/index.html",
+      "frontend/workspace/campaign-builder.js",
+      "frontend/workspace/campaigns.js"
+    ],
+    "gaps": [
+      {
+        "gap": "Archive submits immediately and the detail view offers no restore control.",
+        "impact": "Medium",
+        "difficulty": "Quick",
+        "why": "An accidental activation archives the plan before the owner can reconsider.",
+        "fix": "Candidate for owner review. Ask for confirmation at the existing archive control before submitting."
+      }
+    ]
+  },
+  {
+    "name": "Create content and approve a saved revision",
+    "area": "Campaign content",
+    "status": "Done",
+    "owner": "Product UI/UX Astra · source inventory",
+    "steps": [
+      "In the builder, continue from Strategy, select JPEG photos or MP4 Reels, or add a text or link post. Edit the caption and supported destinations, remove queued items, and save the draft.",
+      "Advance to Review & schedule and open saved campaign content. Reopen the same content from Campaigns detail. Save or discard edits before requesting review.",
+      "Move a saved draft into review, approve it, return it to draft or remove it. Generate with AI and Comment for DM are preview controls."
+    ],
+    "evidence": [
+      "frontend/workspace/new-campaign/index.html",
+      "frontend/workspace/campaigns/detail/index.html",
+      "frontend/workspace/campaign-content.js",
+      "frontend/workspace/workspace.js"
+    ],
+    "gaps": []
+  },
+  {
+    "name": "Open Create Content from the sidebar",
+    "area": "Workspace",
+    "status": "Planned",
+    "owner": "Product UI/UX Astra · source inventory",
+    "steps": [
+      "Choose Create Content. Its page renders the heading. The working creation path begins in the campaign builder."
+    ],
+    "evidence": [
+      "frontend/workspace/create-content/index.html",
+      "frontend/workspace/new-campaign/index.html"
+    ],
+    "gaps": [
+      {
+        "gap": "The Create Content destination has no creation control.",
+        "impact": "High",
+        "difficulty": "Quick",
+        "why": "A customer following the most direct label cannot start a post or discover the campaign requirement.",
+        "fix": "Candidate for owner review. Link to Campaigns and Start a new campaign from the existing page."
+      }
+    ]
+  },
+  {
+    "name": "Find uploaded campaign media",
+    "area": "Workspace",
+    "status": "Planned",
+    "owner": "Product UI/UX Astra · source inventory",
+    "steps": [
+      "Choose Media Gallery. The page renders the heading. Uploaded campaign media can be inspected in its owning campaign."
+    ],
+    "evidence": [
+      "frontend/workspace/media-gallery/index.html",
+      "frontend/workspace/campaign-content.js"
+    ],
+    "gaps": [
+      {
+        "gap": "The gallery offers neither assets nor a link to campaign content.",
+        "impact": "Medium",
+        "difficulty": "Quick",
+        "why": "An owner returning for a previously uploaded file has no next step.",
+        "fix": "Candidate for owner review. Explain where uploaded files live and link to Campaigns."
+      }
+    ]
+  },
+  {
+    "name": "Open Paid Ads",
+    "area": "Workspace",
+    "status": "Planned",
+    "owner": "Product UI/UX Astra · source inventory",
+    "steps": [
+      "Select Paid Ads in the sidebar. Its route ends at the page heading."
+    ],
+    "evidence": [
+      "frontend/workspace/paid-ads/index.html"
+    ],
+    "gaps": [
+      {
+        "gap": "The Paid Ads page provides no availability information.",
+        "impact": "Low",
+        "difficulty": "Quick",
+        "why": "A customer cannot tell whether the page failed to load or ad creation is pending.",
+        "fix": "Candidate for owner review. Use the existing bilingual Coming soon treatment."
+      }
+    ]
+  },
+  {
+    "name": "Connect a Facebook Page or professional Instagram account",
+    "area": "Channels",
+    "status": "In development",
+    "owner": "Sol · DEV acceptance",
+    "steps": [
+      "Open Channels from the sidebar, Manage connections, or a delivery form. Sign in inline if required. Check the setup guide and per-method availability.",
+      "Start Facebook Login for a Page or choose an available Instagram method labeled Meta business portfolio (Unified Login) or Linked Facebook Page. Consent at Meta, return through the callback, and select the eligible asset if prompted.",
+      "Return to Channels and check the displayed Page or handle after reload. Use the existing method to reconnect, or disconnect before changing method. Unavailable methods and other channel cards do not establish a live connection.",
+      "Current live readiness, provider consent and account identity require DEV evidence from Sol. The admin Meta setup page is a separate restricted entry.",
+      "Remaining acceptance step 1: Check the existing per-method DEV evidence and provider grant.",
+      "Remaining acceptance step 2: Verify the intended Page or Instagram handle survives a Channels reload."
+    ],
+    "evidence": [
+      "frontend/workspace/channels/index.html",
+      "frontend/workspace/connections-guide/index.html",
+      "frontend/workspace/channels/oauth/index.html",
+      "frontend/workspace/meta-channels.js",
+      "frontend/admin/meta-setup/index.html",
+      "frontend/tests/meta-channels.test.cjs",
+      "docs/meta-publishing.md"
+    ],
+    "gaps": []
+  },
+  {
+    "name": "Schedule or publish approved content",
+    "area": "Publishing",
+    "status": "In development",
+    "owner": "Sol · DEV acceptance",
+    "steps": [
+      "Open approved content in campaign review and choose eligible Facebook or Instagram destinations. Follow Manage connections if account setup is needed.",
+      "Choose Publish now or Schedule, with date, time and timezone for later delivery. Submit and inspect per-destination status. Cancel eligible deliveries or follow an available provider permalink.",
+      "Scheduling UI and delivery tests are source evidence. Worker execution and provider publication on DEV require Sol’s release evidence.",
+      "Remaining acceptance step 1: Match the DEV worker to the Marketing revision and inspect existing authorized delivery evidence.",
+      "Remaining acceptance step 2: Confirm a provider post ID and terminal delivery state for the intended destination."
+    ],
+    "evidence": [
+      "frontend/workspace/deliveries.js",
+      "frontend/workspace/campaign-content.js",
+      "frontend/workspace/campaigns/detail/index.html",
+      "backend/tests/test_meta_delivery.py"
+    ],
+    "gaps": []
+  },
+  {
+    "name": "Check deliveries in the calendar",
+    "area": "Calendar",
+    "status": "In development",
+    "owner": "Sol · DEV acceptance",
+    "steps": [
+      "Open Calendar for all campaigns, choose a campaign from the filter, or follow its detail-page calendar link. Read the matching delivery rows, empty state or unavailable status.",
+      "If the campaign list fails without a campaign selection, the page can show a labeled illustrative calendar with Month, Week, Today, previous/next and selected-day media. Its Winter Campaign shortcut leads to the legacy bookmark route.",
+      "Remaining acceptance step 1: Verify a known delivery and its campaign filter on DEV.",
+      "Remaining acceptance step 2: Record empty, unavailable and sample fallback behavior separately."
+    ],
+    "evidence": [
+      "frontend/workspace/calendar/index.html",
+      "frontend/workspace/campaigns.js",
+      "frontend/workspace/workspace.js",
+      "frontend/workspace/active-post.js",
+      "frontend/workspace/deliveries.js",
+      "frontend/workspace/campaigns/winter-campaign/index.html"
+    ],
+    "gaps": [
+      {
+        "gap": "A failed campaign list can replace the real schedule with sample events.",
+        "impact": "High",
+        "difficulty": "Moderate",
+        "why": "A customer checking what will publish sees illustrative activity instead of a clear way to recover the real schedule.",
+        "fix": "Candidate for owner review. Show the campaign-loading failure and retry in the live calendar. Keep sample events behind an explicit demo choice."
+      },
+      {
+        "gap": "The campaign filter label stays in English when the page switches to Spanish.",
+        "impact": "Low",
+        "difficulty": "Quick",
+        "why": "The selector above the schedule does not follow the customer’s language.",
+        "fix": "Candidate for owner review. Localize “Show calendar for” using the existing EN/ES attributes."
+      }
+    ]
+  },
+  {
+    "name": "Inspect account performance and published posts",
+    "area": "Analytics",
+    "status": "In development",
+    "owner": "Sol · DEV acceptance",
+    "steps": [
+      "From Overview choose Facebook or Instagram, then Account or Published content. Change the period, refresh, page through older or newer posts, and open available provider links.",
+      "Read coverage and connection status. Manage connections returns to Channels. DEV example metrics and a successful API response do not establish that the provider reported current customer results.",
+      "Remaining acceptance step 1: Verify collector revision and eligible account permissions.",
+      "Remaining acceptance step 2: Compare a stored metric, reporting window and freshness with the provider result."
+    ],
+    "evidence": [
+      "frontend/workspace/index.html",
+      "frontend/workspace/analytics.js",
+      "frontend/workspace/dev-data-mode.js",
+      "backend/tests/test_postgres_analytics.py"
+    ],
+    "gaps": []
+  },
+  {
+    "name": "Check automated reply availability",
+    "area": "Workspace",
+    "status": "Planned",
+    "owner": "Product UI/UX Astra · source inventory",
+    "steps": [
+      "Read the Coming soon state on Overview or in Brand Brief settings. A saved Response Log bookmark opens a read-only explanation and a link to Overview."
+    ],
+    "evidence": [
+      "frontend/workspace/index.html",
+      "frontend/workspace/brand-brief/index.html",
+      "frontend/workspace/response-log/index.html"
+    ],
+    "gaps": []
+  }
+]

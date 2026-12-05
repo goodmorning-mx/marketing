@@ -14,6 +14,16 @@ const elements = {
   notes: document.querySelector("#notes"),
   reuseToggle: document.querySelector("#reuse-toggle"),
   legend: document.querySelector("#evidence-legend"),
+  architectureView: document.querySelector("#architecture-view"),
+  biblesView: document.querySelector("#bibles-view"),
+  journeySearch: document.querySelector("#journey-search"),
+  statusFilter: document.querySelector("#status-filter"),
+  workRecords: document.querySelector("#work-records"),
+  journeyLoadState: document.querySelector("#journey-load-state"),
+  gapTriage: document.querySelector("#gap-triage"),
+  bibleLoadState: document.querySelector("#bible-load-state"),
+  bibleMatrix: document.querySelector("#bible-matrix"),
+  bibleDetails: document.querySelector("#bible-details"),
 };
 
 let map;
@@ -24,6 +34,7 @@ let frontendRevisionRequest;
 let inspectionOpen = false;
 let returnLocator = null;
 let selectionBase = null;
+let workJourneys = [];
 
 const make = (tag, className, text) => {
   const element = document.createElement(tag);
@@ -35,6 +46,225 @@ const make = (tag, className, text) => {
 const getNode = (id) => map.nodes.find((node) => node.id === id);
 const getEdge = (id) => map.edges.find((edge) => edge.id === id);
 const getGroup = (id) => map.groups.find((group) => group.id === id);
+
+const bibleRankNames = { 5: "Essential", 4: "High impact", 3: "Useful", 2: "Specialist", 1: "Optional" };
+const impactOrder = { High: 0, Medium: 1, Low: 2 };
+const difficultyOrder = { Quick: 0, Moderate: 1, Difficult: 2 };
+const inventoryRevision = "26630a2f8f74082e9b6dccd54be2e97420ba5698";
+let bibleInventory = [];
+let activeBible = null;
+
+function sourceLink(path, label, revision) {
+  const link = make("a", "source-link", label || path);
+  const cleanPath = String(path || "").replace(/^\/+/, "");
+  if (/^goodmorning-mx\/[\w.-]+\//.test(cleanPath)) {
+    const [owner, repo, ...parts] = cleanPath.split("/");
+    link.href = `https://github.com/${owner}/${repo}/blob/${revision}/${parts.join("/")}`;
+  } else {
+    link.href = `https://github.com/${map.snapshot.marketing.repository}/blob/${inventoryRevision}/${cleanPath}`;
+  }
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  return link;
+}
+
+function renderWorkRecords(records) {
+  elements.workRecords.replaceChildren();
+  const query = elements.journeySearch.value.trim().toLocaleLowerCase();
+  const status = elements.statusFilter.value;
+  const visible = records.filter((item) => (!status || item.status === status) &&
+    (!query || [item.name, item.area, item.owner, ...(item.steps || [])].join(" ").toLocaleLowerCase().includes(query)));
+  renderGapTriage(visible);
+  if (!visible.length) {
+    elements.workRecords.append(make("p", "muted-copy", records.length ? "No journeys match these filters." : "The loaded inventory contains no journeys."));
+    return;
+  }
+  for (const journey of visible) {
+    const card = make("details", "work-record");
+    const summary = make("summary", "work-summary");
+    summary.append(make("strong", "", journey.name), make("span", "work-meta", [journey.area, journey.owner].filter(Boolean).join(" · ")), make("span", `work-status status-${journey.status.toLowerCase().replaceAll(" ", "-")}`, journey.status));
+    card.append(summary);
+    if (journey.steps?.length) {
+      const steps = make("ol", "work-steps");
+      for (const step of journey.steps) steps.append(make("li", "", step));
+      card.append(steps);
+    }
+    if (journey.evidence?.length) {
+      const evidence = make("div", "work-evidence");
+      evidence.append(make("h3", "detail-subhead", "Evidence"));
+      for (const path of journey.evidence) evidence.append(sourceLink(path, path, map.snapshot.marketing.revision));
+      card.append(evidence);
+    }
+    const gaps = [...(journey.gaps || [])].sort((a, b) =>
+      (impactOrder[a.impact] ?? 99) - (impactOrder[b.impact] ?? 99) ||
+      (difficultyOrder[a.difficulty] ?? 99) - (difficultyOrder[b.difficulty] ?? 99));
+    if (gaps.length) {
+      const section = make("section", "work-gaps");
+      section.append(make("h3", "detail-subhead", "Open gaps · highest impact, easiest first"));
+      for (const gap of gaps) {
+        const item = make("article", "work-gap");
+        const heading = make("div", "gap-heading");
+        heading.append(make("strong", "", gap.gap), make("span", "gap-rank", `${gap.impact || "Unranked"} impact · ${gap.difficulty || "Unranked"}`));
+        item.append(heading);
+        for (const [label, value] of [["Why", gap.why], ["Fix", gap.fix]]) {
+          if (!value) continue;
+          const line = make("p", "gap-copy");
+          line.append(make("strong", "", `${label}: `), document.createTextNode(value));
+          item.append(line);
+        }
+        section.append(item);
+      }
+      card.append(section);
+    }
+    elements.workRecords.append(card);
+  }
+}
+
+function renderGapTriage(journeys) {
+  elements.gapTriage.replaceChildren();
+  const ranked = journeys.flatMap((journey) => (journey.gaps || []).map((gap) => ({ ...gap, journey: journey.name })))
+    .sort((a, b) => (impactOrder[a.impact] ?? 99) - (impactOrder[b.impact] ?? 99) ||
+      (difficultyOrder[a.difficulty] ?? 99) - (difficultyOrder[b.difficulty] ?? 99) || a.journey.localeCompare(b.journey));
+  elements.gapTriage.append(make("h3", "detail-subhead", "Matching gaps · highest impact, easiest first"));
+  if (!ranked.length) {
+    elements.gapTriage.append(make("p", "muted-copy", journeys.length ? "No gaps are recorded in this inventory." : "No matching journey gaps."));
+    return;
+  }
+  for (const gap of ranked) {
+    const item = make("article", "triage-gap");
+    item.append(make("span", "triage-journey", gap.journey));
+    const heading = make("div", "gap-heading");
+    heading.append(make("strong", "", gap.gap), make("span", "gap-rank", `${gap.impact || "Unranked"} impact · ${gap.difficulty || "Unranked"}`));
+    item.append(heading);
+    for (const [label, value] of [["Why", gap.why], ["Fix", gap.fix]]) {
+      if (!value) continue;
+      const line = make("p", "gap-copy");
+      line.append(make("strong", "", `${label}: `), document.createTextNode(value));
+      item.append(line);
+    }
+    elements.gapTriage.append(item);
+  }
+}
+
+function renderBibleDetails(bible) {
+  elements.bibleDetails.replaceChildren();
+  if (!bible) return;
+  const details = make("section", "bible-detail-panel");
+  const head = make("div", "bible-detail-head");
+  head.append(make("h3", "", `${bible.name} Bible · field details`));
+  const close = make("button", "quiet-button", "Close details");
+  close.type = "button";
+  close.addEventListener("click", () => {
+    activeBible = null;
+    renderBibleDetails(null);
+    renderBibleRows();
+  });
+  head.append(close);
+  details.append(head, make("p", "muted-copy", bible.source));
+  const searchLabel = make("label", "field-search-label", "Find a field or section");
+  const search = make("input", "field-search");
+  search.type = "search";
+  search.autocomplete = "off";
+  search.placeholder = "Field, section, status, where, or use";
+  searchLabel.append(search);
+  details.append(searchLabel);
+  const list = make("div", "field-list");
+  const more = make("button", "quiet-button", "Show more fields");
+  more.type = "button";
+  let limit = 50;
+  const drawFields = () => {
+    list.replaceChildren();
+    const query = search.value.trim().toLocaleLowerCase();
+    const matches = (bible.fields || []).filter((field) =>
+      !query || [field.name, field.section, field.use, field.status, field.where, field.evidence].join(" ").toLocaleLowerCase().includes(query));
+    if (!matches.length) list.append(make("p", "muted-copy", "No fields match this search."));
+    for (const field of matches.slice(0, limit)) {
+      const item = make("article", "field-row");
+      const title = make("div", "field-title");
+      title.append(make("strong", "", field.name), make("span", "", `Rank ${field.rank} · ${bibleRankNames[field.rank] || "Unranked"}`));
+      item.append(title, make("p", "field-section", field.section || "Section not recorded"));
+      const facts = make("dl", "field-facts");
+      for (const [label, value] of [["Use", field.use], ["Status", field.status], ["Where", field.where]]) {
+        facts.append(make("dt", "", label), make("dd", "", value || "Not recorded"));
+      }
+      item.append(facts);
+      if (field.evidence) item.append(sourceLink(field.evidence, `Evidence · ${field.evidence}`, inventoryRevision));
+      list.append(item);
+    }
+    more.hidden = matches.length <= limit;
+    if (matches.length > limit) more.textContent = `Show ${Math.min(50, matches.length - limit)} more of ${matches.length} fields`;
+  };
+  search.addEventListener("input", () => { limit = 50; drawFields(); });
+  more.addEventListener("click", () => { limit += 50; drawFields(); });
+  details.append(list, more);
+  elements.bibleDetails.append(details);
+  drawFields();
+}
+
+function renderBibleRows() {
+  elements.bibleMatrix.replaceChildren();
+  const head = make("div", "bible-row bible-head");
+  head.append(make("strong", "", "Bible"));
+  for (let rank = 5; rank >= 1; rank -= 1) head.append(make("span", "", `${rank} · ${bibleRankNames[rank]}`));
+  head.append(make("span", "", "Details"));
+  elements.bibleMatrix.append(head);
+  for (const bible of bibleInventory) {
+    const row = make("div", "bible-row");
+    row.append(make("strong", "", bible.name));
+    for (let rank = 5; rank >= 1; rank -= 1) {
+      const fields = (bible.fields || []).filter((field) => field.rank === rank);
+      const confirmed = fields.filter((field) => field.status === "Confirmed").length;
+      row.append(make("span", "bible-count", fields.length ? `${confirmed} / ${fields.length}` : "—"));
+    }
+    const detailCell = make("span", "bible-open-cell");
+    const isOpen = activeBible?.name === bible.name;
+    const button = make("button", "bible-open", isOpen ? "Hide details" : "Show details");
+    button.type = "button";
+    button.setAttribute("aria-expanded", String(isOpen));
+    button.addEventListener("click", () => {
+      activeBible = isOpen ? null : bible;
+      renderBibleRows();
+      renderBibleDetails(activeBible);
+    });
+    detailCell.append(button);
+    row.append(detailCell);
+    elements.bibleMatrix.append(row);
+  }
+}
+
+function renderBibles() {
+  renderBibleRows();
+  renderBibleDetails(activeBible);
+}
+
+async function loadCompanionInventories() {
+  const load = async (url) => {
+    const response = await fetch(url, { credentials: "omit", cache: "no-cache" });
+    if (!response.ok) throw new Error(`${url} returned ${response.status}`);
+    const data = await response.json();
+    if (!Array.isArray(data)) throw new Error(`${url} did not contain an array`);
+    return data;
+  };
+  const [journeyResult, bibleResult] = await Promise.allSettled([load("./journeys.json"), load("./bibles.json")]);
+  if (journeyResult.status === "fulfilled") {
+    workJourneys = journeyResult.value;
+    elements.journeyLoadState.textContent = workJourneys.length ? `${workJourneys.length} journeys loaded.` : "Journey inventory loaded; it contains no records.";
+  } else {
+    workJourneys = [];
+    elements.journeyLoadState.textContent = "Journey inventory failed to load. Reload the page or inspect the source file request.";
+  }
+  renderWorkRecords(workJourneys);
+  if (bibleResult.status === "fulfilled") {
+    bibleInventory = bibleResult.value;
+    elements.bibleLoadState.textContent = bibleInventory.length ? `${bibleInventory.length} Bibles loaded.` : "Bible inventory loaded; it contains no records.";
+    renderBibles();
+  } else {
+    bibleInventory = [];
+    elements.bibleLoadState.textContent = "Bible inventory failed to load. Reload the page or inspect the source file request.";
+    elements.bibleMatrix.replaceChildren();
+    elements.bibleDetails.replaceChildren();
+  }
+}
 
 function controlLocator(element) {
   if (!element?.matches?.("button")) return null;
@@ -729,6 +959,19 @@ async function start() {
     if (!response.ok) throw new Error(`Architecture data request returned ${response.status}.`);
     map = await response.json();
     setSnapshot();
+    document.querySelectorAll(".view-tabs [data-view]").forEach((button) => button.addEventListener("click", () => {
+      const showBibles = button.dataset.view === "bibles-view";
+      elements.architectureView.hidden = showBibles;
+      elements.biblesView.hidden = !showBibles;
+      document.querySelectorAll(".view-tabs [data-view]").forEach((tab) => tab.setAttribute("aria-pressed", String(tab === button)));
+    }));
+    elements.journeySearch.addEventListener("input", () => {
+      renderWorkRecords(workJourneys);
+    });
+    elements.statusFilter.addEventListener("change", () => {
+      renderWorkRecords(workJourneys);
+    });
+    loadCompanionInventories();
     elements.clearFocus.addEventListener("click", () => {
       activeJourney = null;
       selected = null;

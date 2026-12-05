@@ -23,6 +23,12 @@
 
     <div class="notice" id="load-error" role="alert" hidden></div>
 
+    <nav class="view-tabs" aria-label="Architecture views">
+      <button type="button" data-view="architecture-view" aria-pressed="true">Journeys &amp; architecture</button>
+      <button type="button" data-view="bibles-view" aria-pressed="false">Bibles</button>
+    </nav>
+
+    <section id="architecture-view" aria-label="Journeys and architecture">
     <section class="journey-section" aria-labelledby="journey-heading">
       <div class="section-heading compact-heading">
         <div>
@@ -46,6 +52,19 @@
       </div>
       <div class="architecture-graph" id="topology"></div>
     </section>
+
+      <section class="work-section" aria-labelledby="work-heading">
+        <div class="section-heading">
+          <div><h2 id="work-heading">Journey progress</h2><p class="section-note">Source-linked work records and open customer-impact gaps.</p></div>
+        </div>
+        <div class="work-filters">
+          <label>Find a journey <input id="journey-search" type="search" autocomplete="off" placeholder="Name, area, owner, or step"></label>
+          <label>Status <select id="status-filter"><option value="">All statuses</option><option>Done</option><option>In development</option><option>Planned</option><option>Deferred</option></select></label>
+        </div>
+        <p id="journey-load-state" class="inventory-state" role="status">Loading journey inventory…</p>
+        <details><summary>Ranked UI/UX gaps</summary><div id="gap-triage" class="gap-triage" aria-label="All journey gaps ranked by impact and difficulty"></div></details>
+        <div id="work-records" class="work-records" aria-live="polite"></div>
+      </section>
 
     <details class="domain-directory" id="domain-directory">
       <summary>Browse components by domain</summary>
@@ -75,6 +94,17 @@
       <span>Evidence describes checked-in code and declared configuration. It does not establish live service health or provider outcomes.</span>
       <span id="evidence-legend"></span>
     </footer>
+    </section>
+
+    <section id="bibles-view" class="bibles-view" aria-labelledby="bibles-heading" hidden>
+      <div class="section-heading">
+        <div><h2 id="bibles-heading">Bible collection coverage</h2><p class="section-note">Confirmed collection paths versus catalogued fields at each importance rank.</p></div>
+      </div>
+      <p class="coverage-note">Field coverage describes source evidence, not customer account data. Preview-only and unverified paths remain visible in field details.</p>
+      <p id="bible-load-state" class="inventory-state" role="status">Loading Bible inventory…</p>
+      <div id="bible-matrix" class="bible-matrix"></div>
+      <div id="bible-details" class="bible-details"></div>
+    </section>
   </main>
 </body>
 </html>

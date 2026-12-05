@@ -113,3 +113,48 @@ test("repeatable map controls have occurrence-specific focus return keys", () =>
   assert.ok(viewerSource.includes('returnLocator = { mapControl: `topology-domain:${group.id}` }'),
     "domain fragments return focus to the visible diagram control, with a narrow-list fallback");
 });
+
+function loadBaseline(filename) {
+  return JSON.parse(fs.readFileSync(path.join(path.dirname(dataPath), filename), "utf8"));
+}
+
+function checkEvidence(file) {
+  assert.ok(file && !path.isAbsolute(file) && !file.split("/").includes(".."), file);
+  const relative = file.split("#")[0];
+  assert.ok(fs.existsSync(path.join(__dirname, "../..", relative)), file);
+}
+
+test("journey findings retain actionable steps, ranked gaps and repository evidence", () => {
+  const journeys = loadBaseline("journeys.json");
+  assert.ok(journeys.length);
+  assert.equal(new Set(journeys.map(journey => journey.name)).size, journeys.length);
+  for (const journey of journeys) {
+    assert.ok(journey.name && journey.area && journey.evidence.length, journey.name);
+    assert.ok(["Done", "In development", "Planned", "Deferred"].includes(journey.status), journey.name);
+    if (journey.status === "In development") assert.ok(journey.owner && journey.steps.length, journey.name);
+    journey.evidence.forEach(checkEvidence);
+    for (const finding of journey.gaps) {
+      assert.ok(finding.gap && finding.why && finding.fix, journey.name);
+      assert.ok(["High", "Medium", "Low"].includes(finding.impact), journey.name);
+      assert.ok(["Quick", "Moderate", "Difficult"].includes(finding.difficulty), journey.name);
+    }
+  }
+});
+
+test("collection overview covers ten Bibles and confirmed fields have traceable collection evidence", () => {
+  const bibles = loadBaseline("bibles.json");
+  const names = ["Company", "Brand", "Character", "Product", "Service", "Location", "Audience", "Marketing", "Campaign", "Content"];
+  assert.deepEqual(bibles.map(bible => bible.name).sort(), names.sort());
+  for (const bible of bibles) {
+    assert.ok(bible.source, bible.name);
+    for (const field of bible.fields) {
+      assert.ok(field.name && field.section && field.use, bible.name);
+      assert.ok(Number.isInteger(field.rank) && field.rank >= 1 && field.rank <= 5, field.name);
+      assert.ok(["Confirmed", "Partial", "Unverified", "No known path"].includes(field.status), field.name);
+      if (field.status === "Confirmed" || field.status === "Partial") {
+        assert.ok(field.where, field.name);
+        checkEvidence(field.evidence);
+      }
+    }
+  }
+});

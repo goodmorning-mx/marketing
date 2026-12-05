@@ -258,6 +258,76 @@ h1 { margin-bottom: 8px; font-size: clamp(1.85rem, 3vw, 2.7rem); font-weight: 66
   border-radius: 14px;
   background: radial-gradient(#314151 1px, transparent 1px) 0 0/17px 17px, #101a26;
 }
+
+.view-tabs { display: flex; gap: 8px; margin: 14px 0 4px; border-bottom: 1px solid var(--border); }
+.view-tabs button { padding: 9px 12px; border: 1px solid transparent; border-bottom: 0; border-radius: 8px 8px 0 0; background: transparent; color: var(--muted); cursor: pointer; font-size: .8rem; font-weight: 650; }
+.view-tabs button[aria-pressed="true"] { border-color: var(--border); background: var(--surface); color: #eaf1fc; }
+.work-section { padding: 15px 0 18px; border-bottom: 1px solid var(--border); }
+.work-section .section-heading { margin-bottom: 10px; }
+.work-filters { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; margin-bottom: 10px; }
+.work-filters label, .field-search-label { display: grid; gap: 5px; color: var(--muted); font-size: .7rem; font-weight: 650; }
+.work-filters input, .work-filters select, .field-search { min-width: min(260px, 75vw); padding: 8px 9px; border: 1px solid #354761; border-radius: 7px; background: #0e1827; color: #e7edf7; font: inherit; font-size: .75rem; }
+.work-records { display: grid; gap: 7px; }
+.inventory-state { margin: 6px 0 10px; color: var(--quiet); font-size: .69rem; }
+.gap-triage { display: grid; gap: 7px; margin: 12px 0 15px; padding: 12px; border: 1px solid #344967; border-radius: 10px; background: linear-gradient(120deg, #17253a, #111a2a 65%); }
+.gap-triage > .detail-subhead { margin: 0 0 2px; }
+.triage-gap { padding: 8px 9px; border: 1px solid #34445d; border-radius: 8px; background: #101a29; }
+.triage-journey { display: block; margin-bottom: 4px; color: #93a8c8; font-size: .62rem; font-weight: 700; }
+.work-record { min-width: 0; border: 1px solid var(--border); border-radius: 9px; background: #101827; }
+.work-summary { display: flex; align-items: center; flex-wrap: wrap; gap: 7px 12px; padding: 10px 12px; cursor: pointer; list-style-position: inside; }
+.work-summary strong { color: #e1eafa; font-size: .79rem; }
+.work-meta { flex: 1 1 150px; color: var(--quiet); font-size: .68rem; }
+.work-status { padding: 3px 7px; border: 1px solid #405875; border-radius: 999px; color: #c5d6ed; font-size: .62rem; font-weight: 700; }
+.status-done { border-color: #286753; background: #16372e; color: #9de2c4; }
+.status-in-development { border-color: #425d80; background: #1a2c44; color: #b2d1ff; }
+.status-planned { border-color: #65522d; background: #332919; color: #e8c47f; }
+.status-deferred { border-color: #58466f; background: #2a2138; color: #cbb8ef; }
+.work-steps { display: grid; gap: 5px; margin: 0; padding: 0 18px 12px 38px; color: #c5d1e2; font-size: .74rem; line-height: 1.45; }
+.work-evidence, .work-gaps { margin: 0 12px 12px; padding: 9px 10px; border-top: 1px solid #293751; }
+.work-evidence { display: grid; gap: 5px; }
+.work-evidence .detail-subhead, .work-gaps .detail-subhead { margin-top: 5px; }
+.work-gap { padding: 8px 9px; border: 1px solid #34445d; border-radius: 8px; background: #121e30; }
+.work-gap + .work-gap { margin-top: 6px; }
+.gap-heading { display: flex; align-items: start; justify-content: space-between; gap: 8px; color: #e1eafa; font-size: .73rem; }
+.gap-rank { flex: 0 0 auto; color: #f0cd8a; font-size: .62rem; }
+.gap-copy { margin: 6px 0 0; color: #b8c5d8; font-size: .7rem; line-height: 1.45; }
+.bibles-view { padding: 18px 0; }
+.coverage-note { color: var(--muted); font-size: .74rem; line-height: 1.45; }
+.bible-matrix { overflow-x: auto; margin: 12px 0 18px; border: 1px solid var(--border); border-radius: 10px; }
+.bible-row { display: grid; grid-template-columns: minmax(120px, 1.3fr) repeat(5, minmax(86px, 1fr)) minmax(100px, .9fr); min-width: 690px; border-bottom: 1px solid #263650; }
+.bible-row:last-child { border-bottom: 0; }
+.bible-row > * { padding: 9px 10px; color: #bdc9db; font-size: .7rem; }
+.bible-row > strong { color: #e3ebf8; }
+.bible-row > span { border-left: 1px solid #263650; text-align: center; }
+.bible-head { background: #172338; }
+.bible-head > * { color: #aebdd2; font-size: .64rem; font-weight: 700; }
+.bible-count { font-variant-numeric: tabular-nums; }
+.bible-open-cell { display: grid; place-items: center; }
+.bible-open { padding: 5px 7px; border: 1px solid #405875; border-radius: 7px; background: #15243a; color: #d3e3fa; cursor: pointer; font-size: .65rem; }
+.bible-open:hover { border-color: #7299cc; }
+.bible-details { margin-top: 10px; }
+.bible-detail-panel { padding: 12px; border: 1px solid #405875; border-radius: 10px; background: #101827; }
+.bible-detail-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.bible-detail-head h3 { margin: 0; color: #e1eafa; font-size: .9rem; }
+.bible-detail-panel > p, .bible-detail-panel > .field-search-label { margin: 10px 0; }
+.field-search-label { max-width: 420px; }
+.field-search { width: 100%; }
+.field-list { display: grid; gap: 7px; padding: 0 10px 10px; }
+.field-row { min-width: 0; padding: 9px; border: 1px solid #2a3a52; border-radius: 8px; background: #131d2c; }
+.field-title { display: flex; align-items: baseline; flex-wrap: wrap; justify-content: space-between; gap: 5px 12px; color: #e1eafa; font-size: .74rem; }
+.field-title span, .field-section { color: #8fa0b8; font-size: .65rem; }
+.field-section { margin: 4px 0 7px; }
+.field-facts { display: grid; grid-template-columns: 55px minmax(0, 1fr); gap: 3px 7px; margin: 0 0 5px; font-size: .68rem; }
+.field-facts dt { color: #8fa0b8; }
+.field-facts dd { min-width: 0; margin: 0; color: #c4d0e0; overflow-wrap: anywhere; }
+.field-row .source-link { font-size: .66rem; }
+
+@media (max-width: 500px) {
+  .view-tabs button { flex: 1; padding-inline: 6px; font-size: .72rem; }
+  .work-filters { align-items: stretch; flex-direction: column; }
+  .work-filters input, .work-filters select { width: 100%; }
+  .gap-heading { flex-direction: column; gap: 3px; }
+}
 .architecture-graph svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .wire { fill: none; stroke: #83adbd; stroke-width: 1.8; stroke-linejoin: round; }
 .muted-wire { opacity: .17; }

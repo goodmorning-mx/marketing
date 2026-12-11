@@ -26,6 +26,41 @@
       .static-page-main .intro-inner{padding-block:clamp(28px,4vw,48px)}
       .static-page-main .coming-soon-section{padding-block:clamp(28px,4vw,48px)}
       @media(max-width:620px){.pricing h1{font-size:clamp(2.3rem,10vw,3.5rem)}.static-page-main{gap:18px}.static-page-heading{padding:24px 20px;border-radius:16px}.static-page-main #publishing{padding-block:28px}.static-page-main #publishing .publishing-panel{padding-block:0}.static-page-main #research{padding:28px 22px}.static-page-main .intro-inner{padding-block:30px}.static-page-main .coming-soon-section{padding-block:28px}}
+
+      #pricing { display: grid; gap: 24px; padding: clamp(22px, 4vw, 48px); }
+      .pricing-heading { max-width: 760px; margin: 0 auto; text-align: center; }
+      .pricing-heading h1 { max-width: 760px; margin: 12px auto; font-family: var(--display); font-size: clamp(2.4rem, 5vw, 4.4rem); line-height: .98; letter-spacing: -.045em; }
+      .pricing-heading > p { color: #a0aecb; }
+      .public-plan-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; gap: 16px; max-width: 1120px; width: 100%; margin: 20px auto 0; }
+      .public-plan-card { position: relative; display: flex; flex-direction: column; min-width: 0; padding: clamp(18px, 2.4vw, 30px); border: 1px solid #718ed155; border-radius: 18px; background: linear-gradient(150deg, #111829, #080d18); }
+      .public-plan-featured { border: 2px solid #38c5df; box-shadow: 0 12px 40px #0ca7c322; }
+      .public-plan-badge { margin: -18px -18px 18px; padding: 7px 12px; border-radius: 14px 14px 0 0; background: #10abc5; color: #071419; text-align: center; font-size: .8rem; font-weight: 750; letter-spacing: .07em; text-transform: uppercase; }
+      .public-plan-card h2 { margin: 0 0 5px; font: 700 clamp(1.4rem, 2vw, 1.9rem)/1.1 var(--display); }
+      .public-plan-description { margin: 0; color: #a0aecb; }
+      .public-plan-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px 8px; margin: 18px 0 4px; }
+      .public-plan-price strong { font: 750 clamp(2rem, 3.2vw, 2.7rem)/1 var(--display); letter-spacing: -.05em; }
+      .public-plan-price span, .public-plan-annual { color: #a0aecb; font-size: .86rem; }
+      .public-plan-annual { margin: 0 0 13px; }
+      .public-plan-includes { margin: 8px 0; color: #8ed6e6; }
+      .public-plan-features { display: grid; gap: 9px; margin: 14px 0 0; padding: 0; list-style: none; color: #d7dfed; font-size: .92rem; }
+      .public-plan-features li { position: relative; padding-left: 1.35em; }
+      .public-plan-features li::before { position: absolute; left: 0; color: #4cd5f1; content: "✓"; font-weight: 700; }
+      .annual-discount, .pricing-disclaimer, .pricing-preview-link { margin: 0 auto; text-align: center; }
+      .annual-discount { color: #8ed6e6; font-weight: 650; }
+      .pricing-disclaimer { max-width: 760px; color: #a0aecb; font-size: .86rem; }
+      .pricing-preview-link { margin-top: -4px; }
+      .plan-compare { width: min(100%, 1120px); margin: 0 auto; padding: 12px clamp(8px, 2.4vw, 24px); border: 1px solid #718ed155; border-radius: 14px; background: #111829; color: #f1f3f7; }
+      .plan-compare summary { min-height: 44px; padding: 10px 2px; cursor: pointer; font-weight: 700; }
+      .plan-compare table { width: 100%; margin-top: 8px; table-layout: fixed; border-collapse: collapse; font-size: .88rem; }
+      .plan-compare th, .plan-compare td { padding: 9px 6px; vertical-align: top; border-top: 1px solid #283149; overflow-wrap: anywhere; }
+      .plan-compare tr > :first-child { width: 38%; text-align: left; }
+      .plan-compare tr > :not(:first-child) { text-align: center; }
+      .plan-compare tbody th { font-weight: 550; }
+      .plan-compare td { color: #c6d0dd; }
+      .plan-compare .plan-category th { padding-block: 10px; color: #8ed6e6; background: #0b1120; font-weight: 700; }
+      .plan-compare .plan-compare-note { margin: 13px 2px 3px; color: #a0aecb; font-size: .82rem; }
+      @media (max-width: 820px) { .public-plan-grid { grid-template-columns: 1fr; max-width: 560px; } .public-plan-card { padding: 22px; } .public-plan-badge { margin: -22px -22px 18px; } }
+      @media (max-width: 550px) { #pricing { padding: 20px 14px; } .plan-compare { overflow-x: auto; } .plan-compare table { min-width: 590px; } }
     </style>
   </head>
   <body>
@@ -34,10 +69,97 @@
     </header>
     <main class="static-page-main pricing-page-main wrap">
             <div class="stack-stage" style="--stack-index:5"><section class="stack-card wrap section reveal" id="pricing" aria-labelledby="pricing-title">
-        <div class="pricing">
-          <div><span class="eyebrow" data-i18n data-en="Pricing" data-es="Precios">Pricing</span><h1 id="pricing-title" data-i18n data-en="Pricing is still undecided." data-es="Los precios siguen sin definirse.">Pricing is still undecided.</h1></div>
-          <div class="pricing-copy"><p data-i18n data-en="We're shaping GoodMarketing now. We'll share plan and pricing details here as the platform takes shape." data-es="Estamos desarrollando GoodMarketing. Aquí compartiremos los planes y precios a medida que avance la plataforma.">We're shaping GoodMarketing now. We'll share plan and pricing details here as the platform takes shape.</p><span class="pricing-note" data-i18n data-en="Plans and pricing are undecided" data-es="Los planes y precios siguen sin definirse">Plans and pricing are undecided</span></div>
+        <div class="pricing-heading">
+          <span class="eyebrow" data-i18n data-en="Pricing" data-es="Precios">Pricing</span>
+          <h1 id="pricing-title" data-i18n data-en="A plan for your next move." data-es="Un plan para tu siguiente paso.">A plan for your next move.</h1>
+          <p data-i18n data-en="Clear plans for creating, scheduling, and learning from your campaigns." data-es="Planes claros para crear, programar y aprender de tus campañas.">Clear plans for creating, scheduling, and learning from your campaigns.</p>
         </div>
+        <div class="public-plan-grid">
+          <article class="public-plan-card">
+            <h2>Starter</h2>
+            <p class="public-plan-description" data-i18n data-en="A simple start for small projects" data-es="Un comienzo sencillo para proyectos pequeños">A simple start for small projects</p>
+            <p class="public-plan-price"><strong data-i18n data-en="Free" data-es="Gratis">Free</strong></p>
+            <ul class="public-plan-features">
+              <li data-i18n data-en="1 active campaign and 1 Meta platform" data-es="1 campaña activa y 1 plataforma de Meta">1 active campaign and 1 Meta platform</li>
+              <li data-i18n data-en="3 posts per campaign per week" data-es="3 publicaciones por campaña a la semana">3 posts per campaign per week</li>
+              <li data-i18n data-en="Bulk uploads and drag-and-drop scheduling" data-es="Carga masiva y programación con arrastrar y soltar">Bulk uploads and drag-and-drop scheduling</li>
+              <li data-i18n data-en="Analytics" data-es="Analítica">Analytics</li>
+            </ul>
+          </article>
+          <article class="public-plan-card public-plan-featured">
+            <p class="public-plan-badge" data-i18n data-en="Featured plan" data-es="Plan destacado">Featured plan</p>
+            <h2>Creator</h2>
+            <p class="public-plan-description" data-i18n data-en="For freelancers and startups" data-es="Para freelancers y startups">For freelancers and startups</p>
+            <p class="public-plan-price"><strong>$29</strong><span data-i18n data-en="per user / month" data-es="por usuario al mes">per user / month</span></p>
+            <p class="public-plan-annual" data-i18n data-en="$295.80 billed yearly ($24.65 / month)" data-es="$295.80 al año ($24.65 al mes)">$295.80 billed yearly ($24.65 / month)</p>
+            <p class="public-plan-includes" data-i18n data-en="Includes Starter features" data-es="Incluye las funciones del plan Inicial">Includes Starter features</p>
+            <ul class="public-plan-features">
+              <li data-i18n data-en="2 active campaigns and 2 weekly categories" data-es="2 campañas activas y 2 categorías semanales">2 active campaigns and 2 weekly categories</li>
+              <li data-i18n data-en="5 posts per campaign per week" data-es="5 publicaciones por campaña a la semana">5 posts per campaign per week</li>
+              <li data-i18n data-en="All Meta platforms and a unified inbox" data-es="Todas las plataformas de Meta y bandeja unificada">All Meta platforms and a unified inbox</li>
+              <li data-i18n data-en="Automatic scheduling and Basic AI with lower usage limits" data-es="Programación automática e IA básica con límites de uso más bajos">Automatic scheduling and Basic AI with lower usage limits</li>
+            </ul>
+          </article>
+          <article class="public-plan-card">
+            <h2>Marketing Plus</h2>
+            <p class="public-plan-description" data-i18n data-en="For fast-growing businesses" data-es="Para empresas en rápido crecimiento">For fast-growing businesses</p>
+            <p class="public-plan-price"><strong>$79</strong><span data-i18n data-en="per user / month" data-es="por usuario al mes">per user / month</span></p>
+            <p class="public-plan-annual" data-i18n data-en="$805.80 billed yearly ($67.15 / month)" data-es="$805.80 al año ($67.15 al mes)">$805.80 billed yearly ($67.15 / month)</p>
+            <p class="public-plan-includes" data-i18n data-en="Includes Creator features" data-es="Incluye las funciones del plan Creador">Includes Creator features</p>
+            <ul class="public-plan-features">
+              <li data-i18n data-en="5 active campaigns and 5 weekly categories" data-es="5 campañas activas y 5 categorías semanales">5 active campaigns and 5 weekly categories</li>
+              <li data-i18n data-en="7 posts per campaign per week" data-es="7 publicaciones por campaña a la semana">7 posts per campaign per week</li>
+              <li data-i18n data-en="Automated inbox responses and early beta access" data-es="Respuestas automáticas en la bandeja y acceso anticipado a la beta">Automated inbox responses and early beta access</li>
+              <li data-i18n data-en="Advanced AI with higher usage limits" data-es="IA avanzada con límites de uso más altos">Advanced AI with higher usage limits</li>
+              <li data-i18n data-en="$5 monthly credit each for Google Ads and Meta Ads" data-es="$5 de crédito al mes para cada plataforma: Google Ads y Meta Ads">$5 monthly credit each for Google Ads and Meta Ads</li>
+            </ul>
+          </article>
+        </div>
+        <p class="annual-discount" data-i18n data-en="Save 15% with annual billing." data-es="Ahorra 15% con el pago anual.">Save 15% with annual billing.</p>
+              <details class="plan-compare">
+        <summary data-i18n data-en="Compare plan features" data-es="Comparar funciones de los planes">Compare plan features</summary>
+        <table role="table" aria-label="Plan features" data-aria-en="Plan features" data-aria-es="Funciones por plan">
+          <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col" data-i18n data-en="Feature" data-es="Función">Feature</th><th role="columnheader" scope="col" data-i18n data-en="Starter" data-es="Inicial">Starter</th><th role="columnheader" scope="col" data-i18n data-en="Creator" data-es="Creador">Creator</th><th role="columnheader" scope="col">Marketing Plus</th></tr></thead>
+          <tbody role="rowgroup">
+            <tr role="row" class="plan-category"><th role="rowheader" colspan="4" scope="rowgroup" data-i18n data-en="Campaigns" data-es="Campañas">Campaigns</th></tr>
+            <tr role="row"><th role="rowheader" scope="row" data-i18n data-en="Active campaigns (up to 90 days each)" data-es="Campañas activas (hasta 90 días cada una)">Active campaigns (up to 90 days each)</th><td role="cell">1</td><td role="cell">2</td><td role="cell">5</td></tr>
+            <tr role="row"><th role="rowheader" scope="row" data-i18n data-en="Weekly categories (e.g. Monday tips)" data-es="Categorías semanales (p. ej., consejos del lunes)">Weekly categories (e.g. Monday tips)</th><td role="cell" aria-label="Not included" data-aria-en="Not included" data-aria-es="No incluido">—</td><td role="cell">2</td><td role="cell">5</td></tr>
+          </tbody>
+          <tbody role="rowgroup">
+            <tr role="row" class="plan-category"><th role="rowheader" colspan="4" scope="rowgroup" data-i18n data-en="Platforms &amp; access" data-es="Plataformas y acceso">Platforms &amp; access</th></tr>
+            <tr role="row"><th role="rowheader" scope="row" data-i18n data-en="Meta platforms" data-es="Plataformas de Meta">Meta platforms</th><td role="cell" data-i18n data-en="1 platform" data-es="1 plataforma">1 platform</td><td role="cell" data-i18n data-en="All" data-es="Todas">All</td><td role="cell" data-i18n data-en="All" data-es="Todas">All</td></tr>
+            <tr role="row"><th role="rowheader" scope="row" data-i18n data-en="Access to new features and platforms" data-es="Acceso a nuevas funciones y plataformas">Access to new features and platforms</th><td role="cell" aria-label="Not included" data-aria-en="Not included" data-aria-es="No incluido">—</td><td role="cell" data-i18n data-en="Standard" data-es="Estándar">Standard</td><td role="cell" data-i18n data-en="Early access during beta" data-es="Acceso anticipado en beta">Early access during beta</td></tr>
+          </tbody>
+          <tbody role="rowgroup">
+            <tr role="row" class="plan-category"><th role="rowheader" colspan="4" scope="rowgroup" data-i18n data-en="Scheduling &amp; posting" data-es="Programación y publicación">Scheduling &amp; posting</th></tr>
+            <tr role="row"><th role="rowheader" scope="row" data-i18n data-en="Bulk uploads with drag-and-drop scheduling" data-es="Carga masiva y programación con arrastrar y soltar">Bulk uploads with drag-and-drop scheduling</th><td role="cell" data-i18n data-en="Included" data-es="Incluido">Included</td><td role="cell" data-i18n data-en="Included" data-es="Incluido">Included</td><td role="cell" data-i18n data-en="Included" data-es="Incluido">Included</td></tr>
+            <tr role="row"><th role="rowheader" scope="row" data-i18n data-en="Maximum posts per campaign per week" data-es="Máximo de publicaciones semanales por campaña">Maximum posts per campaign per week</th><td role="cell">3</td><td role="cell">5</td><td role="cell">7</td></tr>
+            <tr role="row"><th role="rowheader" scope="row" data-i18n data-en="Automatic scheduling with drag-and-drop edits" data-es="Programación automática con edición de arrastrar y soltar">Automatic scheduling with drag-and-drop edits</th><td role="cell" aria-label="Not included" data-aria-en="Not included" data-aria-es="No incluido">—</td><td role="cell" data-i18n data-en="Included" data-es="Incluido">Included</td><td role="cell" data-i18n data-en="Included" data-es="Incluido">Included</td></tr>
+            <tr role="row"><th role="rowheader" scope="row" data-i18n data-en="Best time to post" data-es="Mejor horario para publicar">Best time to post</th><td role="cell" aria-label="Not included" data-aria-en="Not included" data-aria-es="No incluido">—</td><td role="cell" data-i18n data-en="Included" data-es="Incluido">Included</td><td role="cell" data-i18n data-en="Included" data-es="Incluido">Included</td></tr>
+            <tr role="row"><th role="rowheader" scope="row" data-i18n data-en="Evergreen post recycling" data-es="Reutilización de publicaciones atemporales">Evergreen post recycling</th><td role="cell" aria-label="Not included" data-aria-en="Not included" data-aria-es="No incluido">—</td><td role="cell" data-i18n data-en="Included" data-es="Incluido">Included</td><td role="cell" data-i18n data-en="Included" data-es="Incluido">Included</td></tr>
+          </tbody>
+          <tbody role="rowgroup">
+            <tr role="row" class="plan-category"><th role="rowheader" colspan="4" scope="rowgroup" data-i18n data-en="Inbox &amp; analytics" data-es="Bandeja de entrada y analítica">Inbox &amp; analytics</th></tr>
+            <tr role="row"><th role="rowheader" scope="row" data-i18n data-en="Analytics" data-es="Analítica">Analytics</th><td role="cell" data-i18n data-en="Included" data-es="Incluido">Included</td><td role="cell" data-i18n data-en="Included" data-es="Incluido">Included</td><td role="cell" data-i18n data-en="Included" data-es="Incluido">Included</td></tr>
+            <tr role="row"><th role="rowheader" scope="row" data-i18n data-en="Unified inbox" data-es="Bandeja de entrada unificada">Unified inbox</th><td role="cell" aria-label="Not included" data-aria-en="Not included" data-aria-es="No incluido">—</td><td role="cell" data-i18n data-en="Included" data-es="Incluido">Included</td><td role="cell" data-i18n data-en="Included" data-es="Incluido">Included</td></tr>
+            <tr role="row"><th role="rowheader" scope="row" data-i18n data-en="Automated inbox responses" data-es="Respuestas automáticas en la bandeja">Automated inbox responses</th><td role="cell" aria-label="Not included" data-aria-en="Not included" data-aria-es="No incluido">—</td><td role="cell" aria-label="Not included" data-aria-en="Not included" data-aria-es="No incluido">—</td><td role="cell" data-i18n data-en="Included" data-es="Incluido">Included</td></tr>
+          </tbody>
+          <tbody role="rowgroup">
+            <tr role="row" class="plan-category"><th role="rowheader" colspan="4" scope="rowgroup" data-i18n data-en="AI tools" data-es="Herramientas de IA">AI tools</th></tr>
+            <tr role="row"><th role="rowheader" scope="row" data-i18n data-en="AI copywriter" data-es="Redacción con IA">AI copywriter</th><td role="cell" aria-label="Not included" data-aria-en="Not included" data-aria-es="No incluido">—</td><td role="cell" data-i18n data-en="Basic with lower usage limit" data-es="Básico con límite de uso más bajo">Basic with lower usage limit</td><td role="cell" data-i18n data-en="Advanced with higher usage limit" data-es="Avanzado con límite de uso más alto">Advanced with higher usage limit</td></tr>
+            <tr role="row"><th role="rowheader" scope="row" data-i18n data-en="AI image generation" data-es="Generación de imágenes con IA">AI image generation</th><td role="cell" aria-label="Not included" data-aria-en="Not included" data-aria-es="No incluido">—</td><td role="cell" data-i18n data-en="Basic with lower usage limit" data-es="Básico con límite de uso más bajo">Basic with lower usage limit</td><td role="cell" data-i18n data-en="Advanced with higher usage limit" data-es="Avanzado con límite de uso más alto">Advanced with higher usage limit</td></tr>
+            <tr role="row"><th role="rowheader" scope="row" data-i18n data-en="AI video generation" data-es="Generación de video con IA">AI video generation</th><td role="cell" aria-label="Not included" data-aria-en="Not included" data-aria-es="No incluido">—</td><td role="cell" data-i18n data-en="Basic with lower usage limit" data-es="Básico con límite de uso más bajo">Basic with lower usage limit</td><td role="cell" data-i18n data-en="Advanced with higher usage limit" data-es="Avanzado con límite de uso más alto">Advanced with higher usage limit</td></tr>
+          </tbody>
+          <tbody role="rowgroup">
+            <tr role="row" class="plan-category"><th role="rowheader" colspan="4" scope="rowgroup" data-i18n data-en="Paid advertising" data-es="Publicidad de pago">Paid advertising</th></tr>
+            <tr role="row"><th role="rowheader" scope="row">Google Ads</th><td role="cell" aria-label="Not included" data-aria-en="Not included" data-aria-es="No incluido">—</td><td role="cell" data-i18n data-en="Paid" data-es="De pago">Paid</td><td role="cell" data-i18n data-en="$5 monthly credit. Extra use is paid." data-es="$5 de crédito al mes. El uso adicional se cobra.">$5 monthly credit. Extra use is paid.</td></tr>
+            <tr role="row"><th role="rowheader" scope="row">Meta Ads</th><td role="cell" aria-label="Not included" data-aria-en="Not included" data-aria-es="No incluido">—</td><td role="cell" data-i18n data-en="Paid" data-es="De pago">Paid</td><td role="cell" data-i18n data-en="$5 monthly credit. Extra use is paid." data-es="$5 de crédito al mes. El uso adicional se cobra.">$5 monthly credit. Extra use is paid.</td></tr>
+          </tbody>
+        </table>
+        <p class="plan-compare-note" data-i18n data-en="Additional AI prompts and ad usage are paid. — means unavailable on that plan." data-es="Las instrucciones de IA y el uso de publicidad adicionales se cobran. — indica que la función no está disponible en ese plan.">Additional AI prompts and ad usage are paid. — means unavailable on that plan.</p>
+      </details>
+        <p class="pricing-disclaimer" data-i18n data-en="Registration and checkout are simulated in this preview. Public account registration remains unavailable pending policy approval." data-es="El registro y el pago son simulados en esta vista previa. El registro público de cuentas sigue pendiente de aprobación de las políticas.">Registration and checkout are simulated in this preview. Public account registration remains unavailable pending policy approval.</p>
+        <p class="pricing-preview-link"><a class="button" href="/onboarding-preview/" data-i18n data-en="Preview onboarding" data-es="Probar la vista previa">Preview onboarding</a></p>
       </section></div>
 
     </main>

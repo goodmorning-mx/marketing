@@ -16,10 +16,21 @@ For future social platform logo changes, follow the [social platform logo usage 
 - Use the shared language selector and provide English and Spanish copy for all
   visitor-facing text. The selected language is shared between routes in the
   browser.
-- The sign-up route is an early access demo request, not account registration.
+- `/signup/` is the early access demo-request route; `/register/` is the
+  separate customer account-registration route. Public registration remains
+  gated until the Terms of Service and Privacy Policy are approved.
 - Early access is limited. A submitted request is stored for review; follow-up
   is handled by the team, and a request does not guarantee access.
-- Pricing remains undecided until plan and price information is set.
+
+## Plans and pricing
+
+- Starter is free.
+- Creator is $29 per user per month, or $24.65 per month billed yearly
+  ($295.80 per year).
+- Marketing Plus is $79 per user per month, or $67.15 per month billed yearly
+  ($805.80 per year).
+- Yearly billing applies a 15% discount. These amounts are shown in the
+  onboarding preview; checkout is simulated and does not process payments.
 
 ## Early access requests
 
@@ -44,6 +55,17 @@ reset at `/forgot-password/`. The historical demo-request form remains at
 and release prerequisites.
 
 ### Onboarding AI usage caps
+
+To preview onboarding with its styles and browser storage working, serve the
+static frontend over HTTP from the repository root:
+
+```sh
+python3 -m http.server 8000 --directory frontend
+```
+
+Then open <http://127.0.0.1:8000/onboarding-preview/>. Opening
+`frontend/onboarding-preview/index.html` directly as a `file://` URL does not
+resolve the page's root-relative stylesheets and assets.
 
 Staff can read or set a workspace's cap through
 `GET /admin/workspaces/{organization_id}/ai-usage` and

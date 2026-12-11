@@ -146,7 +146,7 @@
   .plan-compare .plan-category th { padding-bottom: 10px; }
 }
 
-/* Labels, five-position choices, and editable swatches for the six-step flow. */
+/* Labels, five-position choices, and editable swatches for Company Setup. */
 .manual-preview :where(button,input,textarea,select,summary):focus-visible{outline:3px solid #b8c4ff;outline-offset:3px;box-shadow:0 0 0 5px #526cff55}
 .manual-preview button{cursor:pointer}.manual-preview button:disabled{cursor:not-allowed;opacity:.46;filter:saturate(.35)}
 .manual-preview .tertiary-link{min-height:44px;margin-top:8px;padding:8px 12px;border:1px solid #39435b;border-radius:8px;background:#0e1526;color:#c0caff;font-size:.82rem}

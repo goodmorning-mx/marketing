@@ -31,7 +31,7 @@ test('onboarding preview stays signed out and local with import and manual entry
   assert.deepEqual(companyTemplate, repositoryCompanyTemplate);
 });
 
-test('Social Profiles keeps the six-step wizard and carries an optional URL only through Preview import', () => {
+test('Social Profiles carries an optional URL into the five-section Company Setup', () => {
   assert.match(html, /id="preview-route"/);
   for (const stage of ['plans', 'account', 'payment', 'company']) {
     assert.match(html, new RegExp(`data-preview-stage="${stage}"`));
@@ -56,8 +56,8 @@ test('Social Profiles keeps the six-step wizard and carries an optional URL only
   assert.match(script, /draft\.website = website/);
   assert.match(script, /beginCompanySetup\(false\)/);
   assert.match(script, /sourceUrlError:/);
-  assert.match(script, /steps:\["Company","Brand","Audience","Products and services","Business context","Review"\]/);
-  assert.match(script, /steps:\["Empresa","Marca","Audiencia","Productos y servicios","Contexto del negocio","Revisión"\]/);
+  assert.match(script, /steps:\["Company","Brand Identity","Products & Services","Locations","Review"\]/);
+  assert.match(script, /steps:\["Empresa","Identidad de marca","Productos y servicios","Ubicaciones","Revisión"\]/);
   assert.match(script, /\[c\(\)\.website,draft\.website\]/);
   assert.match(css, /\.social-profiles/);
   assert.match(css, /@media\(max-width:440px\)/);
@@ -101,8 +101,8 @@ test('Company save accepts only a name while explicit confirmation keeps four co
   const offeringsStep = script.slice(script.indexOf('function renderOfferings('), script.indexOf('function addValues('));
   assert.ok(companyStep.indexOf('input("companyName"') < companyStep.indexOf('input("description"'), 'business description follows business name');
   assert.ok(companyStep.indexOf('input("description"') < companyStep.indexOf('c().moreCompany'), 'business description is outside More company details');
-  assert.doesNotMatch(companyStep, /choiceGroup\(c\(\)\.offerType/);
-  assert.match(offeringsStep, /choiceGroup\(c\(\)\.offerType/);
+  assert.match(companyStep, /choiceGroup\(c\(\)\.offerType/);
+  assert.doesNotMatch(offeringsStep, /choiceGroup\(c\(\)\.offerType/);
   assert.match(html, /id="clear-draft"/);
 });
 
@@ -124,9 +124,14 @@ test('additional company details are bilingual, optional, saved, and reviewed', 
   }
 });
 
-test('six bilingual steps keep brand, audience, offerings, and context separate', () => {
-  assert.match(script, /steps:\["Company","Brand","Audience","Products and services","Business context","Review"\]/);
-  assert.match(script, /steps:\["Empresa","Marca","Audiencia","Productos y servicios","Contexto del negocio","Revisión"\]/);
+test('five bilingual Sol sections preserve audience and context answers', () => {
+  assert.match(script, /steps:\["Company","Brand Identity","Products & Services","Locations","Review"\]/);
+  assert.match(script, /steps:\["Empresa","Identidad de marca","Productos y servicios","Ubicaciones","Revisión"\]/);
+  assert.match(script, /draft.step=\(\[0,1,0,2,3,4\]\[Math.max\(0,Math.min\(5,Number\(old.step\)\|\|0\)\)\]\)/);
+  assert.match(script, /if\(draft.step===0\)renderCompany\(host\);if\(draft.step===1\)renderBrand\(host\);if\(draft.step===2\)renderOfferings\(host\);if\(draft.step===3\)renderContext\(host\);if\(draft.step===4\)renderReview\(host\)/);
+  assert.match(script, /draft.step=4;persist\(\);renderStep\(\)/);
+  assert.match(html, /Answer five short sections/);
+  assert.match(html, /Responde cinco secciones breves/);
   for (const text of ['How do you sound?', 'Mostly casual', 'Balanced', 'Mostly formal', 'Visual style', 'Price position', 'Approach', 'Which customers?', 'What do they want?', 'What matters when they buy?', 'What are these answers based on?', 'Language name']) assert.ok(script.includes(text), `missing requested copy: ${text}`);
   for (const text of ['¿Cómo se expresa tu marca?', 'Mayormente informal', 'Equilibrada', 'Mayormente formal', '¿Qué clientes?', '¿Qué buscan?', '¿En qué se basan estas respuestas?', 'Nombre del idioma']) assert.ok(script.includes(text), `missing Spanish copy: ${text}`);
   assert.match(script, /function renderBrand\(/);

@@ -63,8 +63,28 @@
   const input=(key,title,{area=false,placeholder="",core=false,id:fieldId="",type="text",min=""}={})=>{const n=document.createElement(area?"textarea":"input");if(!area)n.type=type;n.value=draft[key]||"";if(placeholder)n.placeholder=placeholder;if(min!="")n.min=String(min);if(fieldId)n.id=fieldId;n.addEventListener("input",()=>{const changed=core&&draft[key]!==n.value;draft[key]=n.value;if(key==="companyName"&&draft.sameName)draft.brandName=n.value;persist(changed);if(key==="companyName")updateSave();if(key==="goal")updateTimeframe();if(key==="audienceSpecific")draft.customer=n.value;if(["audienceSpecific","outcomeOther"].includes(key))refreshAudienceProfile();});return label(title,n);};
   const choiceGroup=(title,key,items,{multi=false,optional=false,onchange=null}={})=>{const fs=el("fieldset","choice-group"),legend=el("legend","",title),row=el("div","choice-row");fs.append(legend,row);items.forEach(([value,caption])=>{const lab=el("label","choice"),control=document.createElement("input");control.type=multi?"checkbox":"radio";control.name=key;control.value=value;control.checked=multi?draft[key].includes(value):draft[key]===value;lab.append(control,el("span","",caption));control.addEventListener("change",()=>{if(multi)draft[key]=control.checked?[...draft[key],value]:draft[key].filter(x=>x!==value);else draft[key]=value;persist(key==="companyType"||key==="audienceType");onchange?.();if(["audienceType","audienceScope","desiredOutcome","priceImportance","reliabilityImportance","speedImportance","audienceSource"].includes(key))refreshAudienceProfile();});row.append(lab);});if(optional){const clear=btn(c().clear,()=>{draft[key]=multi?[]:"";persist(key==="companyType"||key==="audienceType");renderStep();});clear.className="tertiary-link";fs.append(clear);}return fs;};
   const entryScreens = ["account-type", "account-registration", "payment-details", "welcome", "social-profiles", "wizard"];
+  function updatePreviewRoute(screen) {
+    const stage = screen === "account-type" ? "plans"
+      : screen === "account-registration" ? "account"
+      : screen === "payment-details" ? "payment"
+      : "company";
+    const planChosen = Boolean(selectedPlan());
+    const paymentReached = planChosen && draft.accountType !== "starter" &&
+      (["payment-details", "welcome", "social-profiles"].includes(draft.entryStage) || draft.wizardStarted);
+    const companyReached = planChosen &&
+      (["welcome", "social-profiles"].includes(draft.entryStage) || draft.wizardStarted);
+    document.querySelectorAll("[data-preview-stage]").forEach(button => {
+      const target = button.dataset.previewStage;
+      button.disabled = target === "account" ? !planChosen
+        : target === "payment" ? !paymentReached
+        : target === "company" ? !companyReached : false;
+      if (target === stage) button.setAttribute("aria-current", "step");
+      else button.removeAttribute("aria-current");
+    });
+  }
   function showScreen(screen, focus = false) {
     entryScreens.forEach(id => { $(id).hidden = id !== screen; });
+    updatePreviewRoute(screen);
     if (focus) $(screen).querySelector("h1")?.focus({ preventScroll: true });
     if (screen !== "wizard") window.scrollTo(0, 0);
   }
@@ -216,6 +236,21 @@
     persist();
     showScreen(screen, true);
   }
+
+  document.querySelectorAll("[data-preview-stage]").forEach(button => button.addEventListener("click", () => {
+    const stage = button.dataset.previewStage;
+    if (stage === "plans") advanceEntry("account-type");
+    else if (stage === "account" && selectedPlan()) advanceEntry("account-registration");
+    else if (stage === "payment" && button.disabled === false) advanceEntry("payment-details");
+    else if (stage === "company" && button.disabled === false) {
+      if (draft.wizardStarted) {
+        draft.entryStage = "welcome";
+        persist();
+        showWizard();
+        $("step-title").focus();
+      } else advanceEntry("welcome");
+    }
+  }));
 
   document.querySelectorAll("[data-billing]").forEach(button => button.addEventListener("click", () => {
     draft.billing = button.dataset.billing;
@@ -436,7 +471,7 @@
   document.addEventListener("goodmarketing:language-change",()=>{validateRegistrationPasswords();validatePayment();validateSourceWebsite();renderSampleConnections();if(!$("wizard").hidden)renderStep();refreshPrices();});
   refreshPrices();
   renderSampleConnections();
-  if (draft.wizardStarted) showWizard();
+  if (draft.wizardStarted && ["welcome", "social-profiles"].includes(draft.entryStage)) showWizard();
   else if (selectedPlan() && draft.entryStage === "welcome") showScreen("welcome");
   else if (selectedPlan() && draft.entryStage === "social-profiles") showScreen("social-profiles");
   else if (selectedPlan() && draft.entryStage === "payment-details" && draft.accountType !== "starter") showScreen("payment-details");

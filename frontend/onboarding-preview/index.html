@@ -17,22 +17,30 @@
   <header class="wrap topbar public-site-header" id="top" data-site-header>
     <noscript><nav aria-label="Main navigation"><a href="/">GoodMarketing</a> <a href="/learn-more/">Learn More</a> <a href="/pricing/">Pricing</a> <a href="/coming-soon/">Coming Soon</a> <a href="/login/?next=/workspace/">Sign in</a></nav></noscript>
   </header>
+  <nav class="preview-route" id="preview-route" aria-label="Preview stages" data-aria-en="Preview stages" data-aria-es="Etapas de la vista previa">
+    <button type="button" data-preview-stage="plans" data-i18n data-en="Plans" data-es="Planes">Plans</button>
+    <button type="button" data-preview-stage="account" data-i18n data-en="Account" data-es="Cuenta">Account</button>
+    <button type="button" data-preview-stage="payment" data-i18n data-en="Payment" data-es="Pago">Payment</button>
+    <button type="button" data-preview-stage="company" data-i18n data-en="Company Setup" data-es="Configuración de empresa">Company Setup</button>
+    <a href="/login/?next=/workspace/" data-i18n data-en="Workspace" data-es="Espacio de trabajo">Workspace</a>
+  </nav>
   <main class="preview-main">
     <section id="account-type" class="account-type" aria-labelledby="account-type-title">
       <div class="account-type-intro">
         <h1 id="account-type-title" tabindex="-1" data-i18n data-en="Plans &amp; Pricing" data-es="Planes y precios">Plans &amp; Pricing</h1>
-        <p data-i18n data-en="Choose a plan to preview the GoodMarketing setup. Prices are illustrative." data-es="Elige un plan para probar la configuración de GoodMarketing. Los precios son ilustrativos.">Choose a plan to preview the GoodMarketing setup. Prices are illustrative.</p>
+        <p data-i18n data-en="Choose a plan based on how you work. Pricing and features are proposed for this preview." data-es="Elige un plan según tu forma de trabajar. Los precios y las funciones son propuestas para esta vista previa.">Choose a plan based on how you work. Pricing and features are proposed for this preview.</p>
         <div class="billing-toggle" role="group" aria-label="Billing frequency" data-aria-en="Billing frequency" data-aria-es="Frecuencia de pago">
           <button type="button" data-billing="monthly" aria-pressed="true" data-i18n data-en="Monthly" data-es="Mensual">Monthly</button>
           <button type="button" data-billing="annual" aria-pressed="false" data-i18n data-en="Annual" data-es="Anual">Annual</button>
         </div>
-        <p class="annual-note" data-i18n data-en="15% off with annual billing" data-es="15% de descuento con el pago anual">15% off with annual billing</p>
+        <p class="annual-note" data-i18n data-en="Save 15% with annual billing. Paid prices are per user." data-es="Ahorra 15% con el pago anual. Los precios de los planes de pago son por usuario.">Save 15% with annual billing. Paid prices are per user.</p>
       </div>
       <div class="plan-grid">
         <article class="plan-card" data-plan-card="starter">
           <h2 data-i18n data-en="Starter" data-es="Inicial">Starter</h2>
-          <p class="plan-description" data-i18n data-en="Ideal for small projects" data-es="Ideal para proyectos pequeños">Ideal for small projects</p>
+          <p class="plan-description" data-i18n data-en="For small projects getting started" data-es="Para proyectos pequeños que comienzan">For small projects getting started</p>
           <p class="plan-price"><strong data-price-monthly="0" data-price-annual="0">Free</strong></p>
+          <p class="plan-annual" data-i18n data-en="No payment required" data-es="No se requiere pago">No payment required</p>
           <ul class="plan-features">
             <li data-i18n data-en="1 active campaign and 1 Meta platform" data-es="1 campaña activa y 1 plataforma de Meta">1 active campaign and 1 Meta platform</li>
             <li data-i18n data-en="3 posts per campaign per week" data-es="3 publicaciones por campaña a la semana">3 posts per campaign per week</li>
@@ -47,7 +55,7 @@
             <h2 data-i18n data-en="Creator" data-es="Creador">Creator</h2>
             <p class="plan-description" data-i18n data-en="For freelancers and startups" data-es="Para freelancers y startups">For freelancers and startups</p>
             <p class="plan-price"><strong data-price-monthly="29" data-price-annual="24.65">$29</strong><span data-i18n data-en="per user / month" data-es="por usuario al mes">per user / month</span></p>
-            <p class="plan-includes" data-i18n data-en="Includes Starter features" data-es="Incluye las funciones del plan Inicial">Includes Starter features</p>
+            <p class="plan-includes" data-i18n data-en="Everything in Starter, plus" data-es="Todo lo de Starter, más">Everything in Starter, plus</p>
             <p class="plan-annual" data-annual-total="creator" hidden></p>
             <ul class="plan-features">
               <li data-i18n data-en="2 active campaigns and 2 weekly categories" data-es="2 campañas activas y 2 categorías semanales">2 active campaigns and 2 weekly categories</li>
@@ -55,14 +63,14 @@
               <li data-i18n data-en="All Meta platforms and a unified inbox" data-es="Todas las plataformas de Meta y bandeja unificada">All Meta platforms and a unified inbox</li>
               <li data-i18n data-en="Automatic scheduling and Basic AI with lower usage limits" data-es="Programación automática e IA básica con límites de uso más bajos">Automatic scheduling and Basic AI with lower usage limits</li>
             </ul>
-            <button type="button" class="plan-action" data-select-plan="creator" data-aria-en="Select Creator plan" data-aria-es="Elegir plan Creador" aria-label="Select Creator plan" data-i18n data-en="Select plan" data-es="Elegir plan">Select plan</button>
+            <button type="button" class="plan-action" data-select-plan="creator" data-aria-en="Choose Creator" data-aria-es="Elegir Creator" aria-label="Choose Creator" data-i18n data-en="Choose Creator" data-es="Elegir Creator">Choose Creator</button>
           </div>
         </article>
         <article class="plan-card" data-plan-card="marketing-plus">
           <h2 data-i18n data-en="Marketing Plus" data-es="Marketing Plus">Marketing Plus</h2>
           <p class="plan-description" data-i18n data-en="For fast-growing businesses" data-es="Para empresas en rápido crecimiento">For fast-growing businesses</p>
           <p class="plan-price"><strong data-price-monthly="79" data-price-annual="67.15">$79</strong><span data-i18n data-en="per user / month" data-es="por usuario al mes">per user / month</span></p>
-          <p class="plan-includes" data-i18n data-en="Includes Creator features" data-es="Incluye las funciones del plan Creador">Includes Creator features</p>
+          <p class="plan-includes" data-i18n data-en="Everything in Creator, plus" data-es="Todo lo de Creator, más">Everything in Creator, plus</p>
           <p class="plan-annual" data-annual-total="marketing-plus" hidden></p>
           <ul class="plan-features">
             <li data-i18n data-en="5 active campaigns and 5 weekly categories" data-es="5 campañas activas y 5 categorías semanales">5 active campaigns and 5 weekly categories</li>
@@ -71,7 +79,7 @@
             <li data-i18n data-en="Advanced AI with higher usage limits" data-es="IA avanzada con límites de uso más altos">Advanced AI with higher usage limits</li>
             <li data-i18n data-en="$5 monthly credit each for Google Ads and Meta Ads" data-es="$5 de crédito al mes para cada plataforma: Google Ads y Meta Ads">$5 monthly credit each for Google Ads and Meta Ads</li>
           </ul>
-          <button type="button" class="plan-action" data-select-plan="marketing-plus" data-aria-en="Select Marketing Plus plan" data-aria-es="Elegir plan Marketing Plus" aria-label="Select Marketing Plus plan" data-i18n data-en="Select plan" data-es="Elegir plan">Select plan</button>
+          <button type="button" class="plan-action" data-select-plan="marketing-plus" data-aria-en="Choose Marketing Plus" data-aria-es="Elegir Marketing Plus" aria-label="Choose Marketing Plus" data-i18n data-en="Choose Marketing Plus" data-es="Elegir Marketing Plus">Choose Marketing Plus</button>
         </article>
       </div>
       <details class="plan-compare">

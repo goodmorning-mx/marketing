@@ -32,6 +32,17 @@ test('onboarding preview stays signed out and local with import and manual entry
 });
 
 test('Social Profiles keeps the six-step wizard and carries an optional URL only through Preview import', () => {
+  assert.match(html, /id="preview-route"/);
+  for (const stage of ['plans', 'account', 'payment', 'company']) {
+    assert.match(html, new RegExp(`data-preview-stage="${stage}"`));
+  }
+  assert.match(html, /href="\/login\/\?next=\/workspace\/" data-i18n data-en="Workspace"/);
+  assert.match(html, /Choose a plan based on how you work/);
+  assert.match(html, /Save 15% with annual billing\. Paid prices are per user\./);
+  assert.match(html, /data-en="Choose Creator"/);
+  assert.match(html, /data-en="Choose Marketing Plus"/);
+  assert.match(script, /function updatePreviewRoute\(screen\)/);
+  assert.match(script, /draft\.wizardStarted && \["welcome", "social-profiles"\]\.includes\(draft\.entryStage\)/);
   assert.match(html, /id="start-import"/);
   assert.match(html, /id="social-profiles"/);
   assert.match(html, /id="source-website" type="url"/);

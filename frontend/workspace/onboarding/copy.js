@@ -25,7 +25,7 @@ window.GMOnboardingCopy = {
     online: "Online", address: "Street address", service_area: "Service area", skip: "Skip for now",
     na: "Not applicable", skipped: "Skipped for now", unanswered: "Unanswered",
     review: "Here’s what GoodMarketing understood", edit: "Edit", confirm: "Finish setup", complete: "Company setup complete",
-    back: "Back", next: "Continue", workspace: "Go to workspace",
+    back: "Back", next: "Continue", workspace: "Go to workspace", channelsUnavailable: "Channels could not be loaded.",
     chatSkipped: "You skipped this step. You can continue, or tell me what you’d like to add.",
     chatNotApplicable: "You marked this step as not applicable. You can continue, or tell me what has changed.",
     chatPrompts: [
@@ -60,7 +60,7 @@ window.GMOnboardingCopy = {
     online: "En línea", address: "Dirección", service_area: "Zona de servicio", skip: "Omitir por ahora",
     na: "No aplica", skipped: "Omitido por ahora", unanswered: "Sin respuesta",
     review: "Esto es lo que entendió GoodMarketing", edit: "Editar", confirm: "Terminar configuración", complete: "Configuración de la empresa completada",
-    back: "Atrás", next: "Continuar", workspace: "Ir al espacio de trabajo",
+    back: "Atrás", next: "Continuar", workspace: "Ir al espacio de trabajo", channelsUnavailable: "No se pudieron cargar los canales.",
     chatSkipped: "Omitiste este paso. Puedes continuar o contarme qué quieres agregar.",
     chatNotApplicable: "Marcaste este paso como no aplicable. Puedes continuar o contarme qué cambió.",
     chatPrompts: [

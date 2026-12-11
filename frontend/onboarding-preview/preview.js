@@ -5,8 +5,9 @@
   fetch("/templates/bibles/company/profile.json", { credentials: "omit" }).then(r=>r.ok?r.json():null).then(profile=>{if(profile?.entityType==="Company"&&profile.version===1&&Array.isArray(profile.coreFields))companyTemplate=profile;}).catch(()=>{});
   const translations = {
     en: {
-      steps:["Company","Brand","Audience","Products and services","Business context","Review"], step:n=>`STEP ${n} OF 6`, continue:"Continue", back:"Back", review:"Review", reviewTitle:"Review your Bible drafts", edit:"Edit", returnReview:"Return to Review", save:"Save draft", saved:"Saved in this browser", savedCompany:"Company draft saved in this browser", failed:"This browser could not save the preview draft.",
+      steps:["Company","Brand Identity","Products & Services","Locations","Review"], step:n=>`STEP ${n} OF 5`, continue:"Continue", back:"Back", review:"Review", reviewTitle:"Review your Bible drafts", edit:"Edit", returnReview:"Return to Review", save:"Save draft", saved:"Saved in this browser", savedCompany:"Company draft saved in this browser", failed:"This browser could not save the preview draft.",
       companyName:"Business name", description:"Business description", offerType:"What do you offer?", product:"Products", service:"Services", both:"Both", industry:"Industry (optional)", industryPlaceholder:"Choose an industry", industryOther:"Describe your industry", moreCompany:"More company details", yearEstablished:"Year established", founders:"Founder(s)", employeeCount:"Number of employees", website:"Website", brandName:"Brand name", differentName:"Use a different name", brandNameHint:"By default, your brand name follows your business name.",
+      connect:"Connect", disconnect:"Disconnect", disconnected:"Disconnected", sourceUrlError:"Enter a website URL starting with https:// or http://.", sourceFacebook:"Facebook Page", sourceInstagram:"Instagram professional account",
       logo:"Logo (optional)", logoHelp:"The image is analyzed on this device and is not saved or uploaded.", colors:"Colors", suggestions:"Suggested colors — choose any to add them", addColor:"Add a color", pickColor:"Choose a color", removeColor:"Remove", tone:"How do you sound?", unanswered:"Unanswered", casual:"Casual", mostlyCasual:"Mostly casual", balanced:"Balanced", mostlyFormal:"Mostly formal", formal:"Formal", clear:"Clear answer", brandDetails:"Add brand details", visualStyle:"Visual style", pricePosition:"Price position", approach:"Approach", minimal:"Minimal", mostlyMinimal:"Mostly minimal", lowCost:"Budget friendly", midRange:"Mid range", premium:"Premium", mostlyExpressive:"Mostly expressive", expressive:"Expressive", affordable:"Affordable", luxury:"Luxury", traditional:"Traditional", mostlyTraditional:"Mostly traditional", mostlyInnovative:"Mostly innovative", innovative:"Innovative",
       audienceType:"Who are your customers?", individuals:"Individuals", businesses:"Businesses", audienceBoth:"Both", other:"Other", beSpecific:"Be more specific (optional)", whichCustomers:"Which customers?", current:"Current", wantReach:"Want to reach", bothCustomers:"Both", whatWant:"What do they want?", saveTime:"Save time", saveMoney:"Save money", reliableResults:"Get reliable results", reduceRisk:"Reduce risk", otherOutcome:"Other", outcomePlaceholder:"Describe the outcome", matters:"What matters when they buy?", price:"Price", reliability:"Reliability", speed:"Speed", unknown:"Unknown", slightly:"Slightly important", important:"Important", decisive:"Decisive", based:"What are these answers based on?", estimate:"My estimate", conversations:"Customer conversations", sales:"Sales records", survey:"Survey", mixed:"Mixed or unsure", sourceUnspecified:"Source unspecified", profile:"Audience profile", editAudience:"Edit audience",
       offerings:"Products and services", offeringHint:"Add products or services if useful. You can leave this blank.", addProduct:"Add product", addService:"Add service", productName:"Product name", serviceName:"Service name", difference:"What makes it different?", differenceHint:"A short factual detail for your draft.", remove:"Remove", addAnother:"Add another offering", chooseType:"Choose a type",
@@ -18,8 +19,9 @@
       decisive:"Decisive", scales:{price:["Unknown","Slightly important","Important","Decisive"],reliability:["Unknown","Slightly important","Important","Decisive"],speed:["Unknown","Slightly important","Important","Decisive"]}
     },
     es: {
-      steps:["Empresa","Marca","Audiencia","Productos y servicios","Contexto del negocio","Revisión"], step:n=>`PASO ${n} DE 6`, continue:"Continuar", back:"Atrás", review:"Revisar", reviewTitle:"Revisa tus borradores de Biblia", edit:"Editar", returnReview:"Volver a Revisión", save:"Guardar borrador", saved:"Guardado en este navegador", savedCompany:"Borrador de empresa guardado en este navegador", failed:"Este navegador no pudo guardar el borrador.",
+      steps:["Empresa","Identidad de marca","Productos y servicios","Ubicaciones","Revisión"], step:n=>`PASO ${n} DE 5`, continue:"Continuar", back:"Atrás", review:"Revisar", reviewTitle:"Revisa tus borradores de Biblia", edit:"Editar", returnReview:"Volver a Revisión", save:"Guardar borrador", saved:"Guardado en este navegador", savedCompany:"Borrador de empresa guardado en este navegador", failed:"Este navegador no pudo guardar el borrador.",
       companyName:"Nombre del negocio", description:"Descripción del negocio", offerType:"¿Qué ofreces?", product:"Productos", service:"Servicios", both:"Ambos", industry:"Sector (opcional)", industryPlaceholder:"Elige un sector", industryOther:"Describe tu sector", moreCompany:"Más detalles de la empresa", yearEstablished:"Año de fundación", founders:"Fundador(es)", employeeCount:"Número de empleados", website:"Sitio web", brandName:"Nombre de marca", differentName:"Usar otro nombre", brandNameHint:"Por defecto, el nombre de marca sigue al nombre del negocio.",
+      connect:"Conectar", disconnect:"Desconectar", disconnected:"Desconectado", sourceUrlError:"Ingresa una URL que comience con https:// o http://.", sourceFacebook:"Página de Facebook", sourceInstagram:"Cuenta profesional de Instagram",
       logo:"Logotipo (opcional)", logoHelp:"La imagen se analiza en este dispositivo y no se guarda ni se carga.", colors:"Colores", suggestions:"Colores sugeridos: elige cuáles agregar", addColor:"Agregar color", pickColor:"Elegir un color", removeColor:"Quitar", tone:"¿Cómo se expresa tu marca?", unanswered:"Sin respuesta", casual:"Informal", mostlyCasual:"Mayormente informal", balanced:"Equilibrada", mostlyFormal:"Mayormente formal", formal:"Formal", clear:"Borrar respuesta", brandDetails:"Agregar detalles de marca", visualStyle:"Estilo visual", pricePosition:"Posición de precio", approach:"Enfoque", minimal:"Minimalista", mostlyMinimal:"Mayormente minimalista", lowCost:"Económico", midRange:"Precio medio", premium:"Premium", mostlyExpressive:"Mayormente expresivo", expressive:"Expresivo", affordable:"Accesible", luxury:"De lujo", traditional:"Tradicional", mostlyTraditional:"Mayormente tradicional", mostlyInnovative:"Mayormente innovador", innovative:"Innovador",
       audienceType:"¿Quiénes son tus clientes?", individuals:"Personas", businesses:"Empresas", audienceBoth:"Ambos", other:"Otro", beSpecific:"Especifica un poco más (opcional)", whichCustomers:"¿Qué clientes?", current:"Actuales", wantReach:"A quienes quieres alcanzar", bothCustomers:"Ambos", whatWant:"¿Qué buscan?", saveTime:"Ahorrar tiempo", saveMoney:"Ahorrar dinero", reliableResults:"Obtener resultados confiables", reduceRisk:"Reducir riesgos", otherOutcome:"Otro", outcomePlaceholder:"Describe el resultado", matters:"¿Qué valoran al comprar?", price:"Precio", reliability:"Confiabilidad", speed:"Rapidez", unknown:"No se sabe", slightly:"Algo importante", important:"Importante", decisive:"Decisivo", based:"¿En qué se basan estas respuestas?", estimate:"Mi estimación", conversations:"Conversaciones con clientes", sales:"Registros de ventas", survey:"Encuesta", mixed:"Mixto o incierto", sourceUnspecified:"Fuente sin especificar", profile:"Perfil de audiencia", editAudience:"Editar audiencia",
       offerings:"Productos y servicios", offeringHint:"Agrega productos o servicios si te sirve. Puedes dejarlo vacío.", addProduct:"Agregar producto", addService:"Agregar servicio", productName:"Nombre del producto", serviceName:"Nombre del servicio", difference:"¿Qué lo hace diferente?", differenceHint:"Un dato breve y factual para tu borrador.", remove:"Quitar", addAnother:"Agregar otra oferta", chooseType:"Elige un tipo",
@@ -33,12 +35,16 @@
   };
   const lang=()=>document.documentElement.lang==="es"?"es":"en", c=()=>translations[lang()];
   const id=()=>globalThis.crypto?.randomUUID?.()||`company-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
-  const clean=()=>({step:0,companyName:"",description:"",companyType:"",industry:"",industryOther:"",yearEstablished:"",founders:"",employeeCount:"",website:"",brandName:"",sameName:true,tones:[],tone:"",formality:null,legacyFormality:null,palette:[],audienceType:"",audienceSpecific:"",customer:"",audienceScope:"",desiredOutcome:"",outcomeOther:"",priceImportance:"",reliabilityImportance:"",speedImportance:"",audienceSource:"",offerings:[],delivery:"",location:"",representative:"",reachLevels:[],serviceAreas:[],languages:[],goal:"",goalTimeframe:"",returnToReview:false,companyBible:{id:id(),entityType:"Company",version:1,status:"Draft",lastUpdated:new Date().toISOString(),confirmations:[]}});
+  const clean=()=>({setupVersion:2,step:0,wizardStarted:false,entryStage:null,accountType:"",billing:"monthly",sourceWebsite:"",sampleConnections:{facebook:true,instagram:true},companyName:"",description:"",companyType:"",industry:"",industryOther:"",yearEstablished:"",founders:"",employeeCount:"",website:"",brandName:"",sameName:true,tones:[],tone:"",formality:null,legacyFormality:null,palette:[],audienceType:"",audienceSpecific:"",customer:"",audienceScope:"",desiredOutcome:"",outcomeOther:"",priceImportance:"",reliabilityImportance:"",speedImportance:"",audienceSource:"",offerings:[],delivery:"",location:"",representative:"",reachLevels:[],serviceAreas:[],languages:[],goal:"",goalTimeframe:"",returnToReview:false,companyBible:{id:id(),entityType:"Company",version:1,status:"Draft",lastUpdated:new Date().toISOString(),confirmations:[]}});
   let draft=clean(), suggestedPalette=[];
   try {
     const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");
     if(saved?.version===1&&saved.draft&&typeof saved.draft==="object"){
       const old=saved.draft;draft={...clean(),...old,companyBible:{...clean().companyBible,...old.companyBible},offerings:Array.isArray(old.offerings)?old.offerings:[]};
+      draft.sampleConnections={facebook:old.sampleConnections?.facebook!==false,instagram:old.sampleConnections?.instagram!==false};
+      if(old.setupVersion!==2){draft.step=([0,1,0,2,3,4][Math.max(0,Math.min(5,Number(old.step)||0))]);draft.returnToReview=Boolean(old.returnToReview);draft.setupVersion=2;}
+      // Before plan selection existed, every saved draft came from the wizard.
+      if (!Object.hasOwn(old, "accountType") || old.step > 0) draft.wizardStarted = true;
       draft.tones=Array.isArray(old.tones)?old.tones:(old.tone?[old.tone]:[]); draft.palette=Array.isArray(old.palette)?old.palette:[]; draft.reachLevels=Array.isArray(old.reachLevels)?old.reachLevels:[]; draft.serviceAreas=Array.isArray(old.serviceAreas)?old.serviceAreas:[]; draft.languages=Array.isArray(old.languages)?old.languages:[];
       // Only old endpoint values have an unambiguous wording. Preserve other legacy values without calling them Balanced.
       if(typeof old.formality==="string"&&["casual","mostlyCasual","balanced","mostlyFormal","formal"].includes(old.formality))draft.formality=old.formality;else if(old.formality===0)draft.formality="casual";else if(old.formality===4)draft.formality="formal";else if(old.formality!==null&&old.formality!==undefined){draft.formality=null;draft.legacyFormality=old.formality;}else draft.formality=null;
@@ -57,17 +63,48 @@
   const btn=(text,fn,cls="secondary-link")=>{const b=el("button",cls,text);b.type="button";b.addEventListener("click",fn);return b;};
   const input=(key,title,{area=false,placeholder="",core=false,id:fieldId="",type="text",min=""}={})=>{const n=document.createElement(area?"textarea":"input");if(!area)n.type=type;n.value=draft[key]||"";if(placeholder)n.placeholder=placeholder;if(min!="")n.min=String(min);if(fieldId)n.id=fieldId;n.addEventListener("input",()=>{const changed=core&&draft[key]!==n.value;draft[key]=n.value;if(key==="companyName"&&draft.sameName)draft.brandName=n.value;persist(changed);if(key==="companyName")updateSave();if(key==="goal")updateTimeframe();if(key==="audienceSpecific")draft.customer=n.value;if(["audienceSpecific","outcomeOther"].includes(key))refreshAudienceProfile();});return label(title,n);};
   const choiceGroup=(title,key,items,{multi=false,optional=false,onchange=null}={})=>{const fs=el("fieldset","choice-group"),legend=el("legend","",title),row=el("div","choice-row");fs.append(legend,row);items.forEach(([value,caption])=>{const lab=el("label","choice"),control=document.createElement("input");control.type=multi?"checkbox":"radio";control.name=key;control.value=value;control.checked=multi?draft[key].includes(value):draft[key]===value;lab.append(control,el("span","",caption));control.addEventListener("change",()=>{if(multi)draft[key]=control.checked?[...draft[key],value]:draft[key].filter(x=>x!==value);else draft[key]=value;persist(key==="companyType"||key==="audienceType");onchange?.();if(["audienceType","audienceScope","desiredOutcome","priceImportance","reliabilityImportance","speedImportance","audienceSource"].includes(key))refreshAudienceProfile();});row.append(lab);});if(optional){const clear=btn(c().clear,()=>{draft[key]=multi?[]:"";persist(key==="companyType"||key==="audienceType");renderStep();});clear.className="tertiary-link";fs.append(clear);}return fs;};
-  function showWizard(){ $("welcome").hidden=true;$("wizard").hidden=false;renderStep(); }
+  const entryScreens = ["account-type", "account-registration", "payment-details", "welcome", "social-profiles", "wizard"];
+  function updatePreviewRoute(screen) {
+    const stage = screen === "account-type" ? "plans"
+      : screen === "account-registration" ? "account"
+      : screen === "payment-details" ? "payment"
+      : "company";
+    const planChosen = Boolean(selectedPlan());
+    const paymentReached = planChosen && draft.accountType !== "starter" &&
+      (["payment-details", "welcome", "social-profiles"].includes(draft.entryStage) || draft.wizardStarted);
+    const companyReached = planChosen &&
+      (["welcome", "social-profiles"].includes(draft.entryStage) || draft.wizardStarted);
+    document.querySelectorAll("[data-preview-stage]").forEach(button => {
+      const target = button.dataset.previewStage;
+      button.disabled = target === "account" ? !planChosen
+        : target === "payment" ? !paymentReached
+        : target === "company" ? !companyReached : false;
+      if (target === stage) button.setAttribute("aria-current", "step");
+      else button.removeAttribute("aria-current");
+    });
+  }
+  function showScreen(screen, focus = false) {
+    entryScreens.forEach(id => { $(id).hidden = id !== screen; });
+    updatePreviewRoute(screen);
+    if (focus) $(screen).querySelector("h1")?.focus({ preventScroll: true });
+    if (screen !== "wizard") window.scrollTo(0, 0);
+  }
+  function showWizard() {
+    showScreen("wizard");
+    renderStep();
+  }
   function updateSave(){const b=$("save-company-draft");if(b)b.disabled=!draft.companyName.trim();}
   function saveDraft(){if(!draft.companyName.trim()){$("saved-status").textContent=c().nameRequired;return;}draft.companyBible.status="Draft";persist();$("saved-status").textContent=c().savedCompany;}
   function updateConfirm(){const b=$("confirm-company-profile"),s=$("company-confirmation-status");if(!b||!s)return;const fields=[["companyName",c().companyName],["description",c().description],["companyType",c().offerType],["customer",c().audienceType]],missing=fields.filter(([key])=>!String(key==="customer"?audienceText():draft[key]||"").trim()).map(([,name])=>name);b.disabled=!coreComplete()||isConfirmed();b.textContent=isConfirmed()?c().confirmedButton:confirmation()?c().reconfirm:c().confirm;s.textContent=isConfirmed()?`${c().confirmedAt}: ${new Date(confirmation().confirmedAt).toLocaleString(lang())}`:`${c().awaiting}${missing.length?` · ${c().coreNeeds}: ${missing.join(", ")}`:""}`;}
   function confirmCompany(){if(!coreComplete()){$("saved-status").textContent=c().needsConfirmation;return;}draft.companyBible.confirmations.push({values:coreValues(),revision:draft.companyBible.version,confirmedAt:new Date().toISOString(),context:"local-preview"});persist();renderStep();$("saved-status").textContent=c().confirmed;}
   function nav(){const host=$("stepper");host.replaceChildren();c().steps.forEach((name,i)=>{const b=btn("",()=>{if(i<=draft.step){draft.step=i;persist();renderStep();}});b.disabled=i>draft.step;b.setAttribute("aria-current",draft.step===i?"step":"false");b.setAttribute("aria-label",`${i+1}. ${name}`);b.append(el("span","step-number",String(i+1)),el("span","step-label",name));host.append(b);});}
-  function appendReturn(host){if(draft.returnToReview)host.append(btn(c().returnReview,()=>{draft.returnToReview=false;draft.step=5;persist();renderStep();$("step-title").focus();}));}
+  function appendReturn(host){if(draft.returnToReview)host.append(btn(c().returnReview,()=>{draft.returnToReview=false;draft.step=4;persist();renderStep();$("step-title").focus();}));}
   function editTo(step,selector){draft.step=step;draft.returnToReview=true;persist();renderStep();requestAnimationFrame(()=>{const target=$("step-content").querySelector(selector);if(target?.closest("details"))target.closest("details").open=true;target?.focus();});}
   function renderCompany(host){
     host.append(input("companyName",c().companyName,{core:true,id:"business-name"}));
     host.append(input("description",c().description,{area:true,core:true}));
+    host.append(choiceGroup(c().offerType,"companyType",[["products",c().product],["services",c().service],["both",c().both]]));
+    renderAudience(host);
     const details=el("details","disclosure"),summary=el("summary","",c().moreCompany);details.open=Boolean(draft.industry||draft.industryOther||draft.yearEstablished||draft.founders||draft.employeeCount||draft.website);details.append(summary);
     const ind=document.createElement("input");ind.setAttribute("list","industry-options");ind.className="industry-choice";ind.value=draft.industry==="Other"?draft.industryOther:draft.industry;ind.placeholder=c().industryPlaceholder;ind.setAttribute("aria-label",c().industry);const options=el("datalist");options.id="industry-options";c().industries.forEach(x=>{const o=el("option");o.value=x;options.append(o);});ind.addEventListener("input",()=>{const val=ind.value,all=[...translations.en.industries,...translations.es.industries];draft.industry=all.includes(val)?(val===translations.en.other||val===translations.es.other?"Other":val):(val?"Other":"");draft.industryOther=draft.industry==="Other"&&val!==translations.en.other&&val!==translations.es.other?val:"";persist();});details.append(label(c().industry,ind),options);
     details.append(input("yearEstablished",c().yearEstablished,{type:"number",min:0,id:"year-established"}),input("founders",c().founders,{id:"company-founders"}),input("employeeCount",c().employeeCount,{type:"number",min:0,id:"employee-count"}),input("website",c().website,{type:"url",id:"company-website"}));host.append(details);
@@ -104,7 +141,7 @@
     host.append(choiceGroup(c().based,"audienceSource",[["estimate",c().estimate],["conversations",c().conversations],["sales",c().sales],["survey",c().survey],["mixed",c().mixed]],{optional:true}));
     refreshAudienceProfile();
   }
-  function refreshAudienceProfile(){const host=$("step-content");if(!host||draft.step!==2)return;let profile=host.querySelector("#audience-profile");const value=audienceProfile();if(!value){profile?.remove();return;}if(!profile){profile=el("p","audience-profile");profile.id="audience-profile";host.append(profile);}profile.textContent=value;}
+  function refreshAudienceProfile(){const host=$("step-content");if(!host||draft.step!==0)return;let profile=host.querySelector("#audience-profile");const value=audienceProfile();if(!value){profile?.remove();return;}if(!profile){profile=el("p","audience-profile");profile.id="audience-profile";host.append(profile);}profile.textContent=value;}
   function outcomeText(){if(draft.desiredOutcome==="other")return draft.outcomeOther.trim();const mapping={saveTime:c().saveTime,saveMoney:c().saveMoney,reliableResults:c().reliableResults,reduceRisk:c().reduceRisk};return mapping[draft.desiredOutcome]||String(draft.desiredOutcome||"").trim();}
   function sourceLead(){return ({estimate:c().sourceEstimate,conversations:c().sourceConversations,sales:c().sourceSales,survey:c().sourceSurvey,mixed:c().sourceMixed})[draft.audienceSource]||c().sourceUnspecified;}
   function audienceProfile(){
@@ -118,7 +155,6 @@
     return statements.join(" ");
   }
   function renderOfferings(host){
-    host.append(choiceGroup(c().offerType,"companyType",[["products",c().product],["services",c().service],["both",c().both]]));
     const hint=el("p","step-hint",c().offeringHint);host.append(hint);const list=el("div","offering-list");
     draft.offerings.forEach((item,index)=>{const card=el("section","offering-card"),row=el("div","offering-row"),name=document.createElement("input"),kind=document.createElement("select");
       const options=[["",c().chooseType],["product",c().product],["service",c().service]];options.forEach(([v,t])=>{const o=el("option","",t);o.value=v;kind.append(o);});kind.value=item.kind||"";kind.setAttribute("aria-label",`${c().chooseType} ${index+1}`);kind.addEventListener("change",()=>{item.kind=kind.value;name.placeholder=item.kind==="service"?c().serviceName:c().productName;name.setAttribute("aria-label",`${item.kind==="service"?c().serviceName:c().productName} ${index+1}`);persist();});
@@ -152,10 +188,10 @@
     return [
       {title:c().bCompany,step:0,selector:"#business-name",rows:[[c().companyName,draft.companyName],[c().description,draft.description],[c().offerType,draft.companyType?({products:c().product,services:c().service,both:c().both})[draft.companyType]:""],[c().industry,industry],[c().yearEstablished,draft.yearEstablished],[c().founders,draft.founders],[c().employeeCount,draft.employeeCount],[c().website,draft.website],[c().audienceType,audienceText()],[c().coreStatus,isConfirmed()?c().confirmedAt:c().awaiting]],gaps:[[c().industry,".industry-choice"],[c().yearEstablished,"#year-established"],[c().founders,"#company-founders"],[c().employeeCount,"#employee-count"],[c().website,"#company-website"]]},
       {title:c().bBrand,step:1,selector:"input[name=formality]",rows:[[c().brandName,draft.sameName?(draft.companyName||""):draft.brandName],[c().tone,draft.formality?c()[draft.formality]:""],[c().colors,draft.palette.join(", ")],[c().brandDetails,voice]],gaps:[[c().tone,"input[name=formality]"],[c().colors,"input[type=color]"]]},
-      {title:c().bAudience,step:2,selector:"input[name=audienceType]",rows:[[c().audienceType,audienceText()],[c().whichCustomers,draft.audienceScope?({today:c().current,want:c().wantReach,both:c().bothCustomers})[draft.audienceScope]:""],[c().whatWant,outcomeText()],[`${c().matters} ${c().price}`,draft.priceImportance?c()[draft.priceImportance]:""],[`${c().matters} ${c().reliability}`,draft.reliabilityImportance?c()[draft.reliabilityImportance]:""],[`${c().matters} ${c().speed}`,draft.speedImportance?c()[draft.speedImportance]:""],[c().based,draft.audienceSource?c()[draft.audienceSource]:""],[c().profile,audienceProfile()]],gaps:audienceGaps},
-      {title:c().bProducts,step:3,selector:"#add-offering",rows:[[c().offerings,offerings]],gaps:offeringGaps},
-      {title:c().bBusiness,step:4,selector:"input[name=delivery]",rows:[[c().delivery,draft.delivery?c()[draft.delivery]:""],[c().reach,draft.reachLevels.map(x=>c()[x]).join(", ")],[c().areas,draft.serviceAreas.join(", ")],[c().languages,languages],[c().address,draft.location],[c().representative,draft.representative]],gaps:businessGaps},
-      {title:c().bMarketing,step:4,selector:"#marketing-goal",rows:[[c().goal,draft.goal],[c().timeframe,draft.goalTimeframe?c()[draft.goalTimeframe]:""]],gaps:marketingGaps}
+      {title:c().bAudience,step:0,selector:"input[name=audienceType]",rows:[[c().audienceType,audienceText()],[c().whichCustomers,draft.audienceScope?({today:c().current,want:c().wantReach,both:c().bothCustomers})[draft.audienceScope]:""],[c().whatWant,outcomeText()],[`${c().matters} ${c().price}`,draft.priceImportance?c()[draft.priceImportance]:""],[`${c().matters} ${c().reliability}`,draft.reliabilityImportance?c()[draft.reliabilityImportance]:""],[`${c().matters} ${c().speed}`,draft.speedImportance?c()[draft.speedImportance]:""],[c().based,draft.audienceSource?c()[draft.audienceSource]:""],[c().profile,audienceProfile()]],gaps:audienceGaps},
+      {title:c().bProducts,step:2,selector:"#add-offering",rows:[[c().offerings,offerings]],gaps:offeringGaps},
+      {title:c().bBusiness,step:3,selector:"input[name=delivery]",rows:[[c().delivery,draft.delivery?c()[draft.delivery]:""],[c().reach,draft.reachLevels.map(x=>c()[x]).join(", ")],[c().areas,draft.serviceAreas.join(", ")],[c().languages,languages],[c().address,draft.location],[c().representative,draft.representative]],gaps:businessGaps},
+      {title:c().bMarketing,step:3,selector:"#marketing-goal",rows:[[c().goal,draft.goal],[c().timeframe,draft.goalTimeframe?c()[draft.goalTimeframe]:""]],gaps:marketingGaps}
     ].map(group=>({...group,rows:group.rows.filter(([,value])=>String(value||"").trim())}));
   }
   function renderReview(host){
@@ -164,14 +200,283 @@
     const gaps=el("details","review-gaps"),summary=el("summary","",c().optionalGaps),list=el("ul");gaps.append(summary,list);reviewGroups().forEach(group=>group.gaps.forEach(([title,selector])=>{const li=el("li"),link=btn(`${title} — ${c().skipped}`,()=>editTo(group.step,selector));li.append(link);list.append(li);}));host.append(gaps);host.append(el("p","preview-footnote",c().legal),el("p","preview-footnote",c().localNote));
   }
   function renderStep(){
-    draft.step=Math.max(0,Math.min(5,Number(draft.step)||0));nav();$("step-count").textContent=c().step(draft.step+1);$("step-title").textContent=draft.step===5?c().reviewTitle:c().steps[draft.step];const host=$("step-content");host.replaceChildren();host.className=draft.step===5?"":"step-fields";if(draft.returnToReview&&draft.step!==5)appendReturn(host);
-    if(draft.step===0)renderCompany(host);if(draft.step===1)renderBrand(host);if(draft.step===2)renderAudience(host);if(draft.step===3)renderOfferings(host);if(draft.step===4)renderContext(host);if(draft.step===5)renderReview(host);
-    $("back").textContent=c().back;$("back").hidden=draft.step===0;$("next").className="primary-link";$("next").textContent=draft.step===4?c().review:c().continue;$("next").hidden=draft.step===5;$("saved-status").textContent="";
+    draft.step=Math.max(0,Math.min(4,Number(draft.step)||0));nav();$("step-count").textContent=c().step(draft.step+1);$("step-title").textContent=draft.step===4?c().reviewTitle:c().steps[draft.step];const host=$("step-content");host.replaceChildren();host.className=draft.step===4?"":"step-fields";if(draft.returnToReview&&draft.step!==4)appendReturn(host);
+    if(draft.step===0)renderCompany(host);if(draft.step===1)renderBrand(host);if(draft.step===2)renderOfferings(host);if(draft.step===3)renderContext(host);if(draft.step===4)renderReview(host);
+    $("back").textContent=c().back;$("back").hidden=draft.step===0;$("next").className="primary-link";$("next").textContent=draft.step===3?c().review:c().continue;$("next").hidden=draft.step===4;$("saved-status").textContent="";
   }
-  $("start-manual").addEventListener("click",()=>{showWizard();$("step-title").focus();});
-  $("clear-draft").addEventListener("click",()=>{if(!window.confirm(c().clearConfirm))return;try{localStorage.removeItem(STORAGE_KEY);}catch{}draft=clean();renderStep();$("saved-status").textContent=c().cleared;});
+  const planCards = Array.from(document.querySelectorAll("[data-plan-card]"));
+  const selectedPlan = () => planCards.find(card => card.dataset.planCard === draft.accountType);
+  const priceLabel = amount => "$" + new Intl.NumberFormat(lang() === "es" ? "es-MX" : "en", {
+    minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
+    maximumFractionDigits: 2
+  }).format(amount);
+
+  function refreshPrices() {
+    const annual = draft.billing === "annual";
+    document.querySelectorAll("[data-billing]").forEach(button => {
+      button.setAttribute("aria-pressed", String(button.dataset.billing === (annual ? "annual" : "monthly")));
+    });
+    planCards.forEach(card => {
+      const price = card.querySelector("[data-price-monthly]");
+      const monthly = Number(price.dataset[annual ? "priceAnnual" : "priceMonthly"]);
+      price.textContent = monthly === 0 ? (lang() === "es" ? "Gratis" : "Free") : priceLabel(monthly);
+      const annualTotal = card.querySelector("[data-annual-total]");
+      if (!annualTotal) return;
+      const yearly = Math.round(Number(price.dataset.priceAnnual) * 100) * 12 / 100;
+      annualTotal.hidden = !annual;
+      annualTotal.textContent = lang() === "es" ? `${priceLabel(yearly)} al año` : `${priceLabel(yearly)} billed yearly`;
+      if (card === selectedPlan()) {
+        const plan = card.querySelector("h2").textContent;
+        const interval = annual ? (lang() === "es" ? "al año" : "/ year") : (lang() === "es" ? "al mes" : "/ month");
+        $("payment-summary").textContent = `${plan} · ${priceLabel(annual ? yearly : monthly)} ${interval}`;
+      }
+    });
+  }
+
+  function advanceEntry(screen) {
+    draft.entryStage = screen;
+    persist();
+    showScreen(screen, true);
+  }
+
+  document.querySelectorAll("[data-preview-stage]").forEach(button => button.addEventListener("click", () => {
+    const stage = button.dataset.previewStage;
+    if (stage === "plans") advanceEntry("account-type");
+    else if (stage === "account" && selectedPlan()) advanceEntry("account-registration");
+    else if (stage === "payment" && button.disabled === false) advanceEntry("payment-details");
+    else if (stage === "company" && button.disabled === false) {
+      if (draft.wizardStarted) {
+        draft.entryStage = "welcome";
+        persist();
+        showWizard();
+        $("step-title").focus();
+      } else advanceEntry("welcome");
+    }
+  }));
+
+  document.querySelectorAll("[data-billing]").forEach(button => button.addEventListener("click", () => {
+    draft.billing = button.dataset.billing;
+    persist();
+    refreshPrices();
+  }));
+  document.querySelectorAll("[data-select-plan]").forEach(button => button.addEventListener("click", () => {
+    draft.accountType = button.dataset.selectPlan;
+    $("preview-registration").reset();
+    validateRegistrationPasswords();
+    resetPayment();
+    refreshPrices();
+    advanceEntry("account-registration");
+  }));
+  document.querySelector("[data-back-to-plans]").addEventListener("click", () => {
+    $("preview-registration").reset();
+    validateRegistrationPasswords();
+    advanceEntry("account-type");
+  });
+  $("back-to-registration").addEventListener("click", () => {
+    $("preview-registration").reset();
+    validateRegistrationPasswords();
+    resetPayment();
+    advanceEntry("account-registration");
+  });
+  const registrationPassword = $("preview-password");
+  const registrationConfirmation = $("preview-password-confirmation");
+
+  function validateRegistrationPasswords() {
+    const password = registrationPassword.value;
+    const meetsRequirements = /\p{Lu}/u.test(password) && /\p{Ll}/u.test(password) &&
+      /\p{Nd}/u.test(password) && /[\p{P}\p{S}]/u.test(password);
+    const requirements = lang() === "es" ? "Usa al menos una letra mayúscula, una minúscula, un número y un carácter especial." : "Use at least one uppercase letter, lowercase letter, number, and special character.";
+    const mismatch = lang() === "es" ? "Las contraseñas no coinciden." : "Passwords do not match.";
+    registrationPassword.setCustomValidity(password && !meetsRequirements ? requirements : "");
+    registrationConfirmation.setCustomValidity(
+      registrationConfirmation.value && registrationConfirmation.value !== password ? mismatch : ""
+    );
+  }
+  registrationPassword.addEventListener("input", validateRegistrationPasswords);
+  registrationConfirmation.addEventListener("input", validateRegistrationPasswords);
+  $("preview-registration").addEventListener("submit", event => {
+    event.preventDefault();
+    validateRegistrationPasswords();
+    if (!selectedPlan() || !event.currentTarget.reportValidity()) return;
+    event.currentTarget.reset();
+    validateRegistrationPasswords();
+    advanceEntry(draft.accountType === "starter" ? "welcome" : "payment-details");
+  });
+
+  const paymentMessages = {
+    "Enter the cardholder name.": "Ingresa el nombre del titular de la tarjeta.",
+    "Enter a valid card number.": "Ingresa un número de tarjeta válido.",
+    "Enter a valid expiration date (MM/YY).": "Ingresa una fecha de vencimiento válida (MM/AA).",
+    "The card has expired.": "La tarjeta ha vencido.",
+    "Enter a 4-digit security code.": "Ingresa un código de seguridad de 4 dígitos.",
+    "Enter a 3-digit security code.": "Ingresa un código de seguridad de 3 dígitos.",
+    "Enter a 3- or 4-digit security code.": "Ingresa un código de seguridad de 3 o 4 dígitos.",
+    "Enter a valid postal code using 2 to 10 letters or numbers.": "Ingresa un código postal válido de 2 a 10 letras o números.",
+  };
+
+  const paymentForm = $("preview-payment");
+  const paymentField = key => paymentForm.querySelector(`[data-payment-field="${key}"]`);
+
+  function passesCardChecksum(digits) {
+    let sum = 0;
+    for (let index = digits.length - 1; index >= 0; index--) {
+      let digit = Number(digits[index]);
+      if ((digits.length - index) % 2 === 0) {
+        digit *= 2;
+        if (digit > 9) digit -= 9;
+      }
+      sum += digit;
+    }
+    return sum % 10 === 0;
+  }
+
+  function expirationError(expiration) {
+    const parts = /^(0[1-9]|1[0-2])\s*\/?\s*(\d{2}|\d{4})$/.exec(expiration);
+    if (!parts) return "Enter a valid expiration date (MM/YY).";
+    const month = Number(parts[1]);
+    const year = Number(parts[2]) + (parts[2].length === 2 ? 2000 : 0);
+    const now = new Date();
+    if (year * 12 + month < now.getFullYear() * 12 + now.getMonth() + 1) {
+      return "The card has expired.";
+    }
+    return "";
+  }
+
+  function validatePayment() {
+    const holder = paymentField("holder");
+    const number = paymentField("number");
+    const expiry = paymentField("expiry");
+    const cvv = paymentField("cvv");
+    const postal = paymentField("postal");
+    const formattedNumber = number.value.trim();
+    const digits = formattedNumber.replace(/[ -]/g, "");
+    const validNumber = /^\d+(?:[ -]\d+)*$/.test(formattedNumber) && /^\d{13,19}$/.test(digits) &&
+      !/^(\d)\1+$/.test(digits) && passesCardChecksum(digits);
+    const americanExpress = validNumber && /^3[47]\d{13}$/.test(digits);
+    const visa = validNumber && digits.startsWith("4");
+    const cvvDigits = cvv.value.trim();
+    const validCvv = /^\d{3,4}$/.test(cvvDigits) &&
+      (!americanExpress || cvvDigits.length === 4) && (!visa || cvvDigits.length === 3);
+    const cvvError = americanExpress ? "Enter a 4-digit security code."
+      : visa ? "Enter a 3-digit security code." : "Enter a 3- or 4-digit security code.";
+    const code = postal.value.trim();
+    const validPostal = /^[\p{L}\p{N}]+(?:[ -][\p{L}\p{N}]+)*$/u.test(code) &&
+      /^[\p{L}\p{N}]{2,10}$/u.test(code.replace(/[ -]/g, ""));
+    const errors = [
+      [holder, holder.value.trim() ? "" : "Enter the cardholder name."],
+      [number, validNumber ? "" : "Enter a valid card number."],
+      [expiry, expirationError(expiry.value.trim())],
+      [cvv, validCvv ? "" : cvvError],
+      [postal, validPostal ? "" : "Enter a valid postal code using 2 to 10 letters or numbers."],
+    ];
+    errors.forEach(([input, error]) => {
+      input.setCustomValidity(input.value && error ? (lang() === "es" ? paymentMessages[error] : error) : "");
+    });
+  }
+
+  function resetPayment() {
+    paymentForm.reset();
+    validatePayment();
+  }
+
+  paymentForm.addEventListener("input", validatePayment);
+
+  paymentForm.addEventListener("submit", event => {
+    event.preventDefault();
+    validatePayment();
+    if (draft.entryStage !== "payment-details" || !selectedPlan() || draft.accountType === "starter" || !event.currentTarget.reportValidity()) return;
+    resetPayment();
+    advanceEntry("welcome");
+  });
+  $("start-manual").addEventListener("click",()=>{
+    draft.wizardStarted = true;
+    draft.entryStage = "welcome";
+    persist();
+    showWizard();
+    $("step-title").focus();
+  });
+  const sourceWebsite = $("source-website");
+  const sampleConnections = draft.sampleConnections;
+  function renderSampleConnections() {
+    for (const key of ["facebook", "instagram"]) {
+      const connection = sampleConnections[key];
+      const button = document.querySelector(`[data-channel-toggle="${key}"]`);
+      const action = connection ? c().disconnect : c().connect;
+      button.textContent = action;
+      button.setAttribute("aria-label", `${action} · ${c()[key === "facebook" ? "sourceFacebook" : "sourceInstagram"]}`);
+      $(`source-${key}-detail`).textContent = connection ? (key === "facebook" ? "GoodMarketing" : "usegoodmarketing") : c().disconnected;
+    }
+  }
+  function validateSourceWebsite() {
+    const value = sourceWebsite.value.trim();
+    const valid = !value || (/^https?:\/\//i.test(value) && !sourceWebsite.validity.typeMismatch);
+    sourceWebsite.setCustomValidity(valid ? "" : c().sourceUrlError);
+    return valid;
+  }
+  sourceWebsite.value = draft.sourceWebsite || "";
+  sourceWebsite.addEventListener("input", () => {
+    draft.sourceWebsite = sourceWebsite.value;
+    validateSourceWebsite();
+    persist();
+  });
+  document.querySelectorAll("[data-channel-toggle]").forEach(button => button.addEventListener("click", () => {
+    const key = button.dataset.channelToggle;
+    sampleConnections[key] = !sampleConnections[key];
+    persist();
+    renderSampleConnections();
+  }));
+  function beginCompanySetup(importDetails) {
+    const website = sourceWebsite.value.trim();
+    if (importDetails) {
+      const sample = {
+        companyName: "Mar Studio",
+        description: lang() === "es" ? "Estudio de diseño independiente para pequeñas empresas." : "Independent design studio for small businesses.",
+        companyType: "services"
+      };
+      for (const [key, value] of Object.entries(sample)) if (!String(draft[key] || "").trim()) draft[key] = value;
+      if (website) draft.website = website;
+      draft.companyBible.status = "Draft";
+    }
+    draft.wizardStarted = true;
+    draft.entryStage = "welcome";
+    persist();
+    showWizard();
+    $("step-title").focus();
+  }
+  $("start-import").addEventListener("click", () => {
+    draft.entryStage = "social-profiles";
+    sourceWebsite.value = draft.sourceWebsite || "";
+    renderSampleConnections();
+    persist();
+    showScreen("social-profiles", true);
+  });
+  $("back-to-start").addEventListener("click", () => {
+    draft.entryStage = "welcome";
+    persist();
+    showScreen("welcome", true);
+  });
+  $("preview-import").addEventListener("click", () => {
+    if (!validateSourceWebsite() || !sourceWebsite.reportValidity()) return;
+    draft.sourceWebsite = sourceWebsite.value.trim();
+    beginCompanySetup(Boolean(draft.sourceWebsite || Object.values(sampleConnections).some(Boolean)));
+  });
+  sourceWebsite.addEventListener("keydown", event => {
+    if (event.key === "Enter" && !event.isComposing) {
+      event.preventDefault();
+      $("preview-import").click();
+    }
+  });
+  $("skip-sources").addEventListener("click", () => beginCompanySetup(false));
+  $("clear-draft").addEventListener("click",()=>{if(!window.confirm(c().clearConfirm))return;try{localStorage.removeItem(STORAGE_KEY);}catch{}draft=clean();refreshPrices();showScreen("account-type", true);});
   $("back").addEventListener("click",()=>{draft.step=Math.max(0,draft.step-1);persist();renderStep();$("step-title").focus();});
-  $("next").addEventListener("click",()=>{draft.step=Math.min(5,draft.step+1);draft.returnToReview=false;persist();renderStep();$("step-title").focus();});
-  document.addEventListener("goodmarketing:language-change",()=>{if(!$("wizard").hidden)renderStep();});
-  if(draft.step>0)showWizard();
+  $("next").addEventListener("click",()=>{draft.step=Math.min(4,draft.step+1);draft.returnToReview=false;persist();renderStep();$("step-title").focus();});
+  document.addEventListener("goodmarketing:language-change",()=>{validateRegistrationPasswords();validatePayment();validateSourceWebsite();renderSampleConnections();if(!$("wizard").hidden)renderStep();refreshPrices();});
+  refreshPrices();
+  renderSampleConnections();
+  if (draft.wizardStarted && ["welcome", "social-profiles"].includes(draft.entryStage)) showWizard();
+  else if (selectedPlan() && draft.entryStage === "welcome") showScreen("welcome");
+  else if (selectedPlan() && draft.entryStage === "social-profiles") showScreen("social-profiles");
+  else if (selectedPlan() && draft.entryStage === "payment-details" && draft.accountType !== "starter") showScreen("payment-details");
+  else if (selectedPlan() && draft.entryStage !== "account-type") showScreen("account-registration");
+  else showScreen("account-type");
 })();

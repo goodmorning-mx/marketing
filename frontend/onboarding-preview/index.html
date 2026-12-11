@@ -4,27 +4,191 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#080b17">
-  <title data-title-en="Manual onboarding preview — GoodMarketing" data-title-es="Vista previa de configuración manual — GoodMarketing">Manual onboarding preview — GoodMarketing</title>
+  <title data-title-en="Onboarding preview — GoodMarketing" data-title-es="Vista previa de configuración — GoodMarketing">Onboarding preview — GoodMarketing</title>
   <link rel="icon" type="image/png" href="/assets/brand/goodmarketing-logo.png">
+  <link rel="stylesheet" href="/site.css?v=public-site-header-2">
   <link rel="stylesheet" href="/workspace/workspace.css">
-  <link rel="stylesheet" href="/onboarding-preview/preview.css?v=2">
+  <link rel="stylesheet" href="/onboarding-preview/preview.css?v=8">
+  <script src="/assets/site-header.js?v=2" defer></script>
   <script src="/language.js" defer></script>
-  <script src="/onboarding-preview/preview.js?v=4" defer></script>
+  <script src="/onboarding-preview/preview.js?v=9" defer></script>
 </head>
 <body class="manual-preview">
-  <header class="topbar">
-    <a class="brand" href="/" aria-label="GoodMarketing"><img class="brand-logo" src="/assets/brand/goodmarketing-logo.png" alt="">GoodMarketing</a>
-    <div class="top-actions"><span class="preview-badge" data-i18n data-en="Development preview · saved only in this browser" data-es="Vista previa · guardado solo en este navegador">Development preview · saved only in this browser</span><div class="language-switch" role="group" aria-label="Language"><button type="button" lang="en" data-language="en" aria-pressed="true">EN</button><button type="button" lang="es" data-language="es" aria-pressed="false">ES</button></div></div>
+  <header class="wrap topbar public-site-header" id="top" data-site-header>
+    <noscript><nav aria-label="Main navigation"><a href="/">GoodMarketing</a> <a href="/learn-more/">Learn More</a> <a href="/pricing/">Pricing</a> <a href="/coming-soon/">Coming Soon</a> <a href="/login/?next=/workspace/">Sign in</a></nav></noscript>
   </header>
+  <nav class="preview-route" id="preview-route" aria-label="Preview stages" data-aria-en="Preview stages" data-aria-es="Etapas de la vista previa">
+    <button type="button" data-preview-stage="plans" data-i18n data-en="Plans" data-es="Planes">Plans</button>
+    <button type="button" data-preview-stage="account" data-i18n data-en="Account" data-es="Cuenta">Account</button>
+    <button type="button" data-preview-stage="payment" data-i18n data-en="Payment" data-es="Pago">Payment</button>
+    <button type="button" data-preview-stage="company" data-i18n data-en="Company Setup" data-es="Configuración de empresa">Company Setup</button>
+    <a href="/login/?next=/workspace/" data-i18n data-en="Workspace" data-es="Espacio de trabajo">Workspace</a>
+  </nav>
   <main class="preview-main">
-    <section id="welcome" class="panel welcome" aria-labelledby="welcome-title">
+    <section id="account-type" class="account-type" aria-labelledby="account-type-title">
+      <div class="account-type-intro">
+        <h1 id="account-type-title" tabindex="-1" data-i18n data-en="Plans &amp; Pricing" data-es="Planes y precios">Plans &amp; Pricing</h1>
+        <p data-i18n data-en="Choose a plan based on how you work. Pricing and features are proposed for this preview." data-es="Elige un plan según tu forma de trabajar. Los precios y las funciones son propuestas para esta vista previa.">Choose a plan based on how you work. Pricing and features are proposed for this preview.</p>
+        <div class="billing-toggle" role="group" aria-label="Billing frequency" data-aria-en="Billing frequency" data-aria-es="Frecuencia de pago">
+          <button type="button" data-billing="monthly" aria-pressed="true" data-i18n data-en="Monthly" data-es="Mensual">Monthly</button>
+          <button type="button" data-billing="annual" aria-pressed="false" data-i18n data-en="Annual" data-es="Anual">Annual</button>
+        </div>
+        <p class="annual-note" data-i18n data-en="Save 15% with annual billing. Paid prices are per user." data-es="Ahorra 15% con el pago anual. Los precios de los planes de pago son por usuario.">Save 15% with annual billing. Paid prices are per user.</p>
+      </div>
+      <div class="plan-grid">
+        <article class="plan-card" data-plan-card="starter">
+          <h2 data-i18n data-en="Starter" data-es="Inicial">Starter</h2>
+          <p class="plan-description" data-i18n data-en="For small projects getting started" data-es="Para proyectos pequeños que comienzan">For small projects getting started</p>
+          <p class="plan-price"><strong data-price-monthly="0" data-price-annual="0">Free</strong></p>
+          <p class="plan-annual" data-i18n data-en="No payment required" data-es="No se requiere pago">No payment required</p>
+          <ul class="plan-features">
+            <li data-i18n data-en="1 active campaign and 1 Meta platform" data-es="1 campaña activa y 1 plataforma de Meta">1 active campaign and 1 Meta platform</li>
+            <li data-i18n data-en="3 posts per campaign per week" data-es="3 publicaciones por campaña a la semana">3 posts per campaign per week</li>
+            <li data-i18n data-en="Bulk uploads and drag-and-drop scheduling" data-es="Carga masiva y programación con arrastrar y soltar">Bulk uploads and drag-and-drop scheduling</li>
+            <li data-i18n data-en="Analytics" data-es="Analítica">Analytics</li>
+          </ul>
+          <button type="button" class="plan-action" data-select-plan="starter" data-i18n data-en="Try for free" data-es="Probar gratis">Try for free</button>
+        </article>
+        <article class="plan-card popular" data-plan-card="creator">
+          <p class="popular-label" data-i18n data-en="Featured plan" data-es="Plan destacado">Featured plan</p>
+          <div class="plan-card-inner">
+            <h2 data-i18n data-en="Creator" data-es="Creador">Creator</h2>
+            <p class="plan-description" data-i18n data-en="For freelancers and startups" data-es="Para freelancers y startups">For freelancers and startups</p>
+            <p class="plan-price"><strong data-price-monthly="29" data-price-annual="24.65">$29</strong><span data-i18n data-en="per user / month" data-es="por usuario al mes">per user / month</span></p>
+            <p class="plan-includes" data-i18n data-en="Everything in Starter, plus" data-es="Todo lo de Starter, más">Everything in Starter, plus</p>
+            <p class="plan-annual" data-annual-total="creator" hidden></p>
+            <ul class="plan-features">
+              <li data-i18n data-en="2 active campaigns and 2 weekly categories" data-es="2 campañas activas y 2 categorías semanales">2 active campaigns and 2 weekly categories</li>
+              <li data-i18n data-en="5 posts per campaign per week" data-es="5 publicaciones por campaña a la semana">5 posts per campaign per week</li>
+              <li data-i18n data-en="All Meta platforms and a unified inbox" data-es="Todas las plataformas de Meta y bandeja unificada">All Meta platforms and a unified inbox</li>
+              <li data-i18n data-en="Automatic scheduling and Basic AI with lower usage limits" data-es="Programación automática e IA básica con límites de uso más bajos">Automatic scheduling and Basic AI with lower usage limits</li>
+            </ul>
+            <button type="button" class="plan-action" data-select-plan="creator" data-aria-en="Choose Creator" data-aria-es="Elegir Creator" aria-label="Choose Creator" data-i18n data-en="Choose Creator" data-es="Elegir Creator">Choose Creator</button>
+          </div>
+        </article>
+        <article class="plan-card" data-plan-card="marketing-plus">
+          <h2 data-i18n data-en="Marketing Plus" data-es="Marketing Plus">Marketing Plus</h2>
+          <p class="plan-description" data-i18n data-en="For fast-growing businesses" data-es="Para empresas en rápido crecimiento">For fast-growing businesses</p>
+          <p class="plan-price"><strong data-price-monthly="79" data-price-annual="67.15">$79</strong><span data-i18n data-en="per user / month" data-es="por usuario al mes">per user / month</span></p>
+          <p class="plan-includes" data-i18n data-en="Everything in Creator, plus" data-es="Todo lo de Creator, más">Everything in Creator, plus</p>
+          <p class="plan-annual" data-annual-total="marketing-plus" hidden></p>
+          <ul class="plan-features">
+            <li data-i18n data-en="5 active campaigns and 5 weekly categories" data-es="5 campañas activas y 5 categorías semanales">5 active campaigns and 5 weekly categories</li>
+            <li data-i18n data-en="7 posts per campaign per week" data-es="7 publicaciones por campaña a la semana">7 posts per campaign per week</li>
+            <li data-i18n data-en="Automated inbox responses and early beta access" data-es="Respuestas automáticas en la bandeja y acceso anticipado a la beta">Automated inbox responses and early beta access</li>
+            <li data-i18n data-en="Advanced AI with higher usage limits" data-es="IA avanzada con límites de uso más altos">Advanced AI with higher usage limits</li>
+            <li data-i18n data-en="$5 monthly credit each for Google Ads and Meta Ads" data-es="$5 de crédito al mes para cada plataforma: Google Ads y Meta Ads">$5 monthly credit each for Google Ads and Meta Ads</li>
+          </ul>
+          <button type="button" class="plan-action" data-select-plan="marketing-plus" data-aria-en="Choose Marketing Plus" data-aria-es="Elegir Marketing Plus" aria-label="Choose Marketing Plus" data-i18n data-en="Choose Marketing Plus" data-es="Elegir Marketing Plus">Choose Marketing Plus</button>
+        </article>
+      </div>
+      <details class="plan-compare">
+        <summary data-i18n data-en="Compare plan features" data-es="Comparar funciones de los planes">Compare plan features</summary>
+        <table role="table" aria-label="Proposed features by plan" data-aria-en="Proposed features by plan" data-aria-es="Funciones propuestas por plan">
+          <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col" data-i18n data-en="Feature" data-es="Función">Feature</th><th role="columnheader" scope="col" data-i18n data-en="Starter" data-es="Inicial">Starter</th><th role="columnheader" scope="col" data-i18n data-en="Creator" data-es="Creador">Creator</th><th role="columnheader" scope="col">Marketing Plus</th></tr></thead>
+          <tbody role="rowgroup">
+            <tr role="row" class="plan-category"><th role="rowheader" colspan="4" scope="rowgroup" data-i18n data-en="Campaigns" data-es="Campañas">Campaigns</th></tr>
+            <tr role="row"><th role="rowheader" scope="row" data-i18n data-en="Active campaigns (up to 90 days each)" data-es="Campañas activas (hasta 90 días cada una)">Active campaigns (up to 90 days each)</th><td role="cell">1</td><td role="cell">2</td><td role="cell">5</td></tr>
+            <tr role="row"><th role="rowheader" scope="row" data-i18n data-en="Weekly categories (e.g. Monday tips)" data-es="Categorías semanales (p. ej., consejos del lunes)">Weekly categories (e.g. Monday tips)</th><td role="cell" aria-label="Not included" data-aria-en="Not included" data-aria-es="No incluido">—</td><td role="cell">2</td><td role="cell">5</td></tr>
+          </tbody>
+          <tbody role="rowgroup">
+            <tr role="row" class="plan-category"><th role="rowheader" colspan="4" scope="rowgroup" data-i18n data-en="Platforms &amp; access" data-es="Plataformas y acceso">Platforms &amp; access</th></tr>
+            <tr role="row"><th role="rowheader" scope="row" data-i18n data-en="Meta platforms" data-es="Plataformas de Meta">Meta platforms</th><td role="cell" data-i18n data-en="1 platform" data-es="1 plataforma">1 platform</td><td role="cell" data-i18n data-en="All" data-es="Todas">All</td><td role="cell" data-i18n data-en="All" data-es="Todas">All</td></tr>
+            <tr role="row"><th role="rowheader" scope="row" data-i18n data-en="Access to new features and platforms" data-es="Acceso a nuevas funciones y plataformas">Access to new features and platforms</th><td role="cell" aria-label="Not included" data-aria-en="Not included" data-aria-es="No incluido">—</td><td role="cell" data-i18n data-en="Standard" data-es="Estándar">Standard</td><td role="cell" data-i18n data-en="Early access during beta" data-es="Acceso anticipado en beta">Early access during beta</td></tr>
+          </tbody>
+          <tbody role="rowgroup">
+            <tr role="row" class="plan-category"><th role="rowheader" colspan="4" scope="rowgroup" data-i18n data-en="Scheduling &amp; posting" data-es="Programación y publicación">Scheduling &amp; posting</th></tr>
+            <tr role="row"><th role="rowheader" scope="row" data-i18n data-en="Bulk uploads with drag-and-drop scheduling" data-es="Carga masiva y programación con arrastrar y soltar">Bulk uploads with drag-and-drop scheduling</th><td role="cell" data-i18n data-en="Included" data-es="Incluido">Included</td><td role="cell" data-i18n data-en="Included" data-es="Incluido">Included</td><td role="cell" data-i18n data-en="Included" data-es="Incluido">Included</td></tr>
+            <tr role="row"><th role="rowheader" scope="row" data-i18n data-en="Maximum posts per campaign per week" data-es="Máximo de publicaciones semanales por campaña">Maximum posts per campaign per week</th><td role="cell">3</td><td role="cell">5</td><td role="cell">7</td></tr>
+            <tr role="row"><th role="rowheader" scope="row" data-i18n data-en="Automatic scheduling with drag-and-drop edits" data-es="Programación automática con edición de arrastrar y soltar">Automatic scheduling with drag-and-drop edits</th><td role="cell" aria-label="Not included" data-aria-en="Not included" data-aria-es="No incluido">—</td><td role="cell" data-i18n data-en="Included" data-es="Incluido">Included</td><td role="cell" data-i18n data-en="Included" data-es="Incluido">Included</td></tr>
+            <tr role="row"><th role="rowheader" scope="row" data-i18n data-en="Best time to post" data-es="Mejor horario para publicar">Best time to post</th><td role="cell" aria-label="Not included" data-aria-en="Not included" data-aria-es="No incluido">—</td><td role="cell" data-i18n data-en="Included" data-es="Incluido">Included</td><td role="cell" data-i18n data-en="Included" data-es="Incluido">Included</td></tr>
+            <tr role="row"><th role="rowheader" scope="row" data-i18n data-en="Evergreen post recycling" data-es="Reutilización de publicaciones atemporales">Evergreen post recycling</th><td role="cell" aria-label="Not included" data-aria-en="Not included" data-aria-es="No incluido">—</td><td role="cell" data-i18n data-en="Included" data-es="Incluido">Included</td><td role="cell" data-i18n data-en="Included" data-es="Incluido">Included</td></tr>
+          </tbody>
+          <tbody role="rowgroup">
+            <tr role="row" class="plan-category"><th role="rowheader" colspan="4" scope="rowgroup" data-i18n data-en="Inbox &amp; analytics" data-es="Bandeja de entrada y analítica">Inbox &amp; analytics</th></tr>
+            <tr role="row"><th role="rowheader" scope="row" data-i18n data-en="Analytics" data-es="Analítica">Analytics</th><td role="cell" data-i18n data-en="Included" data-es="Incluido">Included</td><td role="cell" data-i18n data-en="Included" data-es="Incluido">Included</td><td role="cell" data-i18n data-en="Included" data-es="Incluido">Included</td></tr>
+            <tr role="row"><th role="rowheader" scope="row" data-i18n data-en="Unified inbox" data-es="Bandeja de entrada unificada">Unified inbox</th><td role="cell" aria-label="Not included" data-aria-en="Not included" data-aria-es="No incluido">—</td><td role="cell" data-i18n data-en="Included" data-es="Incluido">Included</td><td role="cell" data-i18n data-en="Included" data-es="Incluido">Included</td></tr>
+            <tr role="row"><th role="rowheader" scope="row" data-i18n data-en="Automated inbox responses" data-es="Respuestas automáticas en la bandeja">Automated inbox responses</th><td role="cell" aria-label="Not included" data-aria-en="Not included" data-aria-es="No incluido">—</td><td role="cell" aria-label="Not included" data-aria-en="Not included" data-aria-es="No incluido">—</td><td role="cell" data-i18n data-en="Included" data-es="Incluido">Included</td></tr>
+          </tbody>
+          <tbody role="rowgroup">
+            <tr role="row" class="plan-category"><th role="rowheader" colspan="4" scope="rowgroup" data-i18n data-en="AI tools" data-es="Herramientas de IA">AI tools</th></tr>
+            <tr role="row"><th role="rowheader" scope="row" data-i18n data-en="AI copywriter" data-es="Redacción con IA">AI copywriter</th><td role="cell" aria-label="Not included" data-aria-en="Not included" data-aria-es="No incluido">—</td><td role="cell" data-i18n data-en="Basic with lower usage limit" data-es="Básico con límite de uso más bajo">Basic with lower usage limit</td><td role="cell" data-i18n data-en="Advanced with higher usage limit" data-es="Avanzado con límite de uso más alto">Advanced with higher usage limit</td></tr>
+            <tr role="row"><th role="rowheader" scope="row" data-i18n data-en="AI image generation" data-es="Generación de imágenes con IA">AI image generation</th><td role="cell" aria-label="Not included" data-aria-en="Not included" data-aria-es="No incluido">—</td><td role="cell" data-i18n data-en="Basic with lower usage limit" data-es="Básico con límite de uso más bajo">Basic with lower usage limit</td><td role="cell" data-i18n data-en="Advanced with higher usage limit" data-es="Avanzado con límite de uso más alto">Advanced with higher usage limit</td></tr>
+            <tr role="row"><th role="rowheader" scope="row" data-i18n data-en="AI video generation" data-es="Generación de video con IA">AI video generation</th><td role="cell" aria-label="Not included" data-aria-en="Not included" data-aria-es="No incluido">—</td><td role="cell" data-i18n data-en="Basic with lower usage limit" data-es="Básico con límite de uso más bajo">Basic with lower usage limit</td><td role="cell" data-i18n data-en="Advanced with higher usage limit" data-es="Avanzado con límite de uso más alto">Advanced with higher usage limit</td></tr>
+          </tbody>
+          <tbody role="rowgroup">
+            <tr role="row" class="plan-category"><th role="rowheader" colspan="4" scope="rowgroup" data-i18n data-en="Paid advertising" data-es="Publicidad de pago">Paid advertising</th></tr>
+            <tr role="row"><th role="rowheader" scope="row">Google Ads</th><td role="cell" aria-label="Not included" data-aria-en="Not included" data-aria-es="No incluido">—</td><td role="cell" data-i18n data-en="Paid" data-es="De pago">Paid</td><td role="cell" data-i18n data-en="$5 monthly credit. Extra use is paid." data-es="$5 de crédito al mes. El uso adicional se cobra.">$5 monthly credit. Extra use is paid.</td></tr>
+            <tr role="row"><th role="rowheader" scope="row">Meta Ads</th><td role="cell" aria-label="Not included" data-aria-en="Not included" data-aria-es="No incluido">—</td><td role="cell" data-i18n data-en="Paid" data-es="De pago">Paid</td><td role="cell" data-i18n data-en="$5 monthly credit. Extra use is paid." data-es="$5 de crédito al mes. El uso adicional se cobra.">$5 monthly credit. Extra use is paid.</td></tr>
+          </tbody>
+        </table>
+        <p class="plan-compare-note" data-i18n data-en="Additional AI prompts and ad usage are paid. — means unavailable on that plan." data-es="Las instrucciones de IA y el uso de publicidad adicionales se cobran. — indica que la función no está disponible en ese plan.">Additional AI prompts and ad usage are paid. — means unavailable on that plan.</p>
+      </details>
+    </section>
+    <section id="account-registration" class="entry-screen" aria-labelledby="account-registration-title" hidden>
+      <form id="preview-registration" class="entry-card" autocomplete="off">
+        <header class="entry-heading">
+          <img src="/assets/brand/goodmarketing-logo.png?v=goodmarketing-logo-2" alt="" width="96" height="96">
+          <p>GoodMarketing</p>
+          <h1 id="account-registration-title" tabindex="-1" data-i18n data-en="Account Registration" data-es="Registro de cuenta">Account Registration</h1>
+        </header>
+        <p class="entry-note" data-i18n data-en="Use a test email and password. This preview does not create an account." data-es="Usa un correo y una contraseña de prueba. Esta vista previa no crea una cuenta.">Use a test email and password. This preview does not create an account.</p>
+        <label class="entry-field"><span data-i18n data-en="Email" data-es="Correo electrónico">Email</span><input type="email" placeholder="owner@example.com" required></label>
+        <label class="entry-field"><span data-i18n data-en="Password" data-es="Contraseña">Password</span><input id="preview-password" type="password" placeholder="••••••••" autocomplete="new-password" aria-describedby="preview-password-rules" required><small id="preview-password-rules" data-i18n data-en="Use at least one uppercase letter, lowercase letter, number, and special character." data-es="Usa al menos una letra mayúscula, una minúscula, un número y un carácter especial.">Use at least one uppercase letter, lowercase letter, number, and special character.</small></label>
+        <label class="entry-field"><span data-i18n data-en="Retype password" data-es="Repite la contraseña">Retype password</span><input id="preview-password-confirmation" type="password" placeholder="••••••••" autocomplete="new-password" required></label>
+        <label class="entry-consent">
+          <input type="checkbox" required>
+          <span><span data-i18n data-en="I agree to the" data-es="Acepto los">I agree to the</span> <a href="/terms/" target="_blank" rel="noopener" data-i18n data-en="Terms of Service" data-es="Términos del servicio">Terms of Service</a> <span data-i18n data-en="and acknowledge the" data-es="y reconozco el">and acknowledge the</span> <a href="/privacy/" target="_blank" rel="noopener" data-i18n data-en="Privacy Policy" data-es="Aviso de privacidad">Privacy Policy</a>.</span>
+        </label>
+        <button class="entry-action" type="submit" data-i18n data-en="Register" data-es="Registrarme">Register</button>
+        <button class="entry-back" type="button" data-back-to-plans data-i18n data-en="Back to plans" data-es="Volver a los planes">Back to plans</button>
+      </form>
+    </section>
+    <section id="payment-details" class="entry-screen" aria-labelledby="payment-details-title" hidden>
+      <form id="preview-payment" class="entry-card" autocomplete="off">
+        <header class="entry-heading">
+          <img src="/assets/brand/goodmarketing-logo.png?v=goodmarketing-logo-2" alt="" width="96" height="96">
+          <p>GoodMarketing</p>
+          <h1 id="payment-details-title" tabindex="-1" data-i18n data-en="Payment Details" data-es="Datos de pago">Payment Details</h1>
+        </header>
+        <p id="payment-summary" class="entry-summary"></p>
+        <p class="entry-note" data-i18n data-en="Simulated payment. Use test details only. No payment details are saved or sent." data-es="Pago simulado. Usa solo datos de prueba. No se guardan ni se envían los datos de pago.">Simulated payment. Use test details only. No payment details are saved or sent.</p>
+        <label class="entry-field"><span data-i18n data-en="Full name" data-es="Nombre completo">Full name</span><input type="text" data-payment-field="holder" placeholder="María Rivera" required></label>
+        <label class="entry-field"><span data-i18n data-en="Credit card number" data-es="Número de tarjeta">Credit card number</span><input type="text" data-payment-field="number" inputmode="numeric" placeholder="4242 4242 4242 4242" required></label>
+        <div class="entry-fields-pair">
+          <label class="entry-field"><span data-i18n data-en="Expiration date" data-es="Vencimiento">Expiration date</span><input type="text" data-payment-field="expiry" inputmode="numeric" placeholder="12/30" required></label>
+          <label class="entry-field"><span>CVV</span><input type="password" data-payment-field="cvv" inputmode="numeric" placeholder="123" required></label>
+        </div>
+        <label class="entry-field"><span data-i18n data-en="ZIP or postal code" data-es="Código postal">ZIP or postal code</span><input type="text" data-payment-field="postal" placeholder="90210" required></label>
+        <label class="entry-consent"><input type="checkbox" required><span data-i18n data-en="I authorize recurring charges in this simulation." data-es="Autorizo los cargos recurrentes en esta simulación.">I authorize recurring charges in this simulation.</span></label>
+        <button class="entry-action" type="submit" data-i18n data-en="Confirm payment" data-es="Confirmar pago">Confirm payment</button>
+        <button class="entry-back" id="back-to-registration" type="button" data-i18n data-en="Back to account" data-es="Volver a la cuenta">Back to account</button>
+      </form>
+    </section>
+    <section id="welcome" class="panel welcome" aria-labelledby="welcome-title" hidden>
       <p class="eyebrow" data-i18n data-en="YOUR BUSINESS, UNDERSTOOD" data-es="TU NEGOCIO, BIEN ENTENDIDO">YOUR BUSINESS, UNDERSTOOD</p>
       <h1 id="welcome-title" data-i18n data-en="Build your business Bible" data-es="Crea la Biblia de tu negocio">Build your business Bible</h1>
       <p class="lead" data-i18n data-en="Share a few details and review the first drafts for your workspace." data-es="Comparte algunos datos y revisa los primeros borradores para tu espacio de trabajo.">Share a few details and review the first drafts for your workspace.</p>
-      <div class="path-options"><button id="start-manual" class="path-card" type="button"><strong data-i18n data-en="Set up manually" data-es="Configurar manualmente">Set up manually</strong><span data-i18n data-en="Answer six short steps. Your draft stays on this device." data-es="Responde seis pasos breves. Tu borrador permanece en este dispositivo.">Answer six short steps. Your draft stays on this device.</span></button><button class="path-card disabled" type="button" disabled aria-disabled="true"><strong data-i18n data-en="Set up with AI" data-es="Configurar con IA">Set up with AI</strong><span data-i18n data-en="Not available in this development preview." data-es="No disponible en esta vista previa de desarrollo.">Not available in this development preview.</span></button></div>
+      <div class="path-options"><button id="start-import" class="path-card" type="button"><strong data-i18n data-en="Import brand details" data-es="Importar datos de marca">Import brand details</strong><span data-i18n data-en="Start with your website and connected social profiles." data-es="Empieza con tu sitio web y tus perfiles sociales conectados.">Start with your website and connected social profiles.</span></button><button id="start-manual" class="path-card" type="button"><strong data-i18n data-en="Set up manually" data-es="Configurar manualmente">Set up manually</strong><span data-i18n data-en="Answer five short sections. Your draft stays on this device." data-es="Responde cinco secciones breves. Tu borrador permanece en este dispositivo.">Answer five short sections. Your draft stays on this device.</span></button></div>
+    </section>
+    <section id="social-profiles" class="social-profiles" aria-labelledby="social-profiles-title" hidden>
+      <header class="social-profiles-heading"><div><p class="eyebrow" data-i18n data-en="CHANNELS" data-es="CANALES">CHANNELS</p><h1 id="social-profiles-title" tabindex="-1" data-i18n data-en="Social Profiles" data-es="Perfiles sociales">Social Profiles</h1><p data-i18n data-en="Add your website and connect the marketing accounts your team uses across channels." data-es="Agrega tu sitio web y conecta las cuentas de marketing que tu equipo usa en sus canales.">Add your website and connect the marketing accounts your team uses across channels.</p></div></header>
+      <section class="panel inline-channels" aria-labelledby="inline-channels-title">
+        <h2 id="inline-channels-title" data-i18n data-en="Connect accounts" data-es="Conectar cuentas">Connect accounts</h2>
+        <p data-i18n data-en="Choose the channels that are part of your marketing mix." data-es="Elige los canales que forman parte de tu estrategia de marketing.">Choose the channels that are part of your marketing mix.</p>
+        <label class="inline-website-row"><strong data-i18n data-en="Website URL" data-es="URL del sitio web">Website URL</strong><small data-i18n data-en="Optional" data-es="Opcional">Optional</small><input id="source-website" type="url" inputmode="url" autocomplete="url" placeholder="https://example.com"></label>
+        <div class="inline-channel-row"><img src="/assets/brand/social/facebook.png" alt="" width="32" height="32"><div><strong>Facebook Page</strong><small id="source-facebook-detail" data-channel-detail="facebook">GoodMarketing</small></div><button type="button" data-channel-toggle="facebook"></button></div>
+        <div class="inline-channel-row"><img src="/assets/brand/social/instagram.png" alt="" width="32" height="32"><div><strong>Instagram professional account</strong><small id="source-instagram-detail" data-channel-detail="instagram">usegoodmarketing</small></div><button type="button" data-channel-toggle="instagram"></button></div>
+        <div class="inline-channel-row"><span class="channel-placeholder" aria-hidden="true">in</span><div><strong>LinkedIn</strong><small data-i18n data-en="Company or creator profile" data-es="Perfil de empresa o creador">Company or creator profile</small></div><button type="button" disabled data-i18n data-en="Coming soon" data-es="Próximamente">Coming soon</button></div>
+        <div class="inline-channel-row"><span class="channel-placeholder" aria-hidden="true">▶</span><div><strong>YouTube</strong><small data-i18n data-en="Video channel" data-es="Canal de video">Video channel</small></div><button type="button" disabled data-i18n data-en="Coming soon" data-es="Próximamente">Coming soon</button></div>
+        <div class="inline-channel-row"><span class="channel-placeholder" aria-hidden="true">♪</span><div><strong>TikTok</strong><small data-i18n data-en="Short-form video channel" data-es="Canal de videos cortos">Short-form video channel</small></div><button type="button" disabled data-i18n data-en="Coming soon" data-es="Próximamente">Coming soon</button></div>
+        <p class="inline-channel-preview" data-i18n data-en="Sample workspace connections" data-es="Conexiones de muestra del espacio de trabajo">Sample workspace connections</p>
+      </section>
+      <div class="social-profile-actions"><button id="back-to-start" class="secondary-link" type="button" data-i18n data-en="Back" data-es="Atrás">Back</button><button id="skip-sources" class="secondary-link" type="button" data-i18n data-en="Skip for now" data-es="Omitir por ahora">Skip for now</button><button id="preview-import" class="primary-link" type="button" data-i18n data-en="Preview import" data-es="Vista previa de importación">Preview import</button></div>
+      <p id="source-error" class="source-error" role="alert" hidden></p>
     </section>
     <section id="wizard" hidden>
-      <header class="wizard-heading"><div><p class="eyebrow" data-i18n data-en="MANUAL SETUP · DEVELOPMENT PREVIEW" data-es="CONFIGURACIÓN MANUAL · VISTA PREVIA">MANUAL SETUP · DEVELOPMENT PREVIEW</p><h1 data-i18n data-en="Tell us about your business" data-es="Cuéntanos sobre tu negocio">Tell us about your business</h1></div><button id="clear-draft" class="secondary-link" type="button" data-i18n data-en="Clear preview draft" data-es="Borrar borrador">Clear preview draft</button></header>
+      <header class="wizard-heading"><div><p class="eyebrow" data-i18n data-en="COMPANY SETUP · DEVELOPMENT PREVIEW" data-es="CONFIGURACIÓN DE EMPRESA · VISTA PREVIA">COMPANY SETUP · DEVELOPMENT PREVIEW</p><h1 data-i18n data-en="Tell us about your business" data-es="Cuéntanos sobre tu negocio">Tell us about your business</h1></div><button id="clear-draft" class="secondary-link" type="button" data-i18n data-en="Clear preview draft" data-es="Borrar borrador">Clear preview draft</button></header>
       <div class="wizard-layout"><nav id="stepper" class="stepper" aria-label="Setup steps"></nav><section class="panel step-panel"><p id="step-count" class="step-count"></p><h2 id="step-title" tabindex="-1"></h2><div id="step-content"></div><div class="step-actions"><button id="back" class="secondary-link" type="button"></button><span id="saved-status" role="status" aria-live="polite"></span><button id="next" class="primary-link" type="button"></button></div></section></div>
     </section>
   </main>

@@ -10,6 +10,7 @@
   const appearance = $("setup-appearance");
   const modeSwitch = $("setup-switch");
   const retry = $("setup-retry");
+  const channelsHost = $("setup-channels");
   const sections = ["company", "brand", "offerings", "locations"];
   const language = () => document.documentElement.lang === "es" ? "es" : "en";
   const t = (key) => copy[language()][key] || key;
@@ -19,6 +20,7 @@
   let draft, saved, primaryBrand, assets;
   let statusKey = "", statusRetry = null;
   let saving = null, timer = null, loadingAssets = null;
+  let loadingChannels = false;
   const pending = new Map();
   let conversation = [], message = "", sending = false, chatError = "";
 
@@ -471,8 +473,37 @@
     }
   });
 
+  async function mountChannels() {
+    if (loadingChannels || channelsHost.querySelector(".accounts-panel")) return;
+    loadingChannels = true;
+    try {
+      const response = await fetch("/workspace/channels/");
+      if (!response.ok) throw new Error();
+      const page = new DOMParser().parseFromString(await response.text(), "text/html");
+      const panel = page.querySelector(".accounts-panel");
+      if (!panel) throw new Error();
+      for (const node of panel.querySelectorAll("[data-i18n]")) {
+        if (node.dataset[language()]) node.textContent = node.dataset[language()];
+      }
+      channelsHost.replaceChildren(panel);
+      const script = el("script");
+      script.src = "/workspace/meta-channels.js?v=inline-onboarding-1";
+      await new Promise((resolve, reject) => {
+        script.onload = resolve;
+        script.onerror = reject;
+        document.head.append(script);
+      });
+    } catch {
+      channelsHost.replaceChildren(el("p", t("channelsUnavailable")), button(t("retry"), mountChannels));
+    } finally {
+      loadingChannels = false;
+    }
+  }
+
   function draw() {
     if (!draft) return;
+    channelsHost.hidden = !draft.mode;
+    if (draft.mode) mountChannels();
     const active = document.activeElement;
     const focusKey = active?.dataset.focusKey;
     const selection = active?.matches('input[type="text"],textarea') ? [active.selectionStart, active.selectionEnd] : null;

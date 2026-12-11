@@ -3,6 +3,7 @@
   const t = (en, spanish) => es() ? spanish : en;
   const base = "/workspace/meta/connections";
   const returnPath = "/workspace/channels/";
+  const onboardingPath = "/workspace/onboarding/";
   const pendingKey = "gm-meta-connection-attempt";
   const providers = {
     facebook: { name: "Facebook Page", spanish: "Página de Facebook", host: "www.facebook.com", logo: "/assets/brand/social/facebook.png" },
@@ -61,6 +62,16 @@
       pending = JSON.parse(sessionStorage.getItem(pendingKey));
       sessionStorage.removeItem(pendingKey);
     } catch { /* A valid tab-local attempt is required. */ }
+    const destination = pending?.returnToOnboarding === true ? onboardingPath : returnPath;
+    if (destination === onboardingPath) {
+      const back = callback.querySelector('a[href="/workspace/channels/"]');
+      if (back) {
+        back.href = destination;
+        back.dataset.en = "Back to company setup";
+        back.dataset.es = "Volver a la configuración de la empresa";
+        back.textContent = t(back.dataset.en, back.dataset.es);
+      }
+    }
     const isDevPageLinked = location.hostname === "dev.marketing.goodmorning.mx" &&
       pending?.platform === "instagram" && pending.method === "facebook_page";
     const code = params.get("code");
@@ -114,7 +125,7 @@
         }
         const instagram = pending.platform === "instagram";
         if (instagram && !pending.method && data.status === "connected") {
-          location.replace(returnPath);
+          location.replace(destination);
           return;
         }
         const accounts = instagram ? data.accounts : data.pages;
@@ -137,7 +148,7 @@
                 for (const option of choices) option.disabled = false;
                 return;
               }
-              location.replace(returnPath);
+              location.replace(destination);
             } catch {
               status.textContent = commonStatus();
               for (const option of choices) option.disabled = false;
@@ -263,7 +274,9 @@
               if (url.protocol !== "https:" || url.host !== host || url.username || url.password || !attempt.state) {
                 throw Error("invalid provider");
               }
-              sessionStorage.setItem(pendingKey, JSON.stringify({ platform, state: attempt.state, method }));
+              const pending = { platform, state: attempt.state, method };
+              if (location.pathname === onboardingPath) pending.returnToOnboarding = true;
+              sessionStorage.setItem(pendingKey, JSON.stringify(pending));
               location.assign(url.href);
             } catch {
               feedback.textContent = commonStatus();
@@ -352,4 +365,5 @@
   }
   document.addEventListener("goodmarketing:account-ready", render);
   document.addEventListener("goodmarketing:language-change", render);
+  if (location.pathname === onboardingPath && window.GMAuth?.identity) render();
 })();

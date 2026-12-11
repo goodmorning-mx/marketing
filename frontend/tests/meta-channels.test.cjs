@@ -23,7 +23,7 @@ test('Channels mounts the real workspace connection controls', () => {
   assert.match(source, /link\.href = "\/workspace\/connections-guide\/"/);
 });
 
-async function renderChannels(responses = []) {
+async function renderChannels(responses = [], pathname = '/workspace/channels/') {
   const calls = [];
   const events = {};
   const element = (tagName) => ({
@@ -50,7 +50,7 @@ async function renderChannels(responses = []) {
     }},
     URL,
     sessionStorage: {setItem: (key, value) => storage.set(key, value)},
-    location: {assign: url => navigations.push(url)},
+    location: {pathname, assign: url => navigations.push(url)},
     document: {
       documentElement: {lang: 'en'},
       querySelector(selector) {
@@ -60,7 +60,8 @@ async function renderChannels(responses = []) {
       addEventListener(name, callback) { (events[name] ||= []).push(callback); },
     },
   });
-  await Promise.all(events['goodmarketing:account-ready'].map((ready) => ready()));
+  if (pathname === '/workspace/onboarding/') await new Promise(setImmediate);
+  else await Promise.all(events['goodmarketing:account-ready'].map((ready) => ready()));
   const facebook = host.children[0].children[2].children[0];
   const instagram = host.children[1].children[2].children[1];
   return {facebook, instagram, calls, feedback, storage, navigations};
@@ -89,6 +90,60 @@ test('an idle Instagram Connect refreshes the session and starts the same linked
   assert.deepEqual(calls.slice(1), [linkedStart, refresh, linkedStart]);
   assert.deepEqual(navigations, [url]);
   assert.deepEqual(JSON.parse(storage.get('gm-meta-connection-attempt')), {platform: 'instagram', method: 'facebook_page', state});
+});
+
+test('inline onboarding uses the same provider flow and remembers the return screen', async () => {
+  const url = 'https://www.facebook.com/dialog/oauth';
+  const state = 'A'.repeat(43);
+  const {facebook, calls, storage, navigations} = await renderChannels([
+    {ok: true, json: async () => ({authorization_url: url, state})},
+  ], '/workspace/onboarding/');
+  await facebook.click();
+  assert.deepEqual(calls, [
+    ['/workspace/meta/connections', 'GET'],
+    ['/workspace/meta/connections/facebook/start', 'POST'],
+  ]);
+  assert.deepEqual(navigations, [url]);
+  assert.deepEqual(JSON.parse(storage.get('gm-meta-connection-attempt')), {
+    platform: 'facebook', state, returnToOnboarding: true,
+  });
+});
+
+test('selecting the authorized Facebook Page returns to the originating inline setup', async () => {
+  const state = 'A'.repeat(43);
+  const navigations = [];
+  const calls = [];
+  const back = {dataset: {}};
+  const choices = {replaceChildren(...items) { this.items = items; }};
+  const rows = {'#meta-oauth-callback': {querySelector: () => back}, '#meta-oauth-status': {}, '#meta-oauth-pages': choices};
+  vm.runInNewContext(source, {
+    window: {},
+    location: {
+      host: 'dev.marketing.goodmorning.mx', pathname: '/workspace/channels/oauth/',
+      search: '?code=fixture&state=' + state, replace: path => navigations.push(path),
+    },
+    history: {replaceState() {}},
+    sessionStorage: {
+      getItem: () => JSON.stringify({platform: 'facebook', state, returnToOnboarding: true}),
+      removeItem() {},
+    },
+    URLSearchParams,
+    document: {
+      documentElement: {lang: 'en'},
+      querySelector: selector => rows[selector],
+      createElement: () => ({addEventListener(_event, handler) { this.click = handler; }}),
+    },
+    async fetch(url) {
+      calls.push(new URL(url).pathname);
+      return {ok: true, json: async () => ({pages: [{id: 'fixture-page', name: 'Fixture Page'}]})};
+    },
+  });
+  await new Promise(setImmediate);
+  assert.equal(back.href, '/workspace/onboarding/');
+  assert.equal(choices.items[0].textContent, 'Fixture Page');
+  await choices.items[0].click();
+  assert.deepEqual(calls, ['/workspace/meta/connections/oauth', '/workspace/meta/connections/facebook/pages']);
+  assert.deepEqual(navigations, ['/workspace/onboarding/']);
 });
 
 test('an expired Instagram session returns the button to retry without starting authorization', async () => {

@@ -8,7 +8,7 @@
     <meta name="description" content="Explore the GoodMarketing publishing lifecycle, research, and campaign toolkit." data-description-en="Explore the GoodMarketing publishing lifecycle, research, and campaign toolkit." data-description-es="Explora el ciclo de publicación, la investigación y las herramientas de campaña de GoodMarketing." />
     <meta name="theme-color" content="#07101e" />
     <title data-title-en="Learn More — GoodMarketing" data-title-es="Conoce más — GoodMarketing">Learn More — GoodMarketing</title>
-    <link rel="stylesheet" href="/site.css?v=multi-page-navigation-2" />
+    <link rel="stylesheet" href="/site.css?v=public-site-header-2" />
     <link rel="stylesheet" href="/review.css?v=goodmarketing-logo-1" />
     <style>
       .static-page-main{display:grid;gap:28px;min-height:calc(100svh - 158px);padding-block:clamp(28px,5vh,64px)}
@@ -74,22 +74,8 @@
     </style>
   </head>
   <body>
-    <header class="wrap topbar" id="top">
-      <a class="brand" href="/" aria-label="GoodMarketing home" data-aria-en="GoodMarketing home" data-aria-es="Inicio de GoodMarketing">
-        <img class="brand-logo" src="/assets/brand/goodmarketing-logo.png?v=goodmarketing-logo-2" alt="GoodMarketing"/><span class="brand-copy"><span class="brand-byline" data-i18n data-en="a GoodMorning.MX product" data-es="un producto de GoodMorning.MX">a GoodMorning.MX product</span></span>
-      </a>
-      <div class="nav-right">
-        <nav aria-label="Main navigation" data-aria-en="Main navigation" data-aria-es="Navegación principal">
-          <a aria-current="page" href="/learn-more/" data-i18n data-en="Learn More" data-es="Conoce más">Learn More</a>
-          <a href="/pricing/" data-i18n data-en="Pricing" data-es="Precios">Pricing</a>
-          <a href="/coming-soon/" data-i18n data-en="Coming Soon" data-es="Próximamente">Coming Soon</a>
-          <a class="nav-cta" href="/register/" data-i18n data-en="Create an account" data-es="Crear una cuenta">Create an account</a>
-        </nav>
-        <div class="language-switch" role="group" aria-label="Language" data-aria-en="Language" data-aria-es="Idioma">
-          <button type="button" lang="en" data-language="en" aria-pressed="true" aria-label="English">EN</button>
-          <button type="button" lang="es" data-language="es" aria-pressed="false" aria-label="Español">ES</button>
-        </div>
-      </div>
+    <header class="wrap topbar public-site-header" id="top" data-site-header>
+      <noscript><nav aria-label="Main navigation"><a href="/">GoodMarketing</a> <a href="/learn-more/">Learn More</a> <a href="/pricing/">Pricing</a> <a href="/coming-soon/">Coming Soon</a> <a href="/login/?next=/workspace/">Sign in</a></nav></noscript>
     </header>
     <main class="static-page-main wrap">
       <section class="static-page-heading"><span class="eyebrow" data-i18n data-en="GoodMarketing" data-es="GoodMarketing">GoodMarketing</span><h1 data-i18n data-en="Learn More" data-es="Conoce más">Learn More</h1></section>
@@ -197,6 +183,7 @@
         });
       });
     </script>
+    <script src="/assets/site-header.js?v=2" defer></script>
     <script src="/language.js" defer></script>
     <script src="/research-dial.js?v=complete-dial-2" defer></script>
   </body>

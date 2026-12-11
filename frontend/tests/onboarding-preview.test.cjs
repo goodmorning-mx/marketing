@@ -7,17 +7,19 @@ const root = path.resolve(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'onboarding-preview/index.html'), 'utf8');
 const script = fs.readFileSync(path.join(root, 'onboarding-preview/preview.js'), 'utf8');
 const css = fs.readFileSync(path.join(root, 'onboarding-preview/preview.css'), 'utf8');
+const workspaceSetup = fs.readFileSync(path.join(root, 'workspace/onboarding/setup.js'), 'utf8');
 const dockerfile = fs.readFileSync(path.join(root, 'Dockerfile'), 'utf8');
 const companyTemplate = JSON.parse(fs.readFileSync(path.join(root, 'templates/bibles/company/profile.json'), 'utf8'));
 const repositoryCompanyTemplate = JSON.parse(fs.readFileSync(path.join(root, '..', 'templates/bibles/company/profile.json'), 'utf8'));
 
-test('manual preview stays signed out, local, and AI-disabled', () => {
+test('onboarding preview stays signed out and local with import and manual entry paths', () => {
   assert.match(html, /href="\/workspace\/workspace\.css"/);
   assert.match(html, /src="\/onboarding-preview\/preview\.js\?v=\d+"/);
   assert.doesNotMatch(html, /auth\.js|workspace\/onboarding\/setup\.js|workspace\/workspace\.js/);
   assert.match(html, /id="start-manual"/);
-  assert.match(html, /Set up with AI/);
-  assert.match(html, /disabled aria-disabled="true"/);
+  assert.match(html, /Import brand details/);
+  assert.match(html, /Set up manually/);
+  assert.doesNotMatch(html, /Set up with AI/);
   assert.match(script, /fetch\("\/templates\/bibles\/company\/profile\.json", \{ credentials: "omit" \}\)/);
   assert.match(script, /localStorage\.setItem\(STORAGE_KEY/);
   assert.doesNotMatch(script, /XMLHttpRequest|sendBeacon|GMAuth|openrouter|\/api\//i);
@@ -27,6 +29,50 @@ test('manual preview stays signed out, local, and AI-disabled', () => {
   assert.deepEqual(companyTemplate.coreFields.map((field) => field.key), ['commercialName', 'description', 'companyType', 'primaryCustomer']);
   assert.equal(companyTemplate.legalNameInference, false);
   assert.deepEqual(companyTemplate, repositoryCompanyTemplate);
+});
+
+test('Social Profiles keeps the six-step wizard and carries an optional URL only through Preview import', () => {
+  assert.match(html, /id="start-import"/);
+  assert.match(html, /id="social-profiles"/);
+  assert.match(html, /id="source-website" type="url"/);
+  assert.match(html, /data-channel-toggle="facebook"/);
+  assert.match(html, /data-channel-toggle="instagram"/);
+  assert.match(html, /id="preview-import"/);
+  assert.match(html, /id="skip-sources"/);
+  assert.match(html, /id="back-to-start"/);
+  assert.match(script, /sourceWebsite\.value = draft\.sourceWebsite \|\| ""/);
+  assert.match(script, /draft\.sourceWebsite = sourceWebsite\.value/);
+  assert.match(script, /draft\.website = website/);
+  assert.match(script, /beginCompanySetup\(false\)/);
+  assert.match(script, /sourceUrlError:/);
+  assert.match(script, /steps:\["Company","Brand","Audience","Products and services","Business context","Review"\]/);
+  assert.match(script, /steps:\["Empresa","Marca","Audiencia","Productos y servicios","Contexto del negocio","Revisión"\]/);
+  assert.match(script, /\[c\(\)\.website,draft\.website\]/);
+  assert.match(css, /\.social-profiles/);
+  assert.match(css, /@media\(max-width:440px\)/);
+});
+
+test('signed-in setup reuses Channels while onboarding is active', () => {
+  assert.match(workspaceSetup, /channelsHost\.hidden = !draft\.mode/);
+  assert.match(workspaceSetup, /if \(draft\.mode\) mountChannels\(\)/);
+  assert.match(workspaceSetup, /fetch\("\/workspace\/channels\/"\)/);
+  assert.match(workspaceSetup, /page\.querySelector\("\.accounts-panel"\)/);
+  assert.match(workspaceSetup, /meta-channels\.js\?v=inline-onboarding/);
+});
+
+test('simulated registration and payment keep credentials ephemeral and validate five payment fields', () => {
+  const payment = script.slice(script.indexOf('function validatePayment()'), script.indexOf('function resetPayment()'));
+  for (const field of ['holder', 'number', 'expiry', 'cvv', 'postal']) {
+    assert.match(payment, new RegExp(`paymentField\\("${field}"\\)`), `${field} has a validator`);
+    assert.match(payment, new RegExp(`\\[${field},`), `${field} blocks submission when invalid`);
+  }
+  assert.match(payment, /passesCardChecksum\(digits\)/);
+  assert.match(payment, /expirationError\(expiry\.value\.trim\(\)\)/);
+  assert.match(payment, /validCvv/);
+  assert.match(payment, /validPostal/);
+  assert.match(script, /resetPayment\(\);\s*advanceEntry\("welcome"\)/);
+  assert.doesNotMatch(script, /draft\.(?:email|password|passwordConfirmation|holder|number|expiry|cvv|postal)\s*=/);
+  assert.doesNotMatch(script, /method:\s*["']POST["']/);
 });
 
 test('Company save accepts only a name while explicit confirmation keeps four core answers', () => {

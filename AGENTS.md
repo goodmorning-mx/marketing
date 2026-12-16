@@ -1,3 +1,18 @@
+# GoodMarketing engineering guide
+
+Read [project status](docs/STATUS.md) and [decisions](docs/DECISIONS.md) before coding. Use the [architecture guide](docs/ARCHITECTURE.md) to trace product behavior, the [Bible source index](docs/bibles.md) for shared templates and customer Bible records, and the [README guide index](README.md#project-guides) for runbooks. Follow [Factory instructions](instructions.md) for the feature PR path to `dev` and production promotion.
+
+The frontend uses static HTML, CSS and vanilla JavaScript served by Nginx. The Factory frontend profile named `react` is platform metadata. Use the [account flow workflow](.github/workflows/account-flow.yml) for supported build and test commands.
+
+For onboarding design reviews, start at [Active onboarding design](docs/STATUS.md#active-onboarding-design). Check the recorded working copy against the expected screen and preserve the separate status and release hold of the implementation PR.
+
+## Changes and troubleshooting
+
+- Before changes spanning more than two files, share a five-bullet plan.
+- Before debugging, list five hypotheses ranked by likelihood. After two attempts fail on the same issue, record the evidence and blocker, and continue independent work that can still advance the authorized outcome.
+- Preserve the existing customer interface and workflow unless the user directly requests a UI or UX change. A control repair restores intended behavior in the existing flow.
+- Trace GoodMorning shared behavior from the product code and dependency pins through Factory registry and manifest entries, shared implementation, and working consumers. Before proposing a shared change, explain the observed failure, what existing integrations cover, the minimum shared change, impact on other consumers, and the acceptance check.
+
 ## Retries and delegated work
 
 For GoodMarketing work, keep one accountable owner per outcome. Apply the scope, routing and evidence rules in [the engineering handoff guide](docs/sol-luna-handoffs.md) at every level, including subagent assignments. A finding enters the existing ledger as a candidate. Implement it only when it falls within a user-approved outcome. Every changed behavior and file must support that outcome.

@@ -4,7 +4,7 @@ Guide audit updated December 16, 2026. Individual verification dates and revisio
 
 ## Bible templates
 
-Four of the ten Bibles have enough recovered source material to build from. Brand needs a decision on the recovered scope, Audience needs the end of its original list, and Location, Marketing, Campaign, and Content need their detailed outlines. See the [Bible template status and source index](bibles.md) for source links, template locations, and what remains for each Bible.
+Company, Product, and Service already have documented folder and file designs. Character also has a built, versioned Alexander example package. The shared repository currently contains only the Company preview profile. Brand needs a decision on the recovered scope, Audience needs the end of its original list, and Location, Marketing, Campaign, and Content need their detailed outlines. See the [Bible template status and source index](bibles.md) for source links, template locations, and what remains for each Bible.
 
 ## Active onboarding design
 

@@ -5,6 +5,16 @@ Clean starting point for a general-purpose marketing automation platform.
 The repository keeps the Factory deployment shape: a frontend application, a
 backend API, and a private PostgreSQL resource managed outside Git.
 
+## Project guides
+
+- [AGENTS.md](AGENTS.md) covers engineering rules and the DEV review path.
+- [Status](docs/STATUS.md) tracks what's verified, what remains open, and which onboarding preview is under review.
+- [Decisions](docs/DECISIONS.md) records the reasoning behind current technical and product decisions.
+- [Architecture](docs/ARCHITECTURE.md) describes the system, shared dependencies, and deployment evidence.
+- [Bible templates and sources](docs/bibles.md) tracks the ten shared templates, original sources, and gaps.
+- [DEV architecture map](docs/dev-architecture.md), [engineering handoffs](docs/sol-luna-handoffs.md), and [Factory instructions](instructions.md) cover evidence and operations.
+- Feature runbooks cover [accounts](docs/accounts.md), [Meta publishing](docs/meta-publishing.md), [Meta analytics](docs/meta-analytics.md), [data deletion](docs/data-deletion-operations.md), and the [brand brief contract](docs/brand-brief-contract.md).
+
 ## Social platform logos
 
 For future social platform logo changes, follow the [social platform logo usage guide](frontend/assets/brand/social/USAGE.md). Its scope excludes GoodMarketing's own logo and customer-uploaded company logos.
@@ -19,7 +29,7 @@ For future social platform logo changes, follow the [social platform logo usage 
 - The sign-up route is an early access demo request, not account registration.
 - Early access is limited. A submitted request is stored for review; follow-up
   is handled by the team, and a request does not guarantee access.
-- Pricing remains undecided until plan and price information is set.
+- The public pricing page says pricing is undecided. The plan amounts and annual discount in the onboarding prototype are for review. [Public pricing page](frontend/pricing/index.html) · [Onboarding review](docs/STATUS.md#active-onboarding-design)
 
 ## Early access requests
 
@@ -37,11 +47,12 @@ the deployed frontend origin. Staff can follow up using the contact details show
 
 ## Customer accounts
 
-Public registration starts at `/register/`, followed by email verification and
-creation of one owned workspace. Customers sign in at `/login/` and can request a
-reset at `/forgot-password/`. The historical demo-request form remains at
-`/signup/`. See [the account runtime guide](docs/accounts.md) for configuration
-and release prerequisites.
+The account registration route at `/register/` leads to email verification and
+creation of one owned workspace when public registration is enabled. The current
+approved policy-version map is empty, so self-service registration is gated.
+Existing customers sign in at `/login/` and request a reset at `/forgot-password/`.
+The separate demo-request form remains at `/signup/`. See the [account runtime
+guide](docs/accounts.md) for configuration and release prerequisites.
 
 ### Onboarding AI usage caps
 

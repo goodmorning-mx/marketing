@@ -88,6 +88,8 @@ jobs:
           curl --fail --silent http://127.0.0.1:8080/health | grep -q '^ok$'
           curl --fail --silent http://127.0.0.1:8080/onboarding-preview/ | grep -q 'id="start-manual"'
           curl --fail --silent http://127.0.0.1:8080/onboarding-preview/ | grep -q 'Set up with AI'
+          curl --fail --silent -H 'Host: dev.marketing.goodmorning.mx' http://127.0.0.1:8080/onboarding-preview/ | grep -q 'id="account-type-title"'
+          curl --fail --silent -H 'Host: dev.marketing.goodmorning.mx' http://127.0.0.1:8080/onboarding-preview/index.html | grep -q 'id="start-manual"'
           curl --fail --silent http://127.0.0.1:8080/onboarding-preview/next/ | grep -q 'id="account-type-title"'
           curl --fail --silent http://127.0.0.1:8080/login/ | grep -q 'id="login-form"'
           curl --fail --silent http://127.0.0.1:8080/activate/ | grep -q 'id="activate-form"'

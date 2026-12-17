@@ -99,6 +99,7 @@
   "Edit colors": "Editar colores",
   "Edit fonts": "Editar fuentes",
   "Development preview. Registration and payment are simulated. Use sample information.": "Vista previa de desarrollo. El registro y el pago son simulados. Usa datos de ejemplo.",
+  "Open an older preview draft": "Abrir un borrador de la vista previa anterior",
   "Body": "Cuerpo",
   "Caption": "Pie",
   "Metric": "Métrica",

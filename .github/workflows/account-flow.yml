@@ -56,6 +56,8 @@ jobs:
           node --check frontend/workspace/dev-data-mode.js
           node --check frontend/workspace/onboarding/copy.js
           node --check frontend/workspace/onboarding/setup.js
+          node --check frontend/workspace/onboarding/design/workspace.js
+          node --check frontend/onboarding-preview/next/design.js
           node --check frontend/workspace/deliveries.js
           node --check frontend/workspace/meta-channels.js
           node --check frontend/admin/meta-setup/setup.js
@@ -87,6 +89,7 @@ jobs:
           curl --fail --silent http://127.0.0.1:8080/health | grep -q '^ok$'
           curl --fail --silent http://127.0.0.1:8080/onboarding-preview/ | grep -q 'id="start-manual"'
           curl --fail --silent http://127.0.0.1:8080/onboarding-preview/ | grep -q 'Set up with AI'
+          curl --fail --silent http://127.0.0.1:8080/onboarding-preview/next/ | grep -q 'id="account-type-title"'
           curl --fail --silent http://127.0.0.1:8080/login/ | grep -q 'id="login-form"'
           curl --fail --silent http://127.0.0.1:8080/activate/ | grep -q 'id="activate-form"'
           curl --fail --silent http://127.0.0.1:8080/register/ | grep -q 'id="register-form"'

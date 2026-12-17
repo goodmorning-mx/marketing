@@ -3,6 +3,7 @@
   const workspace = window.GMWorkspaceOnboarding;
   let workspaceStep = "company";
   let assistantReply = "";
+  let sectionStates;
   const get = (selector) => root.querySelector(selector);
   const all = (selector) => Array.from(root.querySelectorAll(selector));
   const steps = ["company", "brand", "products", "marketing", "channels", "media", "review"];
@@ -440,6 +441,7 @@
   "Continue": "Continuar",
   "Optional": "Opcional",
   "Skip for now": "Omitir por ahora",
+  "Not applicable": "No aplica",
   "What’s the name of your business, and what does it do?": "¿Cómo se llama tu empresa y a qué se dedica?",
   "Business name": "Nombre de la empresa",
   "e.g. Mar Studio": "p. ej., Mar Studio",
@@ -1229,6 +1231,7 @@
 
   function persistCatalog() {
     if (workspace) {
+      clearWorkspaceSection("offerings");
       workspace.schedule();
       return;
     }
@@ -1526,7 +1529,7 @@
     if (restoreFocus) addOfferingButtons.find(button => button.dataset.addOffering === previousKind)?.focus();
   }
 
-  function saveOffering() {
+  async function saveOffering() {
     if (!canAddOffering(offeringKind)) return false;
     const name = offeringName.value.trim();
     const description = offeringDescription.value.trim();
@@ -1541,9 +1544,24 @@
       get("[data-offering-media-status]").hidden = false;
       return false;
     }
+    let photo = editedOffering?.photo ?? null;
+    if (workspace) {
+      const firstPhoto = offeringFiles.find(entry => entry.kind === "photo");
+      root.inert = true;
+      try {
+        photo = firstPhoto ? firstPhoto.savedPhoto ?? await encodeWorkspacePhoto(firstPhoto.file) : null;
+      } catch {
+        const status = get("[data-offering-media-status]");
+        status.textContent = "Choose a PNG, JPEG, or WebP photo under 10 MB to save it to the workspace.";
+        status.hidden = false;
+        return false;
+      } finally {
+        root.inert = false;
+      }
+    }
     const offering = {
       id: editedOffering?.id ?? crypto.randomUUID(),
-      photo: editedOffering?.photo ?? null,
+      photo,
       kind: offeringKind, name, description, files: offeringFiles
     };
     if (editedOffering) offerings[offerings.indexOf(editedOffering)] = offering;
@@ -1551,6 +1569,23 @@
     offeringSearch.value = "";
     closeOfferingEditor();
     return true;
+  }
+
+  async function encodeWorkspacePhoto(file) {
+    if (!["image/png", "image/jpeg", "image/webp"].includes(file.type) || file.size > 10 * 1024 * 1024) throw new Error();
+    const image = await createImageBitmap(file);
+    try {
+      const ratio = Math.min(1, 480 / Math.max(image.width, image.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(image.width * ratio));
+      canvas.height = Math.max(1, Math.round(image.height * ratio));
+      canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
+      const photo = canvas.toDataURL("image/webp", .75);
+      if (!photo.startsWith("data:image/webp;base64,") || photo.length > 170000) throw new Error();
+      return photo;
+    } finally {
+      image.close();
+    }
   }
 
   addOfferingButtons.forEach(button => {
@@ -2470,6 +2505,10 @@
   const catalogReady = workspace ? setupWorkspaceDesign() : restoreCatalog();
 
   function applyWorkspaceDraft(draft) {
+    sectionStates = {
+      skipped: [...draft.skipped],
+      not_applicable: [...draft.not_applicable]
+    };
     const fields = { ...draft.layout?.fields, name: draft.name, description: draft.description,
       address: draft.address, "service-area": draft.service_area };
     Object.entries(fields).forEach(([key, answer]) => {
@@ -2490,7 +2529,7 @@
     offerings.splice(0, offerings.length, ...draft.offerings.map(offering => ({
       ...offering,
       description: offering.description ?? "",
-      files: existing.get(offering.id)?.files ?? []
+      files: existing.get(offering.id)?.files ?? workspaceOfferingPhoto(offering.photo)
     })));
     if (draft.layout) {
       for (const { scales } of assessments) for (const scale of scales) {
@@ -2523,6 +2562,15 @@
     assessments.forEach(renderAssessment);
     renderOfferings();
     renderReview();
+  }
+
+  function workspaceOfferingPhoto(photo) {
+    const match = photo?.match(/^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/=]+)$/);
+    if (!match) return [];
+    const [, type, data] = match;
+    const bytes = Uint8Array.from(atob(data), character => character.charCodeAt(0));
+    const file = new File([bytes], "offering-photo." + type.split("/")[1], { type });
+    return [{ kind: "photo", file, savedPhoto: photo }];
   }
 
   function captureMediaChoices(name) {
@@ -2558,6 +2606,7 @@
       address: value("address"), service_area: value("service-area"),
       business_types: types,
       location_modes: serviceModels.filter(control => control.checked).map(control => control.value.replaceAll("-", "_")),
+      ...sectionStates,
       offerings: offerings.map(({id, kind, name, description, photo}) => ({id, kind, name, description, photo})),
       layout: {
         step: workspaceStep,
@@ -2579,7 +2628,7 @@
     locale = draft.language;
     applyWorkspaceDraft(draft);
     applyLocale();
-    get(".demo-notice").textContent = "Draft answers are saved to your workspace. New media attachments are available only in this tab.";
+    get(".demo-notice").textContent = "Draft answers and the first photo per offering are saved to your workspace. Other media attachments are available only in this tab.";
     get(".route").hidden = true;
     const assistant = get('[data-go="assistant"]');
     assistant.disabled = false;
@@ -2597,10 +2646,45 @@
     save.textContent = "Save progress";
     save.addEventListener("click", () => workspace.flush());
     get(".steps").after(save);
-    root.addEventListener("input", () => workspace.schedule());
+    [
+      { anchor: get('[data-step="brand"] .actions'), section: "brand", next: "products" },
+      { anchor: get('[data-step="products"] .actions'), section: "offerings", next: "marketing" },
+      { anchor: get("#company-locations-title").closest(".panel"), section: "locations" }
+    ].forEach(({ anchor, section, next }) => {
+      const controls = document.createElement("div");
+      controls.className = "actions";
+      for (const [label, state] of [["Skip for now", "skipped"], ["Not applicable", "not_applicable"]]) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = translated(label);
+        button.addEventListener("click", () => {
+          for (const key of ["skipped", "not_applicable"]) {
+            sectionStates[key] = sectionStates[key].filter(item => item !== section);
+          }
+          sectionStates[state].push(section);
+          if (next) show(next);
+          workspace.schedule();
+        });
+        controls.append(button);
+      }
+      if (next) anchor.before(controls);
+      else anchor.append(controls);
+    });
+    root.addEventListener("input", event => {
+      if (event.target.closest('[data-step="brand"]')) clearWorkspaceSection("brand");
+      if (event.target.closest("#company-locations-title") || event.target.closest('[aria-labelledby="company-locations-title"]')) {
+        clearWorkspaceSection("locations");
+      }
+      workspace.schedule();
+    });
     root.addEventListener("change", () => workspace.schedule());
     if (draft.complete) location.replace("/workspace/");
     else if (draft.mode) show(draft.layout?.step ?? ["company", "brand", "products", "company", "review"][draft.step]);
     else show("start");
+  }
+
+  function clearWorkspaceSection(section) {
+    sectionStates.skipped = sectionStates.skipped.filter(item => item !== section);
+    sectionStates.not_applicable = sectionStates.not_applicable.filter(item => item !== section);
   }
 })();

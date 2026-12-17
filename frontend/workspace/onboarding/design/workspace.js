@@ -7,6 +7,7 @@
   let timer;
   let writing = Promise.resolve(true);
   let conflicted = false;
+  let brandValidator;
 
   function report(message) {
     status.textContent = message;
@@ -59,6 +60,26 @@
     return saved;
   }
 
+  async function saveLogo(file) {
+    if (!brandValidator) throw new Error("Could not load the current brand assets. Reload before saving a logo.");
+    const dataUrl = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+    const response = await window.GMAuth.request("/workspace/brand-assets", {
+      method: "PUT",
+      headers: { "If-Match": brandValidator },
+      body: JSON.stringify({
+        logo_action: "replace", logo_media_type: file.type, logo_base64: dataUrl.split(",", 2)[1]
+      })
+    });
+    if (response.status === 412) throw new Error("Brand assets changed in another session. Reload before replacing the logo.");
+    if (!response.ok) throw new Error("Could not save the logo to your workspace. Choose a supported logo and try again.");
+    brandValidator = response.headers.get("ETag");
+  }
+
   async function load() {
     const { identity } = window.GMAuth;
     if (!identity.roles.includes("owner") || !identity.permissions.includes("marketing:write")) {
@@ -66,9 +87,10 @@
       return;
     }
     try {
-      const [draft, design] = await Promise.all([
+      const [draft, design, appearance] = await Promise.all([
         window.GMAuth.request(endpoint),
-        fetch("/onboarding-preview/next/", { credentials: "same-origin" })
+        fetch("/onboarding-preview/next/", { credentials: "same-origin" }),
+        window.GMAuth.request("/workspace/brand-assets").catch(() => null)
       ]);
       if (!draft.ok || !design.ok) throw new Error("Could not load onboarding");
       saved = await draft.json();
@@ -76,8 +98,16 @@
       const onboarding = page.querySelector("#gm-proto");
       if (!onboarding) throw new Error("Could not load onboarding design");
       document.body.append(onboarding);
+      brandValidator = appearance?.ok ? appearance.headers.get("ETag") : null;
+      let initialLogo = null;
+      if (appearance?.ok && (await appearance.json()).assets?.logo) {
+        const logo = await window.GMAuth.request("/workspace/brand-assets/logo").catch(() => null);
+        if (logo?.ok) initialLogo = new File([await logo.blob()], "brand-logo.png", { type: "image/png" });
+      }
       window.GMWorkspaceOnboarding = {
         initialDraft: saved.draft,
+        initialLogo,
+        saveLogo,
         bind: callback => { capture = callback; },
         schedule() {
           clearTimeout(timer);

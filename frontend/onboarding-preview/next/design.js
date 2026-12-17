@@ -4,6 +4,7 @@
   let workspaceStep = "company";
   let assistantReply = "";
   let sectionStates;
+  let restoringWorkspaceLogo = false;
   const get = (selector) => root.querySelector(selector);
   const all = (selector) => Array.from(root.querySelectorAll(selector));
   const steps = ["company", "brand", "products", "marketing", "channels", "media", "review"];
@@ -2107,7 +2108,7 @@
 
   enableFileDrop(logoDrop, companyLogo, logoStatus, "Choose one image for your logo.");
 
-  companyLogo.addEventListener("change", () => {
+  companyLogo.addEventListener("change", async () => {
     if (logoUrl) URL.revokeObjectURL(logoUrl);
     const file = companyLogo.files[0];
     logoUrl = file ? URL.createObjectURL(file) : "";
@@ -2118,7 +2119,20 @@
     showLogoPreview(false);
     if (file) logoPreview.src = logoUrl;
     else logoPreview.removeAttribute("src");
+    if (workspace && file && !restoringWorkspaceLogo) await persistWorkspaceLogo(file);
   });
+
+  async function persistWorkspaceLogo(file) {
+    root.inert = true;
+    try {
+      await workspace.saveLogo(file);
+      logoStatus.textContent = "Logo saved to your workspace.";
+    } catch (error) {
+      logoStatus.textContent = error.message || "Could not save the logo to your workspace.";
+    } finally {
+      root.inert = false;
+    }
+  }
   logoPreview.addEventListener("load", () => showLogoPreview(true));
   logoPreview.addEventListener("error", () => setFileDropStatus(logoStatus, "Could not read this logo. Try another image."));
 
@@ -2626,6 +2640,17 @@
     const draft = workspace.initialDraft;
     workspace.bind(captureWorkspaceDraft);
     locale = draft.language;
+    if (workspace.initialLogo) {
+      const files = new DataTransfer();
+      files.items.add(workspace.initialLogo);
+      companyLogo.files = files.files;
+      restoringWorkspaceLogo = true;
+      try {
+        companyLogo.dispatchEvent(new Event("change"));
+      } finally {
+        restoringWorkspaceLogo = false;
+      }
+    }
     applyWorkspaceDraft(draft);
     applyLocale();
     get(".demo-notice").textContent = "Draft answers and the first photo per offering are saved to your workspace. Other media attachments are available only in this tab.";

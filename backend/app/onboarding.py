@@ -7,12 +7,12 @@ import io
 import os
 import re
 import uuid
-from typing import Literal
+from typing import Annotated, Literal
 
 import psycopg
 from psycopg.rows import dict_row
 from fastapi import HTTPException
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_serializer, model_validator
 from PIL import Image, UnidentifiedImageError
 
 MAX_PHOTO_BYTES = 128 * 1024
@@ -25,7 +25,15 @@ class Offering(BaseModel):
     id: str
     kind: Literal["product", "service"] | None = None
     name: str = Field(max_length=160)
+    description: str = Field(default="", max_length=2000)
     photo: str | None = None
+
+    @model_serializer(mode="wrap")
+    def preserve_legacy_response(self, serialize):
+        data = serialize(self)
+        if not self.description:
+            data.pop("description", None)
+        return data
 
     @field_validator("id")
     @classmethod
@@ -62,6 +70,33 @@ class Offering(BaseModel):
         return value
 
 
+class OnboardingLayout(BaseModel):
+    """Workspace-backed answers collected by the redesigned guide."""
+
+    model_config = ConfigDict(extra="forbid")
+    step: Literal["company", "brand", "products", "marketing", "channels", "media", "review"] = "company"
+    fields: dict[
+        Literal["industry", "industry-other", "market-geography", "mission", "founded-year",
+                "employee-count", "audience", "audience-other", "goal", "goal-other"],
+        Annotated[str, Field(max_length=2000)],
+    ] = Field(default_factory=dict)
+    scores: dict[
+        Annotated[str, Field(pattern=r"^(personality|market)-[a-z]{1,20}$")],
+        Annotated[int, Field(ge=0, le=10)],
+    ] = Field(default_factory=dict, max_length=17)
+    palette: dict[
+        Literal["canvas", "surface", "primary", "accent", "text", "muted"],
+        Annotated[str, Field(pattern=r"^#[0-9a-fA-F]{6}$")],
+    ] = Field(default_factory=dict)
+    fonts: dict[
+        Literal["core", "display", "mono"],
+        Annotated[str, Field(max_length=40, pattern=r"^[a-zA-Z0-9 ]*$")],
+    ] = Field(default_factory=dict)
+    website: str = Field(default="", max_length=2048)
+    content_pillars: list[Annotated[str, Field(max_length=300)]] = Field(default_factory=list, max_length=12)
+    production_preferences: list[Annotated[str, Field(max_length=300)]] = Field(default_factory=list, max_length=12)
+
+
 class OnboardingDraft(BaseModel):
     model_config = ConfigDict(extra="forbid")
     mode: Literal["guided", "chat"] | None = None
@@ -72,13 +107,21 @@ class OnboardingDraft(BaseModel):
     business_types: list[Literal["product", "service", "other"]] = Field(default_factory=list, max_length=3)
     tone: Literal["friendly", "professional", "playful", "other"] | None = None
     formality: int | None = Field(default=None, ge=0, le=4)
-    offerings: list[Offering] = Field(default_factory=list, max_length=12)
+    offerings: list[Offering] = Field(default_factory=list, max_length=100)
     location_modes: list[Literal["visit_us", "visit_customers", "online", "other"]] = Field(default_factory=list, max_length=4)
     address: str = Field(default="", max_length=300)
     service_area: str = Field(default="", max_length=300)
     skipped: list[Literal["company", "brand", "offerings", "locations"]] = Field(default_factory=list, max_length=4)
     not_applicable: list[Literal["brand", "offerings", "locations"]] = Field(default_factory=list, max_length=3)
     complete: bool = False
+    layout: OnboardingLayout | None = None
+
+    @model_serializer(mode="wrap")
+    def preserve_legacy_response(self, serialize):
+        data = serialize(self)
+        if self.layout is None:
+            data.pop("layout", None)
+        return data
 
     @field_validator("business_types", "location_modes", "skipped", "not_applicable")
     @classmethod

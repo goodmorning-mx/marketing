@@ -84,11 +84,13 @@ FIELD_SECTIONS = {
 
 
 def draft_context(draft: OnboardingDraft, primary_brand: dict | None) -> dict:
-    context = draft.model_dump(exclude={"mode", "complete"})
+    context = draft.model_dump(exclude={"mode", "complete", "layout"})
     context["step"] = ["Company", "Brand Identity", "Products and Services", "Locations", "Review"][draft.step]
     context["description"] = context["description"][:4000]
+    context["offerings"] = context["offerings"][:12]
     for item in context["offerings"]:
         item.pop("photo", None)
+        item.pop("description", None)
     current_tone = primary_brand["voice_tone"] if primary_brand else None
     if not draft.tone and current_tone and current_tone not in TONES:
         context["existing_tone"] = current_tone

@@ -32,6 +32,25 @@ def test_offering_rejects_fake_or_oversized_photo():
         Offering(id=str(uuid4()), kind="product", name="Item", photo="data:image/png;base64," + "A" * 1_400_000)
 
 
+def test_redesigned_draft_round_trips_and_validates_answers():
+    offerings = [
+        {"id": str(uuid4()), "kind": "product", "name": f"Item {index}", "description": "Details"}
+        for index in range(100)
+    ]
+    draft = OnboardingDraft.model_validate({
+        "name": "Example", "offerings": offerings,
+        "layout": {"step": "media", "fields": {"mission": "Help customers"},
+                   "scores": {"personality-risk": 7}, "palette": {"primary": "#123abc"}},
+    })
+    saved = draft.model_dump(mode="json")
+    assert OnboardingDraft.model_validate(saved) == draft
+    assert saved["layout"]["step"] == "media"
+    assert saved["offerings"][-1]["description"] == "Details"
+    saved["layout"]["scores"]["personality-risk"] = 11
+    with pytest.raises(ValueError):
+        OnboardingDraft.model_validate(saved)
+
+
 @pytest.fixture
 def onboarding_clients(monkeypatch):
     if not os.getenv("TEST_DATABASE_URL"):

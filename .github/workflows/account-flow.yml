@@ -56,7 +56,6 @@ jobs:
           node --check frontend/workspace/dev-data-mode.js
           node --check frontend/workspace/onboarding/copy.js
           node --check frontend/workspace/onboarding/setup.js
-          node --check frontend/workspace/onboarding/design/workspace.js
           node --check frontend/onboarding-preview/next/design.js
           node --check frontend/workspace/deliveries.js
           node --check frontend/workspace/meta-channels.js

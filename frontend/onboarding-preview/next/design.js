@@ -1,10 +1,5 @@
 (() => {
   const root = document.getElementById("gm-proto");
-  const workspace = window.GMWorkspaceOnboarding;
-  let workspaceStep = "company";
-  let assistantReply = "";
-  let sectionStates;
-  let restoringWorkspaceLogo = false;
   const get = (selector) => root.querySelector(selector);
   const all = (selector) => Array.from(root.querySelectorAll(selector));
   const steps = ["company", "brand", "products", "marketing", "channels", "media", "review"];
@@ -442,7 +437,6 @@
   "Continue": "Continuar",
   "Optional": "Opcional",
   "Skip for now": "Omitir por ahora",
-  "Not applicable": "No aplica",
   "What’s the name of your business, and what does it do?": "¿Cómo se llama tu empresa y a qué se dedica?",
   "Business name": "Nombre de la empresa",
   "e.g. Mar Studio": "p. ej., Mar Studio",
@@ -1013,10 +1007,6 @@
   }
 
   function show(page) {
-    if (workspace && steps.includes(page)) {
-      workspaceStep = page;
-      workspace.schedule();
-    }
     const leavingProducts = !get('[data-step="products"]').hidden && page !== "products";
     if (leavingProducts && !offeringEditor.hidden && !hasOfferingDraft()) closeOfferingEditor();
     if (leavingProducts) offeringMedia.querySelectorAll("details[open]").forEach(details => { details.open = false; });
@@ -1101,7 +1091,6 @@
       }
       if (!input.reportValidity()) return;
       setSaved(input.value);
-      workspace?.schedule();
       toggle.focus();
     }
 
@@ -1231,11 +1220,6 @@
   }
 
   function persistCatalog() {
-    if (workspace) {
-      clearWorkspaceSection("offerings");
-      workspace.schedule();
-      return;
-    }
     if (!catalogDatabase) return;
     const state = structuredClone({
       type: selectedOfferingType(),
@@ -1304,7 +1288,6 @@
   const selectedOfferingType = () => offeringTypes.querySelector("input:checked")?.value;
 
   function canAddOffering(kind) {
-    if (!offeringLabels[kind]) return false;
     const type = selectedOfferingType();
     return type === "Products and services" ||
       (type === "Products" && kind === "product") ||
@@ -1329,7 +1312,7 @@
 
   function offeringDetails(offering) {
     const type = selectedOfferingType() === "Products and services" ? translated(offeringLabels[offering.kind].type) : "";
-    return [type, offeringMediaCount(offering.files), offering.photo && translated("Saved photo")].filter(Boolean).join(" · ");
+    return [type, offeringMediaCount(offering.files)].filter(Boolean).join(" · ");
   }
 
   function offeringButton(label, name, action) {
@@ -1530,7 +1513,7 @@
     if (restoreFocus) addOfferingButtons.find(button => button.dataset.addOffering === previousKind)?.focus();
   }
 
-  async function saveOffering() {
+  function saveOffering() {
     if (!canAddOffering(offeringKind)) return false;
     const name = offeringName.value.trim();
     const description = offeringDescription.value.trim();
@@ -1540,53 +1523,12 @@
       (!name ? offeringName : offeringDescription).focus();
       return false;
     }
-    if (workspace && (name.length > 160 || description.length > 2000 || (!editedOffering && offerings.length >= 100))) {
-      get("[data-offering-media-status]").textContent = "Workspace catalogs support 100 offerings, names up to 160 characters, and descriptions up to 2,000 characters.";
-      get("[data-offering-media-status]").hidden = false;
-      return false;
-    }
-    let photo = editedOffering?.photo ?? null;
-    if (workspace) {
-      const firstPhoto = offeringFiles.find(entry => entry.kind === "photo");
-      root.inert = true;
-      try {
-        photo = firstPhoto ? firstPhoto.savedPhoto ?? await encodeWorkspacePhoto(firstPhoto.file) : null;
-      } catch {
-        const status = get("[data-offering-media-status]");
-        status.textContent = "Choose a PNG, JPEG, or WebP photo under 10 MB to save it to the workspace.";
-        status.hidden = false;
-        return false;
-      } finally {
-        root.inert = false;
-      }
-    }
-    const offering = {
-      id: editedOffering?.id ?? crypto.randomUUID(),
-      photo,
-      kind: offeringKind, name, description, files: offeringFiles
-    };
+    const offering = { kind: offeringKind, name, description, files: offeringFiles };
     if (editedOffering) offerings[offerings.indexOf(editedOffering)] = offering;
     else offerings.push(offering);
     offeringSearch.value = "";
     closeOfferingEditor();
     return true;
-  }
-
-  async function encodeWorkspacePhoto(file) {
-    if (!["image/png", "image/jpeg", "image/webp"].includes(file.type) || file.size > 10 * 1024 * 1024) throw new Error();
-    const image = await createImageBitmap(file);
-    try {
-      const ratio = Math.min(1, 480 / Math.max(image.width, image.height));
-      const canvas = document.createElement("canvas");
-      canvas.width = Math.max(1, Math.round(image.width * ratio));
-      canvas.height = Math.max(1, Math.round(image.height * ratio));
-      canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
-      const photo = canvas.toDataURL("image/webp", .75);
-      if (!photo.startsWith("data:image/webp;base64,") || photo.length > 170000) throw new Error();
-      return photo;
-    } finally {
-      image.close();
-    }
   }
 
   addOfferingButtons.forEach(button => {
@@ -1762,11 +1704,7 @@
   get("[data-commit-offering-import]").addEventListener("click", () => {
     const rows = importResult?.rows;
     if (!rows?.length || rows.some(row => row.error || !canAddOffering(row.kind))) return;
-    if (workspace && (offerings.length + rows.length > 100 || rows.some(row => row.name.length > 160 || row.description.length > 2000))) {
-      get("[data-offering-import-status]").textContent = "Workspace catalogs support 100 offerings, names up to 160 characters, and descriptions up to 2,000 characters.";
-      return;
-    }
-    offerings.push(...rows.map(({ kind, name, description }) => ({ id: crypto.randomUUID(), kind, name, description, files: [] })));
+    offerings.push(...rows.map(({ kind, name, description }) => ({ kind, name, description, files: [] })));
     offeringCsv.value = "";
     offeringSearch.value = "";
     importResult = { imported: rows.length };
@@ -2108,7 +2046,7 @@
 
   enableFileDrop(logoDrop, companyLogo, logoStatus, "Choose one image for your logo.");
 
-  companyLogo.addEventListener("change", async () => {
+  companyLogo.addEventListener("change", () => {
     if (logoUrl) URL.revokeObjectURL(logoUrl);
     const file = companyLogo.files[0];
     logoUrl = file ? URL.createObjectURL(file) : "";
@@ -2119,20 +2057,7 @@
     showLogoPreview(false);
     if (file) logoPreview.src = logoUrl;
     else logoPreview.removeAttribute("src");
-    if (workspace && file && !restoringWorkspaceLogo) await persistWorkspaceLogo(file);
   });
-
-  async function persistWorkspaceLogo(file) {
-    root.inert = true;
-    try {
-      await workspace.saveLogo(file);
-      logoStatus.textContent = "Logo saved to your workspace.";
-    } catch (error) {
-      logoStatus.textContent = error.message || "Could not save the logo to your workspace.";
-    } finally {
-      root.inert = false;
-    }
-  }
   logoPreview.addEventListener("load", () => showLogoPreview(true));
   logoPreview.addEventListener("error", () => setFileDropStatus(logoStatus, "Could not read this logo. Try another image."));
 
@@ -2244,28 +2169,9 @@
     return companyDescription.reportValidity() && companyFoundedYear.reportValidity();
   }
 
-  get("[data-assistant]").addEventListener("submit", async event => {
+  get("[data-assistant]").addEventListener("submit", event => {
     event.preventDefault();
     const answers = new FormData(event.currentTarget);
-    if (workspace) {
-      const form = event.currentTarget;
-      const message = form.elements.message;
-      const reply = form.querySelector("[data-workspace-assistant-reply]");
-      root.inert = true;
-      try {
-        const result = await workspace.chat(answers.get("message"), assistantReply);
-        assistantReply = result.reply;
-        reply.textContent = assistantReply;
-        applyWorkspaceDraft(result.draft);
-        message.value = "";
-      } catch (error) {
-        reply.textContent = error.message;
-      } finally {
-        root.inert = false;
-        message.focus();
-      }
-      return;
-    }
     field("name").value = answers.get("business");
     field("description").value = answers.get("message");
     setupEntry = "assistant";
@@ -2405,14 +2311,13 @@
     show("start");
   });
 
-  root.addEventListener("click", async event => {
+  root.addEventListener("click", event => {
     const button = event.target.closest("button");
     if (!button) return;
     const { go, plan: chosen, billing: interval, next, edit, locale: nextLocale } = button.dataset;
     if (nextLocale) {
       locale = nextLocale;
       applyLocale();
-      workspace?.schedule();
       window.openai?.setWidgetState?.({ privateContent: { locale } })?.catch(() => {});
     } else if (interval) {
       billing = interval;
@@ -2436,10 +2341,6 @@
       returnToReview = true;
       show(edit);
     } else if (button.dataset.channelToggle) {
-      if (workspace) {
-        if (await workspace.flush()) location.assign("/workspace/channels/");
-        return;
-      }
       const connection = channelConnections[button.dataset.channelToggle];
       connection.connected = !connection.connected;
       renderChannelConnections();
@@ -2461,21 +2362,12 @@
         reportCompanyValidity();
         return;
       }
-      if (workspace) {
-        button.disabled = true;
-        try {
-          if (await workspace.flush({complete: true})) location.assign("/workspace/");
-        } finally {
-          button.disabled = false;
-        }
-        return;
-      }
       finished = true;
       show("workspace");
     }
   });
   // Development-only reset. Reloading starts a new in-memory onboarding session.
-  if (!workspace && ["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname)) {
+  if (["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname)) {
     const trigger = get("[data-preview-reset]");
     const dialog = get("[data-preview-reset-dialog]");
     trigger.hidden = false;
@@ -2512,204 +2404,6 @@
       applyLocale();
     }
   });
-  const workspaceFieldNames = ["industry", "industry-other", "market-geography", "mission",
-    "founded-year", "employee-count", "audience", "audience-other", "goal", "goal-other"];
-
   applyLocale();
-  const catalogReady = workspace ? setupWorkspaceDesign() : restoreCatalog();
-
-  function applyWorkspaceDraft(draft) {
-    sectionStates = {
-      skipped: [...draft.skipped],
-      not_applicable: [...draft.not_applicable]
-    };
-    const fields = { ...draft.layout?.fields, name: draft.name, description: draft.description,
-      address: draft.address, "service-area": draft.service_area };
-    Object.entries(fields).forEach(([key, answer]) => {
-      const input = field(key);
-      if (input) {
-        input.value = answer ?? "";
-        if (["industry", "audience", "goal"].includes(key)) input.dispatchEvent(new Event("change"));
-      }
-    });
-    serviceModels.forEach(control => {
-      control.checked = draft.location_modes.includes(control.value.replaceAll("-", "_"));
-    });
-    const type = draft.business_types.includes("product")
-      ? draft.business_types.includes("service") ? "Products and services" : "Products"
-      : draft.business_types.includes("service") ? "Services" : "";
-    all("[data-offering-types] input").forEach(control => { control.checked = control.value === type; });
-    const existing = new Map(offerings.map(offering => [offering.id, offering]));
-    offerings.splice(0, offerings.length, ...draft.offerings.map(offering => ({
-      ...offering,
-      description: offering.description ?? "",
-      files: existing.get(offering.id)?.files ?? workspaceOfferingPhoto(offering.photo)
-    })));
-    if (draft.layout) {
-      for (const { scales } of assessments) for (const scale of scales) {
-        if (Object.hasOwn(draft.layout.scores, scale.id)) {
-          scale.value = draft.layout.scores[scale.id];
-          scale.dataset.assessed = "true";
-        }
-      }
-      companyFonts.forEach(input => {
-        if (Object.hasOwn(draft.layout.fonts, input.dataset.companyFont)) input.value = draft.layout.fonts[input.dataset.companyFont];
-      });
-      companyColors.forEach(input => {
-        const color = draft.layout.palette[input.dataset.companyColor];
-        if (color) {
-          input.value = color;
-          input.dispatchEvent(new Event("input"));
-        }
-      });
-      channelWebsite.setSaved(draft.layout.website);
-      restoreMediaChoices("content-pillars", draft.layout.content_pillars);
-      restoreMediaChoices("production-preferences", draft.layout.production_preferences);
-    } else if (draft.formality != null) {
-      const scale = get("#personality-formality");
-      scale.value = Math.round(draft.formality * 2.5);
-      scale.dataset.assessed = "true";
-    }
-    renderServiceDetails();
-    renderEmployeeCount();
-    renderCompanyFonts();
-    assessments.forEach(renderAssessment);
-    renderOfferings();
-    renderReview();
-  }
-
-  function workspaceOfferingPhoto(photo) {
-    const match = photo?.match(/^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/=]+)$/);
-    if (!match) return [];
-    const [, type, data] = match;
-    const bytes = Uint8Array.from(atob(data), character => character.charCodeAt(0));
-    const file = new File([bytes], "offering-photo." + type.split("/")[1], { type });
-    return [{ kind: "photo", file, savedPhoto: photo }];
-  }
-
-  function captureMediaChoices(name) {
-    const group = get(`[data-media-choices="${name}"]`);
-    return [...group.querySelectorAll("input[type=checkbox]:checked")].map(input => input.value === "other"
-      ? "other:" + group.querySelector("[data-media-other] input").value.trim()
-      : input.value);
-  }
-
-  function restoreMediaChoices(name, choices) {
-    const group = get(`[data-media-choices="${name}"]`);
-    const custom = choices.find(choice => choice.startsWith("other:"));
-    for (const input of group.querySelectorAll("input[type=checkbox]")) {
-      input.checked = input.value === "other" ? Boolean(custom) : choices.includes(input.value);
-    }
-    group.querySelector("[data-media-other]").hidden = !custom;
-    group.querySelector("[data-media-other] input").value = custom?.slice(6) ?? "";
-  }
-
-  function captureWorkspaceDraft(previous, options = {}) {
-    const type = selectedOfferingType();
-    const types = [type !== "Services" && type ? "product" : null,
-      type !== "Products" && type ? "service" : null, previous.business_types.includes("other") ? "other" : null].filter(Boolean);
-    const palette = Object.fromEntries(companyColors.filter(input => editedColors.has(input) ||
-      previous.layout?.palette[input.dataset.companyColor]).map(input => [input.dataset.companyColor, input.value]));
-    return {
-      ...previous,
-      mode: options.chat ? "chat" : previous.mode ?? "guided",
-      language: locale,
-      step: options.complete ? 4 : Math.min(steps.indexOf(workspaceStep), 3),
-      complete: options.complete || previous.complete,
-      name: value("name"), description: value("description"),
-      address: value("address"), service_area: value("service-area"),
-      business_types: types,
-      location_modes: serviceModels.filter(control => control.checked).map(control => control.value.replaceAll("-", "_")),
-      ...sectionStates,
-      offerings: offerings.map(({id, kind, name, description, photo}) => ({id, kind, name, description, photo})),
-      layout: {
-        step: workspaceStep,
-        fields: Object.fromEntries(workspaceFieldNames.map(key => [key, value(key)])),
-        scores: Object.fromEntries(assessments.flatMap(({scales}) => scales.filter(scale => scale.dataset.assessed)
-          .map(scale => [scale.id, scale.valueAsNumber]))),
-        palette,
-        fonts: Object.fromEntries(companyFonts.map(input => [input.dataset.companyFont, input.value])),
-        website: channelWebsite.saved,
-        content_pillars: captureMediaChoices("content-pillars"),
-        production_preferences: captureMediaChoices("production-preferences")
-      }
-    };
-  }
-
-  function setupWorkspaceDesign() {
-    const draft = workspace.initialDraft;
-    workspace.bind(captureWorkspaceDraft);
-    locale = draft.language;
-    if (workspace.initialLogo) {
-      const files = new DataTransfer();
-      files.items.add(workspace.initialLogo);
-      companyLogo.files = files.files;
-      restoringWorkspaceLogo = true;
-      try {
-        companyLogo.dispatchEvent(new Event("change"));
-      } finally {
-        restoringWorkspaceLogo = false;
-      }
-    }
-    applyWorkspaceDraft(draft);
-    applyLocale();
-    get(".demo-notice").textContent = "Draft answers and the first photo per offering are saved to your workspace. Other media attachments are available only in this tab.";
-    get(".route").hidden = true;
-    const assistant = get('[data-go="assistant"]');
-    assistant.disabled = false;
-    assistant.removeAttribute("aria-disabled");
-    const form = get("[data-assistant]");
-    form.elements.business.removeAttribute("required");
-    form.elements.business.closest("label").hidden = true;
-    form.elements.message.maxLength = 1000;
-    const reply = document.createElement("p");
-    reply.dataset.workspaceAssistantReply = "";
-    reply.setAttribute("role", "status");
-    form.prepend(reply);
-    const save = document.createElement("button");
-    save.type = "button";
-    save.textContent = "Save progress";
-    save.addEventListener("click", () => workspace.flush());
-    get(".steps").after(save);
-    [
-      { anchor: get('[data-step="brand"] .actions'), section: "brand", next: "products" },
-      { anchor: get('[data-step="products"] .actions'), section: "offerings", next: "marketing" },
-      { anchor: get("#company-locations-title").closest(".panel"), section: "locations" }
-    ].forEach(({ anchor, section, next }) => {
-      const controls = document.createElement("div");
-      controls.className = "actions";
-      for (const [label, state] of [["Skip for now", "skipped"], ["Not applicable", "not_applicable"]]) {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.textContent = translated(label);
-        button.addEventListener("click", () => {
-          for (const key of ["skipped", "not_applicable"]) {
-            sectionStates[key] = sectionStates[key].filter(item => item !== section);
-          }
-          sectionStates[state].push(section);
-          if (next) show(next);
-          workspace.schedule();
-        });
-        controls.append(button);
-      }
-      if (next) anchor.before(controls);
-      else anchor.append(controls);
-    });
-    root.addEventListener("input", event => {
-      if (event.target.closest('[data-step="brand"]')) clearWorkspaceSection("brand");
-      if (event.target.closest("#company-locations-title") || event.target.closest('[aria-labelledby="company-locations-title"]')) {
-        clearWorkspaceSection("locations");
-      }
-      workspace.schedule();
-    });
-    root.addEventListener("change", () => workspace.schedule());
-    if (draft.complete) location.replace("/workspace/");
-    else if (draft.mode) show(draft.layout?.step ?? ["company", "brand", "products", "company", "review"][draft.step]);
-    else show("start");
-  }
-
-  function clearWorkspaceSection(section) {
-    sectionStates.skipped = sectionStates.skipped.filter(item => item !== section);
-    sectionStates.not_applicable = sectionStates.not_applicable.filter(item => item !== section);
-  }
+  const catalogReady = restoreCatalog();
 })();

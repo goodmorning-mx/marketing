@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title data-title-en="Data deletion — GoodMarketing" data-title-es="Eliminación de datos — GoodMarketing">Data deletion — GoodMarketing</title>
+  <link rel="stylesheet" href="/account.css">
+  <script src="/language.js" defer></script>
+  <script src="/data-deletion/request.js" defer></script>
+</head>
+<body>
+<main class="account-page">
+  <a class="brand" href="/">gm <strong>GoodMarketing</strong></a>
+  <div class="language-switch" role="group" aria-label="Language"><button data-language="en" type="button">EN</button><button data-language="es" type="button">ES</button></div>
+  <section class="account-card">
+    <h1 data-i18n data-en="Request data deletion" data-es="Solicitar la eliminación de datos">Request data deletion</h1>
+    <p data-i18n data-en="Sign in as the workspace owner, choose which data to remove, and confirm your password. A reviewer checks the request before deleting the data." data-es="Inicia sesión como propietario del espacio, elige los datos que deseas eliminar y confirma tu contraseña. Una persona revisará la solicitud antes de eliminar los datos.">Sign in as the workspace owner, choose which data to remove, and confirm your password. A reviewer checks the request before deleting the data.</p>
+    <p><a href="/login/?next=%2Fdata-deletion%2F" data-i18n data-en="Sign in to your workspace" data-es="Inicia sesión en tu espacio de trabajo">Sign in to your workspace</a></p>
+    <p data-i18n data-en="Deleting data in GoodMarketing leaves existing posts on Facebook and Instagram. Remove those posts directly on the social platform if needed." data-es="Al eliminar datos de GoodMarketing, las publicaciones existentes permanecen en Facebook e Instagram. Si es necesario, elimínalas directamente en la plataforma social.">Deleting data in GoodMarketing leaves existing posts on Facebook and Instagram. Remove those posts directly on the social platform if needed.</p>
+    <form id="deletion-request" method="post">
+      <label><span data-i18n data-en="Data to remove" data-es="Datos que se eliminarán">Data to remove</span>
+        <select name="scope" required>
+          <option value="" data-i18n data-en="Choose data" data-es="Elige los datos">Choose data</option>
+          <option value="account" data-i18n data-en="My account and owned workspace" data-es="Mi cuenta y mi espacio de trabajo">My account and owned workspace</option>
+          <option value="facebook" data-i18n data-en="Facebook connection and activity stored here" data-es="Conexión y actividad de Facebook guardadas aquí">Facebook connection and activity stored here</option>
+          <option value="instagram" data-i18n data-en="Instagram connection and activity stored here" data-es="Conexión y actividad de Instagram guardadas aquí">Instagram connection and activity stored here</option>
+        </select>
+      </label>
+      <label><span data-i18n data-en="Current GoodMarketing password" data-es="Contraseña actual de GoodMarketing">Current GoodMarketing password</span><input type="password" name="password" autocomplete="current-password" required minlength="8" maxlength="256"></label>
+      <button class="primary" type="submit" data-i18n data-en="Submit deletion request" data-es="Enviar solicitud de eliminación">Submit deletion request</button>
+      <div role="status" aria-live="polite"></div>
+      <label id="deletion-receipt" hidden><span data-i18n data-en="Save this private receipt to check your request later" data-es="Guarda este comprobante privado para consultar tu solicitud">Save this private receipt to check your request later</span><input readonly></label>
+    </form>
+    <hr>
+    <h2 data-i18n data-en="Check an existing request" data-es="Consultar una solicitud existente">Check an existing request</h2>
+    <form id="deletion-status" method="post">
+      <label><span data-i18n data-en="Private receipt" data-es="Comprobante privado">Private receipt</span><input name="receipt" type="password" required autocomplete="off" minlength="43" maxlength="43"></label>
+      <button class="primary" type="submit" data-i18n data-en="Check request status" data-es="Consultar estado">Check request status</button>
+      <div role="status" aria-live="polite"></div>
+    </form>
+  </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "entityType": "Company",
+  "version": 1,
+  "status": "Draft",
+  "nameField": "commercialName",
+  "suggestedBrandNameFrom": "commercialName",
+  "legalNameInference": false,
+  "coreFields": [
+    { "key": "commercialName", "draftKey": "companyName" },
+    { "key": "description", "draftKey": "description" },
+    { "key": "companyType", "draftKey": "companyType", "values": ["products", "services", "both"] },
+    { "key": "primaryCustomer", "draftKey": "customer" }
+  ],
+  "confirmation": "Local preview only"
+}

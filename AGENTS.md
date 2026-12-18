@@ -1,3 +1,9 @@
+## Web UI/UX
+
+Read [UI/UX Project Rules](UI-UX-PROJECT.md) and [UI/UX Rules](UI-UX-DESIGN.md) for UI/UX work. The project rules take precedence. Read [UI/UX Reference](UI-UX-REFERENCE.md) only when picking a library, building cards, or implementing a named glass effect.
+
+For onboarding design handoffs, follow the active working-copy and preview instructions in the project rules.
+
 ## Retries and delegated work
 
 For GoodMarketing work, keep one accountable owner per outcome. Apply the scope, routing and evidence rules in [the engineering handoff guide](docs/sol-luna-handoffs.md) at every level, including subagent assignments. A finding enters the existing ledger as a candidate. Implement it only when it falls within a user-approved outcome. Every changed behavior and file must support that outcome.

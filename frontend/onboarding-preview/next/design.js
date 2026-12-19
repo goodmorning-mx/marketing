@@ -916,6 +916,11 @@
     previewNext.hidden = !developmentPreview || ["workspace", "resume", "importing"].includes(currentPage);
     previewNext.textContent = ui("Next (dev) →", "Siguiente (dev) →");
     previewNext.setAttribute("aria-label", ui("Next screen without validation (development only)", "Siguiente pantalla sin validación (solo desarrollo)"));
+    const previewBack = get("[data-preview-back]");
+    previewBack.hidden = !developmentPreview || ["resume", "importing"].includes(currentPage);
+    previewBack.disabled = !previewBackDestination();
+    previewBack.textContent = ui("← Back (dev)", "← Atrás (dev)");
+    previewBack.setAttribute("aria-label", ui("Previous screen (development only)", "Pantalla anterior (solo desarrollo)"));
     get("#preview-registration [data-go=plans]").hidden = !registrationComplete && !selectedPlan;
     get("[data-resume-heading]").textContent = ui("Progress saved", "Progreso guardado");
     get("[data-resume-description]").textContent = ui("Your company setup is ready to resume on this browser.", "La configuración de tu empresa está lista para continuar en este navegador.");
@@ -1040,7 +1045,30 @@
     }
   }
 
+  function previewBackDestination() {
+    if (returnToReview && manualSteps.includes(currentPage)) return "review";
+    if (currentPage === "review") return setupPath === "import" ? "social" : "media";
+    if (currentPage === "workspace") return "review";
+    if (currentPage === "start") return plan === "starter" ? "plans" : "payment";
+    if (currentPage === "plans") return "account";
+    if (currentPage === "payment") return "plans";
+    if (currentPage === "social" || currentPage === "assistant") return "start";
+    if (currentPage === "company") return setupEntry;
+    const manualIndex = manualSteps.indexOf(currentPage);
+    return manualIndex > 0 ? manualSteps[manualIndex - 1] : null;
+  }
+
+  function previewBackScreen() {
+    if (!developmentPreview) return;
+    const destination = previewBackDestination();
+    if (!destination) return;
+    if (currentPage === "workspace") finished = false;
+    returnToReview = false;
+    show(destination);
+  }
+
   get("[data-preview-next]").addEventListener("click", previewNextScreen);
+  get("[data-preview-back]").addEventListener("click", previewBackScreen);
 
   function importBrandDetails() {
     if (!importWebsite.reportValidity()) return;

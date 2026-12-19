@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>GoodMarketing onboarding preview</title>
-  <link rel="stylesheet" href="/onboarding-preview/next/design.css?v=20261219">
-  <script src="/onboarding-preview/next/design.js?v=20261219" defer></script>
+  <link rel="stylesheet" href="/onboarding-preview/next/design.css?v=2026121902">
+  <script src="/onboarding-preview/next/design.js?v=2026121902" defer></script>
 </head>
 <body style="margin: 0; background: #000">
 <section id="gm-proto" class="company-spacing-test" data-theme="dark" aria-label="GoodMarketing onboarding">
@@ -45,7 +45,10 @@
 </nav>
 <nav class="approved-dock" data-approved-dock aria-label="Current phase steps" hidden><div class="dock-desktop" data-dock-desktop></div><div class="dock-mobile" data-dock-mobile></div></nav>
 <p class="onboarding-status" role="status" data-onboarding-status></p>
-<button type="button" class="preview-next-trigger" data-preview-next hidden>Next (dev) →</button>
+<div class="preview-navigation">
+  <button type="button" class="preview-next-trigger" data-preview-back hidden>← Back (dev)</button>
+  <button type="button" class="preview-next-trigger" data-preview-next hidden>Next (dev) →</button>
+</div>
 <main class="body">
     <section id="account-type" class="screen account-type" data-screen="plans" aria-labelledby="account-type-title">
       <div class="account-type-intro">

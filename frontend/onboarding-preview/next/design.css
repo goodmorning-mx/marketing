@@ -2672,12 +2672,16 @@
   #gm-proto[data-theme] :is(#account-registration,#payment-details) .registration-actions .entry-back {flex:0 0 auto;}
 }
 
-/* Local design review utility, intentionally separate from customer actions. */
-#gm-proto[data-theme] .preview-next-trigger {
+/* Development preview navigation. */
+#gm-proto[data-theme] .preview-navigation {
   position:fixed;
   z-index:40;
   right:16px;
   bottom:max(16px,env(safe-area-inset-bottom));
+  display:flex;
+  gap:8px;
+}
+#gm-proto[data-theme] .preview-next-trigger {
   min-height:44px;
   padding:10px 12px;
   border:1px solid var(--dock-edge);
@@ -2691,9 +2695,9 @@
   font-size:12px;
   font-weight:600;
 }
-#gm-proto[data-theme]:has(.preview-next-trigger:not([hidden])) {padding-bottom:72px;}
+#gm-proto[data-theme]:has(.preview-navigation button:not([hidden])) {padding-bottom:72px;}
 @media(max-width:630px) {
-  #gm-proto[data-theme] .preview-next-trigger {right:12px;bottom:max(12px,env(safe-area-inset-bottom));}
+  #gm-proto[data-theme] .preview-navigation {right:12px;bottom:max(12px,env(safe-area-inset-bottom));}
 }
 
 /* Payment uses the same form composition and control hierarchy as Registration. */

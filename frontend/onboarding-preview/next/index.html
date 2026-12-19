@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>GoodMarketing onboarding preview</title>
-  <link rel="stylesheet" href="/onboarding-preview/next/design.css">
-  <script src="/onboarding-preview/next/design.js" defer></script>
+  <link rel="stylesheet" href="/onboarding-preview/next/design.css?v=20261219">
+  <script src="/onboarding-preview/next/design.js?v=20261219" defer></script>
 </head>
 <body style="margin: 0; background: #000">
-<section id="gm-proto" aria-label="GoodMarketing onboarding">
+<section id="gm-proto" class="company-spacing-test" data-theme="dark" aria-label="GoodMarketing onboarding">
 <header class="topbar public-site-header" data-site-header>
   <a class="brand" href="/" target="_blank" rel="noopener" aria-label="GoodMarketing home">
       <img class="brand-logo" data-brand-mark width="44" height="44" alt="">
@@ -17,6 +17,7 @@
         <span class="brand-byline">a GoodMorning.MX product</span>
       </span>
     </a>
+    <div class="onboarding-phases" role="group" aria-label="Onboarding progress" data-phases></div>
     <div class="nav-right">
       <nav aria-label="Main navigation">
         <a href="/learn-more/" target="_blank" rel="noopener">Learn More</a>
@@ -28,6 +29,8 @@
         <button type="button" lang="en" data-locale="en" aria-pressed="true" aria-label="English">EN</button>
         <button type="button" lang="es" data-locale="es" aria-pressed="false" aria-label="Español">ES</button>
       </div>
+      <button type="button" data-appearance aria-label="Light mode">☀</button>
+      <button type="button" data-save-exit>Save &amp; exit</button>
     </div>
 </header>
 <p class="demo-notice"><span>Development preview. Registration and payment are simulated. Use sample information.</span>
@@ -40,6 +43,9 @@
   <button type="button" data-go="start">Company Setup</button>
   <button type="button" data-go="review">Review</button>
 </nav>
+<nav class="approved-dock" data-approved-dock aria-label="Current phase steps" hidden><div class="dock-desktop" data-dock-desktop></div><div class="dock-mobile" data-dock-mobile></div></nav>
+<p class="onboarding-status" role="status" data-onboarding-status></p>
+<button type="button" class="preview-next-trigger" data-preview-next hidden>Next (dev) →</button>
 <main class="body">
     <section id="account-type" class="screen account-type" data-screen="plans" aria-labelledby="account-type-title">
       <div class="account-type-intro">
@@ -154,41 +160,57 @@
       </details>
     </section>
     <section id="account-registration" class="screen entry-screen" data-screen="account" aria-labelledby="account-registration-title" hidden>
-      <form id="preview-registration" class="entry-card" autocomplete="off">
-        <header class="entry-heading">
-          <img data-entry-logo alt="GoodMarketing" width="96" height="96">
+      <form id="preview-registration" class="registration-form" autocomplete="off">
+        <header class="registration-heading">
+          <img data-entry-logo alt="GoodMarketing" width="96" height="96" hidden>
           <h1 id="account-registration-title" tabindex="-1">Account Registration</h1>
+          <p class="entry-note">Create your GoodMarketing account to continue.</p>
         </header>
-        <p class="entry-note">Create your GoodMarketing account to continue.</p>
-        <label class="entry-field"><span>Email</span><input type="email" placeholder="owner@example.com" required></label>
-        <label class="entry-field"><span>Password</span><input id="preview-password" type="password" placeholder="••••••••" autocomplete="new-password" aria-describedby="preview-password-rules" required><small id="preview-password-rules">Use at least one uppercase letter, lowercase letter, number, and special character.</small></label>
-        <label class="entry-field"><span>Retype password</span><input id="preview-password-confirmation" type="password" placeholder="••••••••" autocomplete="new-password" required></label>
-        <label class="entry-consent">
-          <input type="checkbox" required>
-          <span>I agree to the Terms of Service and Privacy Policy.</span>
-        </label>
-        <button class="entry-action" type="submit">Register</button>
-        <button class="entry-back" type="button" data-go="plans">Back to plans</button>
+        <div class="entry-card registration-card">
+          <label class="entry-field"><span>Email</span><input id="preview-email" type="email" placeholder="owner@example.com" aria-describedby="preview-email-error" required><small class="registration-error" id="preview-email-error" hidden></small></label>
+          <div class="registration-passwords">
+            <label class="entry-field"><span>Password</span><input id="preview-password" type="password" placeholder="••••••••" autocomplete="new-password" aria-describedby="preview-password-rules preview-password-error" required><small class="registration-error" id="preview-password-error" hidden></small></label>
+            <small id="preview-password-rules">Use at least one uppercase letter, lowercase letter, number, and special character.</small>
+            <label class="entry-field"><span>Retype password</span><input id="preview-password-confirmation" type="password" placeholder="••••••••" autocomplete="new-password" aria-describedby="preview-password-confirmation-error" required><small class="registration-error" id="preview-password-confirmation-error" hidden></small></label>
+          </div>
+          <div class="registration-consent">
+            <label class="entry-consent">
+              <input id="preview-consent" type="checkbox" aria-describedby="preview-consent-error" required>
+              <span>I agree to the Terms of Service and Privacy Policy.</span>
+            </label>
+            <small class="registration-error" id="preview-consent-error" hidden></small>
+          </div>
+        </div>
+        <div class="registration-actions">
+          <button class="entry-back" type="button" data-go="plans">Back to plans</button>
+          <button class="entry-action" type="submit">Register</button>
+        </div>
       </form>
     </section>
     <section id="payment-details" class="screen entry-screen" data-screen="payment" aria-labelledby="payment-details-title" hidden>
-      <form id="preview-payment" class="entry-card" autocomplete="off">
-        <header class="entry-heading">
-          <img data-entry-logo alt="GoodMarketing" width="96" height="96">
+      <form id="preview-payment" class="registration-form" autocomplete="off">
+        <header class="registration-heading">
+          <img data-entry-logo alt="GoodMarketing" width="96" height="96" hidden>
           <h1 id="payment-details-title" tabindex="-1">Payment Details</h1>
+          <p class="entry-note">Add a payment method for your selected plan. Review your billing details before confirming.</p>
         </header>
-        <p id="payment-summary" class="entry-summary"></p>
-        <p class="entry-note">Add a payment method for your selected plan. Review your billing details before confirming.</p>
-        <label class="entry-field"><span>Full name</span><input type="text" data-payment-field="holder" placeholder="María Rivera" required></label>
-        <label class="entry-field"><span>Credit card number</span><input type="text" data-payment-field="number" inputmode="numeric" placeholder="4242 4242 4242 4242" required></label>
-        <div class="entry-fields-pair">
-          <label class="entry-field"><span>Expiration date</span><input type="text" data-payment-field="expiry" inputmode="numeric" placeholder="12/30" required></label>
-          <label class="entry-field"><span>CVV</span><input type="password" data-payment-field="cvv" inputmode="numeric" placeholder="123" required></label>
+        <div class="entry-card registration-card">
+          <p id="payment-summary" class="entry-summary"></p>
+          <label class="entry-field"><span>Full name</span><input type="text" data-payment-field="holder" placeholder="María Rivera" required></label>
+          <label class="entry-field"><span>Credit card number</span><input type="text" data-payment-field="number" inputmode="numeric" placeholder="4242 4242 4242 4242" required></label>
+          <div class="entry-fields-pair">
+            <label class="entry-field"><span>Expiration date</span><input type="text" data-payment-field="expiry" inputmode="numeric" placeholder="12/30" required></label>
+            <label class="entry-field"><span>CVV</span><input type="password" data-payment-field="cvv" inputmode="numeric" placeholder="123" required></label>
+          </div>
+          <label class="entry-field"><span>ZIP or postal code</span><input type="text" data-payment-field="postal" placeholder="90210" required></label>
+          <div class="registration-consent">
+            <label class="entry-consent"><input type="checkbox" required><span>I authorize recurring charges for my selected plan.</span></label>
+          </div>
         </div>
-        <label class="entry-field"><span>ZIP or postal code</span><input type="text" data-payment-field="postal" placeholder="90210" required></label>
-        <label class="entry-consent"><input type="checkbox" required><span>I authorize recurring charges for my selected plan.</span></label>
-        <button class="entry-action" type="submit">Confirm payment</button>
-        <button class="entry-back" data-go="account" type="button">Back to account</button>
+        <div class="registration-actions">
+          <button class="entry-back" data-go="account" type="button">Back to account</button>
+          <button class="entry-action" type="submit">Confirm payment</button>
+        </div>
       </form>
     </section>
   <section class="screen" data-screen="start" hidden>
@@ -273,7 +295,8 @@
     </form>
   </section>
   <section class="screen" data-screen="setup" hidden>
-    <nav class="steps" aria-label="Company Setup sections">
+    <div class="setup-nav-band">
+    <nav class="steps setup-prism" data-retired-dock data-solid-backdrop aria-label="Company Setup sections">
       <button type="button" data-go="company">Company</button>
       <button type="button" data-go="brand">Brand Identity</button>
       <button type="button" data-go="products">Products &amp; Services</button>
@@ -282,24 +305,34 @@
       <button type="button" data-go="media">Media &amp; Content</button>
       <button type="button" data-go="review">Review</button>
     </nav>
+    </div>
     <section class="fields" data-step="company">
-      <section class="panel" aria-labelledby="company-basics-title">
-        <div class="intro"><h2 id="company-basics-title">Company basics</h2><p class="sub">Tell us what you do and who you serve.</p></div>
-        <div class="pair company-name-logo">
-          <label class="company-name">Business name<input data-field="name" placeholder="e.g. Mar Studio"></label>
+      <div class="intro"><h2 id="company-basics-title">Company basics</h2><p class="sub">Tell us what you do and who you serve.</p></div>
+      <section class="panel company-basics" aria-labelledby="company-basics-title">
+        <div class="company-basics-grid">
+          <div class="fields">
+            <label>Business name<input data-field="name" autocomplete="organization" placeholder="e.g. Mar Studio"></label>
+            <div>
+              <label>
+                <span>What does your business do? <small aria-hidden="true">Required</small></span>
+                <textarea data-field="description" rows="3" required></textarea>
+              </label>
+              <p class="company-description-error" id="company-description-error" hidden>Describe what your business does.</p>
+            </div>
+          </div>
           <div class="company-logo-upload">
             <label>
-              <span>Logo <small>Optional</small></span>
+              <span>Logo <small id="company-logo-optional">Optional</small></span>
               <span class="file-drop" data-company-logo-drop>
-                <input type="file" data-file="logo" accept="image/*" aria-label="Company logo" aria-describedby="company-logo-hint">
-                <span id="company-logo-hint" data-logo-hint>Drop logo here <small>or browse</small></span>
+                <input type="file" data-file="logo" accept="image/*" aria-label="Company logo" aria-describedby="company-logo-optional company-logo-hint company-logo-status">
+                <span id="company-logo-hint" data-logo-hint>Browse for a logo <small>or drop an image here</small></span>
                 <img class="file-drop-preview" data-company-logo-preview alt="Uploaded logo" hidden>
                 <small id="company-logo-replace" hidden>Replace logo</small>
               </span>
             </label>
-            <p class="sub" data-file-drop-status role="status"></p>
+            <p class="sub" id="company-logo-status" data-file-drop-status role="status"></p>
+            <button type="button" data-company-logo-remove hidden>Remove logo</button>
           </div>
-          <label class="company-description">What does your business do?<textarea data-field="description" rows="2" required></textarea></label>
         </div>
       </section>
       <section class="panel" aria-labelledby="company-locations-title">
@@ -324,7 +357,9 @@
             </select>
           </label>
           <label>Industry<select data-field="industry"><option value="">Choose an industry</option><option>Retail &amp; e-commerce</option><option>Food &amp; hospitality</option><option>Professional services</option><option>Technology</option><option>Health &amp; wellness</option><option>Education</option><option>Real estate</option><option>Manufacturing</option><option>Creative &amp; media</option><option>Nonprofit</option><option>Other</option></select></label>
+          <label>Sub-industry<select data-field="sub-industry" disabled><option value="">Choose an industry first</option></select></label>
           <label data-other-industry hidden>Specify your industry<input data-field="industry-other"></label>
+          <label data-other-sub-industry hidden>Specify your sub-industry<input data-field="sub-industry-other"></label>
         </div>
       </section>
       <section class="panel" aria-labelledby="company-details-title">
@@ -334,12 +369,36 @@
         <div class="fields">
           <label><span>Mission statement <small>Optional</small></span><textarea data-field="mission" rows="2"></textarea></label>
           <label><span>Year founded <small>Optional</small></span><input type="number" inputmode="numeric" min="1" step="1" data-field="founded-year"></label>
-          <div>
-            <div class="personality-scale-heading">
-              <label for="company-employee-count">Number of employees <small>Optional</small></label>
-              <span class="sub" data-employee-count-display aria-hidden="true"></span>
+          <div class="company-headcount">
+            <div class="headcount-selection">
+              <label for="company-employee-count">Number of employees</label>
+              <div class="headcount-readout">
+                <span class="headcount-value" data-headcount-value></span>
+                <div class="headcount-tier-line">
+                  <span class="headcount-tier" data-headcount-tier></span>
+                  <span class="sub" data-headcount-description></span>
+                </div>
+              </div>
+              <p class="sub" data-headcount-subtitle hidden></p>
+              <div class="headcount-slider">
+                <input type="range" id="company-employee-count" data-field="employee-count" min="0" max="9" step="1" value="1">
+                <div class="headcount-stops" role="group" aria-label="Employee brackets" data-headcount-stops></div>
+              </div>
             </div>
-            <input type="range" id="company-employee-count" data-field="employee-count" min="0" max="7" step="1" value="0">
+            <div class="operational-profile" role="group" aria-labelledby="operational-profile-title" aria-describedby="operational-profile-help">
+              <h3 id="operational-profile-title">Operational Profile</h3>
+              <p class="sub" id="operational-profile-help">Pre-selected based on your team size—adjust anything that doesn't fit.</p>
+              <div class="operational-options">
+                <label><input type="checkbox" name="operational-profile" value="founder_led"><span>Founder-led</span></label>
+                <label><input type="checkbox" name="operational-profile" value="generalist_team"><span><span>Generalist team</span> <small>(everyone wears multiple hats)</small></span></label>
+                <label><input type="checkbox" name="operational-profile" value="functional_departments"><span><span>Functional departments</span> <small>(sales, ops, finance)</small></span></label>
+                <label><input type="checkbox" name="operational-profile" value="dedicated_hr"><span>Dedicated HR</span></label>
+                <label><input type="checkbox" name="operational-profile" value="multi_layer_management"><span>Multi-layer management</span></label>
+                <label><input type="checkbox" name="operational-profile" value="multi_site"><span>Multi-site or multinational</span></label>
+                <label><input type="checkbox" name="operational-profile" value="enterprise_governance"><span>Specialized divisions &amp; enterprise governance</span></label>
+              </div>
+              <button type="button" data-reset-profile hidden>Reset to tier defaults</button>
+            </div>
           </div>
         </div>
       </section>
@@ -349,7 +408,7 @@
       <div class="intro"><h2>Brand Identity</h2><p class="sub">Choose how your brand sounds and looks.</p></div>
       <div class="fields">
         <div class="brand-preview-examples">
-          <section class="brand-identity-sample" data-brand-identity-sample aria-labelledby="brand-identity-preview-title">
+          <section class="brand-identity-sample setup-preview-card" data-brand-identity-sample aria-labelledby="brand-identity-preview-title">
             <h3 id="brand-identity-preview-title">Live brand preview</h3>
             <p data-sample-name></p>
             <p data-sample-headline></p>
@@ -387,7 +446,7 @@
             </details>
           </section>
         </div>
-        <section class="personality" aria-labelledby="personality-title">
+        <section class="personality assessment-section" aria-labelledby="personality-title">
           <div class="personality-heading">
             <div><h3 id="personality-title">Brand personality</h3><p class="sub">Brand Bible · Verbal and visual identity</p></div>
             <span data-personality-count role="status"></span>
@@ -447,32 +506,35 @@
     <section class="panel" data-step="products" hidden>
       <div class="intro"><h2>Products &amp; Services</h2><p class="sub">Add the products and services your business offers.</p></div>
       <div class="fields" data-offering-controls>
-        <fieldset class="offering-types" data-offering-types>
-          <legend>What does your business offer?</legend>
-          <div class="offering-type-options">
-            <label><input type="radio" name="onboarding-offering-type" value="Products"><span>Products</span></label>
-            <label><input type="radio" name="onboarding-offering-type" value="Services"><span>Services</span></label>
-            <label><input type="radio" name="onboarding-offering-type" value="Products and services"><span>Products and services</span></label>
-          </div>
-        </fieldset>
-        <div class="offering-toolbar">
-          <h3 id="catalog-title">Your offerings</h3>
-          <div class="offering-row-actions">
-            <button type="button" data-add-offering="product" hidden>Add product</button>
-            <button type="button" data-add-offering="service" hidden>Add service</button>
-            <button type="button" data-open-offering-import aria-controls="offering-import" aria-expanded="false" hidden>Import CSV</button>
-          </div>
+        <div class="offering-type-card">
+          <fieldset class="offering-types" data-offering-types>
+            <legend>What does your business offer?</legend>
+            <div class="offering-type-options">
+              <label><input type="radio" name="onboarding-offering-type" value="Products"><span>Products</span></label>
+              <label><input type="radio" name="onboarding-offering-type" value="Services"><span>Services</span></label>
+              <label><input type="radio" name="onboarding-offering-type" value="Products and services"><span>Products and services</span></label>
+            </div>
+          </fieldset>
         </div>
-        <p class="sub" data-offering-storage role="status"></p>
-        <div class="offering-undo" data-offering-undo hidden>
-          <p class="sub" data-offering-removal role="status"></p>
-          <button type="button" data-undo-offering>Undo</button>
-        </div>
-        <p class="sub" data-offering-count role="status"></p>
-        <p class="sub" data-offering-inactive hidden>Offerings outside this selection are saved and will reappear if you switch back.</p>
-        <p class="sub" data-paused-offering-edits role="status" hidden>Unfinished edits are kept. Select the offering’s type and choose Resume edit.</p>
-        <label data-offering-search-label hidden>Search offerings<input type="search" data-offering-search></label>
-        <ul class="offering-list" data-offering-list aria-labelledby="catalog-title" hidden></ul>
+        <div class="offering-catalog-group">
+          <div class="offering-toolbar">
+            <h3 id="catalog-title">Your offerings</h3>
+            <div class="offering-row-actions">
+              <button type="button" data-add-offering="product" hidden>Add product</button>
+              <button type="button" data-add-offering="service" hidden>Add service</button>
+              <button type="button" data-open-offering-import aria-controls="offering-import" aria-expanded="false" hidden>Import CSV</button>
+            </div>
+          </div>
+          <p class="sub" data-offering-storage role="status"></p>
+          <div class="offering-undo" data-offering-undo hidden>
+            <p class="sub" data-offering-removal role="status"></p>
+            <button type="button" data-undo-offering>Undo</button>
+          </div>
+          <p class="sub" data-offering-count role="status"></p>
+          <p class="sub" data-offering-inactive hidden>Offerings outside this selection are saved and will reappear if you switch back.</p>
+          <p class="sub" data-paused-offering-edits role="status" hidden>Unfinished edits are kept. Select the offering’s type and choose Resume edit.</p>
+          <label data-offering-search-label hidden>Search offerings<input type="search" data-offering-search></label>
+          <ul class="offering-list" data-offering-list aria-labelledby="catalog-title" hidden></ul>
         <section id="offering-import" class="offering-editor fields" data-offering-import aria-labelledby="offering-import-title" hidden>
           <h3 id="offering-import-title">Import offerings</h3>
           <p class="sub" data-offering-csv-help>Use a CSV with type, name, and description columns. Enter Product or Service for each type.</p>
@@ -496,10 +558,57 @@
               <label><input type="radio" name="editorOfferingType" value="service"><span>Service</span></label>
             </div>
           </fieldset>
-          <label><span data-offering-name-label></span><small>Required</small><input name="offeringName" aria-describedby="offering-name-error" required></label>
-          <p class="offering-error" id="offering-name-error" hidden>Enter a name.</p>
-          <label>Description<small>Required</small><textarea name="offeringDescription" rows="3" aria-describedby="offering-description-error" required></textarea></label>
-          <p class="offering-error" id="offering-description-error" hidden>Enter a description.</p>
+          <div class="offering-field">
+            <label><span data-offering-name-label></span><small>Required</small><input name="offeringName" aria-describedby="offering-name-error" required></label>
+            <p class="offering-error" id="offering-name-error" hidden>Enter a name.</p>
+          </div>
+          <div class="offering-field">
+            <label>Description<small>Required</small><textarea name="offeringDescription" rows="3" aria-describedby="offering-description-error" required></textarea></label>
+            <p class="offering-error" id="offering-description-error" hidden>Enter a description.</p>
+          </div>
+          <div class="pair">
+            <label>Photos <small>Recommended</small><input type="file" name="offeringPhotos" accept="image/*" multiple></label>
+            <label>Videos <small>Optional</small><input type="file" name="offeringVideos" accept="video/*" multiple></label>
+          </div>
+          <ul class="offering-list" data-offering-media aria-label="Attached media" hidden></ul>
+          <p class="sub" data-offering-media-status role="status" hidden></p>
+          <div class="offering-editor-actions">
+            <button class="primary" type="submit" data-save-offering></button>
+            <button type="button" data-cancel-offering>Discard draft</button>
+          </div>
+        </form>
+        </div>
+        <section id="offering-import" class="offering-editor fields" data-offering-import aria-labelledby="offering-import-title" hidden>
+          <h3 id="offering-import-title">Import offerings</h3>
+          <p class="sub" data-offering-csv-help>Use a CSV with type, name, and description columns. Enter Product or Service for each type.</p>
+          <label>Choose a CSV file<input type="file" data-offering-csv-file accept=".csv,text/csv"></label>
+          <label>CSV contents<textarea data-offering-csv rows="5" spellcheck="false" placeholder="type,name,description"></textarea></label>
+          <div class="offering-editor-actions">
+            <button type="button" data-preview-offering-import>Preview import</button>
+            <button type="button" class="primary" data-commit-offering-import hidden>Import offerings</button>
+            <button type="button" data-close-offering-import>Close import</button>
+          </div>
+          <p class="sub" data-offering-import-status role="status" hidden></p>
+          <ul class="offering-list offering-review-details" data-offering-import-rows aria-label="CSV preview" hidden></ul>
+        </section>
+        <form class="offering-editor fields" data-offering-editor aria-labelledby="offering-editor-title" novalidate hidden>
+          <h3 id="offering-editor-title" data-offering-editor-title></h3>
+          <div class="offering-editor-actions"><button type="button" data-change-offering-type hidden>Change type</button></div>
+          <fieldset class="offering-types" data-editor-offering-types hidden>
+            <legend>Offering type</legend>
+            <div class="offering-type-options">
+              <label><input type="radio" name="editorOfferingType" value="product"><span>Product</span></label>
+              <label><input type="radio" name="editorOfferingType" value="service"><span>Service</span></label>
+            </div>
+          </fieldset>
+          <div class="offering-field">
+            <label><span data-offering-name-label></span><small>Required</small><input name="offeringName" aria-describedby="offering-name-error" required></label>
+            <p class="offering-error" id="offering-name-error" hidden>Enter a name.</p>
+          </div>
+          <div class="offering-field">
+            <label>Description<small>Required</small><textarea name="offeringDescription" rows="3" aria-describedby="offering-description-error" required></textarea></label>
+            <p class="offering-error" id="offering-description-error" hidden>Enter a description.</p>
+          </div>
           <div class="pair">
             <label>Photos <small>Recommended</small><input type="file" name="offeringPhotos" accept="image/*" multiple></label>
             <label>Videos <small>Optional</small><input type="file" name="offeringVideos" accept="video/*" multiple></label>
@@ -515,8 +624,8 @@
       <p class="sub" data-offering-continue-note hidden>You can return to this draft from Products &amp; Services. Save it when it’s ready to include it in Review.</p>
       <div class="actions"><button type="button" data-go="brand">Back</button><button class="primary" type="button" data-next="marketing" data-offering-continue>Continue to Marketing</button></div>
     </section>
-    <section class="panel" data-step="marketing" hidden>
-      <div class="intro"><h2>Marketing</h2></div>
+    <section data-step="marketing" hidden>
+      <div class="intro"><h2>Marketing</h2><p class="sub">Shape how you reach and serve your customers.</p></div>
       <div class="pair marketing-context">
         <div class="fields">
           <label>Audience <small>Optional</small>
@@ -546,7 +655,7 @@
           <label hidden>Specify your primary goal<input data-field="goal-other"></label>
         </div>
       </div>
-      <section class="market-preview" aria-labelledby="market-preview-title">
+      <section class="market-preview setup-preview-card" aria-labelledby="market-preview-title">
         <h3 id="market-preview-title">Live marketing preview</h3>
         <div class="market-preview-sample">
           <p class="market-sample-meta" data-market-sample-meta></p>
@@ -556,7 +665,7 @@
           <span data-market-sample-action></span>
         </div>
       </section>
-      <section class="personality" aria-labelledby="market-positioning-title">
+      <section class="personality assessment-section" aria-labelledby="market-positioning-title">
         <div class="personality-heading">
           <div><h3 id="market-positioning-title">Market positioning</h3><p class="sub">Company Bible · Commercial identity</p></div>
           <span data-personality-count role="status"></span>
@@ -615,18 +724,18 @@
       </section>
       <div class="actions"><button type="button" data-go="products">Back</button><button class="primary" type="button" data-next="channels">Continue</button></div>
     </section>
-    <section class="panel" data-step="channels" hidden>
+    <section data-step="channels" hidden>
       <div class="intro"><h2>Connected Channels</h2><p class="sub">Choose the channels that are part of your marketing mix.</p></div>
-      <div class="channel-card-stack">
-        <section class="panel inline-channels" aria-labelledby="setup-website-title">
+      <div class="channel-card-stack setup-card">
+        <section class="channel-group" aria-labelledby="setup-website-title">
           <header class="inline-channel-heading"><h3 id="setup-website-title">Website</h3></header>
           <div data-setup-website></div>
         </section>
-        <section class="panel inline-channels" aria-labelledby="setup-social-title">
+        <section class="channel-group" aria-labelledby="setup-social-title">
           <header class="inline-channel-heading"><h3 id="setup-social-title">Social Media</h3></header>
           <div data-setup-social-rows></div>
         </section>
-        <section class="panel inline-channels" aria-labelledby="setup-coming-soon-title">
+        <section class="channel-group" aria-labelledby="setup-coming-soon-title">
           <header class="inline-channel-heading"><h3 id="setup-coming-soon-title">Coming Soon</h3></header>
           <div data-setup-upcoming-rows></div>
         </section>
@@ -796,20 +905,21 @@
             <button class="strength-improve" type="button" data-edit="company"><span>Improve</span><span class="strength-chevron" aria-hidden="true"></span></button>
           </header>
           <div class="strength-card-body">
-            <div class="strength-score" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="48" aria-labelledby="strength-heading-company" style="--strength-value: 48%">
-              <strong aria-hidden="true">48<span>%</span></strong>
+            <div class="strength-score" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-labelledby="strength-heading-company" style="--strength-value:0%">
+              <strong aria-hidden="true" data-company-review-score>0<span>%</span></strong>
             </div>
             <div class="strength-next">
-              <h4>Next Steps</h4>
-              <ul>
-              <li data-review-logo><span class="strength-marker" aria-hidden="true"></span><span>Upload your logo</span><span class="strength-weight">(+15%)</span></li>
-              <li data-complete><span class="strength-marker" aria-hidden="true"></span><span>Add a mission statement</span><span class="strength-weight">(+10%)</span></li>
-              </ul>
+              <h4 data-company-review-progress></h4>
+              <p class="sub" data-company-review-count></p>
+              <h4 class="company-review-next-heading">Next Steps</h4>
+              <ul data-company-review-next></ul>
+              <button type="button" class="company-review-more" data-company-review-more></button>
             </div>
           </div>
           <div class="strength-more" id="strength-more-company" hidden>
-            <p>Help others Understand the business. Accurate and complete data build trust with visitors.</p>
-        <p class="strength-details" data-summary="company"></p>
+            <div class="company-review-sources" data-company-review-sources hidden></div>
+            <div class="company-review-details" data-company-review-details></div>
+            <p class="strength-details" data-summary="company" hidden></p>
           </div>
         </article>
         <article class="review-block strength-card" id="strength-brand" aria-labelledby="strength-heading-brand">
@@ -936,6 +1046,12 @@
       <p class="sub" data-required role="alert" hidden>Enter a business name before finishing setup.</p>
       <div class="actions"><button type="button" data-go="media">Back</button><button type="button" class="primary" data-finish>Finish setup</button></div>
     </section>
+  </section>
+  <section class="screen narrow" data-screen="importing" hidden>
+    <div class="panel"><h2 data-import-heading>Importing brand details</h2><p data-import-description>Preparing the information available from your selected sources.</p><progress class="onboarding-progress" aria-label="Import progress"></progress></div>
+  </section>
+  <section class="screen narrow" data-screen="resume" hidden>
+    <div class="panel"><h2 data-resume-heading>Progress saved</h2><p data-resume-description>Your company setup is ready to resume on this browser.</p><button type="button" class="primary" data-resume>Resume onboarding</button></div>
   </section>
   <section class="screen narrow" data-screen="workspace" hidden>
     <div class="panel">

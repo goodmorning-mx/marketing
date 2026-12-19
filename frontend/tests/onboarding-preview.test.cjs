@@ -119,3 +119,30 @@ test('brand colors, repeatable offerings, languages, and review destinations rem
   assert.match(css, /@media\(max-width:520px\)/);
   assert.match(css, /\.review-gaps/);
 });
+
+test('redesigned DEV preview preserves the signed-out boundary and catalog storage', () => {
+  const design = fs.readFileSync(path.join(root, 'onboarding-preview/next/index.html'), 'utf8');
+  const designScript = fs.readFileSync(path.join(root, 'onboarding-preview/next/design.js'), 'utf8');
+  const designCss = fs.readFileSync(path.join(root, 'onboarding-preview/next/design.css'), 'utf8');
+
+  assert.match(design, /Development preview\. Registration and payment are simulated\. Use sample information\./);
+  assert.match(design, /href="\/onboarding-preview\/index\.html"/);
+  assert.match(design, /href="\/onboarding-preview\/next\/design\.css\?v=\d+"/);
+  assert.match(design, /src="\/onboarding-preview\/next\/design\.js\?v=\d+"/);
+  assert.doesNotMatch(design, /src="[^"]*(?:auth\.js|workspace\/onboarding\/setup\.js|workspace\/workspace\.js)/);
+  assert.doesNotMatch(designScript, /\bfetch\(|XMLHttpRequest|sendBeacon|GMAuth|\/api\//i);
+  assert.match(designScript, /indexedDB\.open\("goodmarketing-onboarding-preview", 1\)/);
+  assert.match(designScript, /indexedDB\.open\("goodmarketing-onboarding-profile-preview", profileVersion\)/);
+  assert.match(designScript, /\["dev\.marketing\.goodmorning\.mx", "localhost", "127\.0\.0\.1", "\[::1\]"\]\.includes\(window\.location\.hostname\)/);
+  assert.match(designScript, /if \(!developmentPreview\) return/);
+  assert.match(design, /data-preview-next hidden/);
+
+  for (const step of ['company', 'brand', 'products', 'marketing', 'channels', 'media', 'review']) {
+    assert.match(design, new RegExp('data-step="' + step + '"'));
+  }
+  assert.match(design, /data-company-review-details/);
+  assert.match(designScript, /function renderCompanyReview\(\)/);
+  assert.match(designScript, /completeCount \/ rows\.length/);
+  assert.match(designCss, /font-family:'Instrument Sans'/);
+  assert.match(designCss, /\[data-theme=dark\]/);
+});

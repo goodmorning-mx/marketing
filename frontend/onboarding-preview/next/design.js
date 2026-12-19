@@ -12,6 +12,8 @@
   };
   const withLabel = (label, value) => value ? `${label} · ${value}` : "";
   const spanish = {
+  "Development preview. Registration and payment are simulated. Use sample information.": "Vista previa de desarrollo. El registro y el pago son simulados. Usa datos de ejemplo.",
+  "Open an older preview draft": "Abrir un borrador de la vista previa anterior",
   "Saving catalog on this browser…": "Guardando el catálogo en este navegador…",
   "Catalog and drafts saved on this browser.": "El catálogo y los borradores se guardaron en este navegador.",
   "Catalog storage is unavailable. Keep this tab open to preserve your work.": "El almacenamiento del catálogo no está disponible. Mantén esta pestaña abierta para conservar tu trabajo.",
@@ -92,14 +94,13 @@
   "Brand kit": "Kit de marca",
   "Add a logo": "Agrega un logotipo",
   "Replace logo": "Reemplaza el logotipo",
+  "Remove logo": "Quitar logotipo",
   "Add a website": "Agrega un sitio web",
   "Add social profiles": "Agrega perfiles sociales",
   "Show editable recommendations": "Ver recomendaciones editables",
   "Core palette": "Paleta principal",
   "Edit colors": "Editar colores",
   "Edit fonts": "Editar fuentes",
-  "Development preview. Registration and payment are simulated. Use sample information.": "Vista previa de desarrollo. El registro y el pago son simulados. Usa datos de ejemplo.",
-  "Open an older preview draft": "Abrir un borrador de la vista previa anterior",
   "Body": "Cuerpo",
   "Caption": "Pie",
   "Metric": "Métrica",
@@ -161,10 +162,102 @@
   "Industry": "Industria",
   "Specify your industry": "Especifica tu industria",
   "Choose an industry": "Elige una industria",
+  "Sub-industry": "Subindustria",
+  "Choose an industry first": "Elige primero una industria",
+  "Choose a sub-industry": "Elige una subindustria",
+  "Specify your sub-industry": "Especifica tu subindustria",
+  "Fashion & accessories": "Moda y accesorios",
+  "Beauty & personal care": "Belleza y cuidado personal",
+  "Home & lifestyle": "Hogar y estilo de vida",
+  "Electronics & appliances": "Electrónica y electrodomésticos",
+  "Grocery & specialty retail": "Supermercados y comercio especializado",
+  "Online marketplaces": "Mercados en línea",
+  "Restaurants & cafés": "Restaurantes y cafeterías",
+  "Food & beverage production": "Producción de alimentos y bebidas",
+  "Catering & events": "Catering y eventos",
+  "Hotels & accommodation": "Hoteles y alojamiento",
+  "Travel & tourism": "Viajes y turismo",
+  "Consulting & advisory": "Consultoría y asesoría",
+  "Legal services": "Servicios legales",
+  "Accounting & tax": "Contabilidad e impuestos",
+  "Financial services": "Servicios financieros",
+  "Recruitment & staffing": "Reclutamiento y personal",
+  "Business support services": "Servicios de apoyo empresarial",
+  "Software & SaaS": "Software y SaaS",
+  "IT services & cybersecurity": "Servicios de TI y ciberseguridad",
+  "AI & data services": "IA y servicios de datos",
+  "Hardware & electronics": "Hardware y electrónica",
+  "Telecommunications": "Telecomunicaciones",
+  "Healthcare & clinics": "Atención médica y clínicas",
+  "Dental & optical care": "Atención dental y óptica",
+  "Mental health": "Salud mental",
+  "Fitness & sports": "Acondicionamiento físico y deportes",
+  "Wellness & nutrition": "Bienestar y nutrición",
+  "Pharmacy & medical products": "Farmacia y productos médicos",
+  "Schools & universities": "Escuelas y universidades",
+  "Tutoring & test preparation": "Tutorías y preparación de exámenes",
+  "Online learning": "Aprendizaje en línea",
+  "Vocational & professional training": "Formación vocacional y profesional",
+  "Educational products & services": "Productos y servicios educativos",
+  "Residential real estate": "Bienes raíces residenciales",
+  "Commercial real estate": "Bienes raíces comerciales",
+  "Property management": "Administración de propiedades",
+  "Construction & development": "Construcción y desarrollo",
+  "Architecture & interior design": "Arquitectura y diseño de interiores",
+  "Consumer goods": "Bienes de consumo",
+  "Industrial equipment": "Equipo industrial",
+  "Automotive & transportation": "Automotriz y transporte",
+  "Textiles & apparel": "Textiles y ropa",
+  "Materials & packaging": "Materiales y empaques",
+  "Electronics manufacturing": "Fabricación de productos electrónicos",
+  "Advertising & marketing": "Publicidad y marketing",
+  "Design & branding": "Diseño e identidad de marca",
+  "Photography & video": "Fotografía y video",
+  "Publishing & journalism": "Edición y periodismo",
+  "Entertainment & music": "Entretenimiento y música",
+  "Arts & culture": "Arte y cultura",
+  "Charities & foundations": "Organizaciones benéficas y fundaciones",
+  "Community development": "Desarrollo comunitario",
+  "Environmental & conservation": "Medio ambiente y conservación",
+  "Advocacy & social services": "Incidencia y servicios sociales",
+  "Research & education": "Investigación y educación",
   "Mission statement": "Misión",
   "Company details": "Datos de la empresa",
   "Year founded": "Año de fundación",
   "Number of employees": "Número de empleados",
+  "Employee brackets": "Rangos de empleados",
+  "Micro": "Micro",
+  "Small": "Pequeña",
+  "Medium-sized": "Mediana",
+  "Medium": "Mediana",
+  "Large": "Grande",
+  "Fewer than 10 employees": "Menos de 10 empleados",
+  "10–49 employees": "10–49 empleados",
+  "50–249 employees": "50–249 empleados",
+  "250+ employees": "250+ empleados",
+  "Just me (1)": "Solo yo (1)",
+  "Self-employed / non-employer": "Trabajador independiente / sin empleados",
+  "2–4 employees": "2–4 empleados",
+  "5–9 employees": "5–9 empleados",
+  "10–19 employees": "10–19 empleados",
+  "20–49 employees": "20–49 empleados",
+  "50–99 employees": "50–99 empleados",
+  "100–249 employees": "100–249 empleados",
+  "250–499 employees": "250–499 empleados",
+  "500–999 employees": "500–999 empleados",
+  "1,000+ employees": "1,000+ empleados",
+  "Operational Profile": "Perfil operativo",
+  "Pre-selected based on your team size—adjust anything that doesn't fit.": "Preseleccionado según el tamaño de tu equipo. Ajusta lo que no corresponda.",
+  "Founder-led": "Dirigido por sus fundadores",
+  "Generalist team": "Equipo generalista",
+  "(everyone wears multiple hats)": "(todos desempeñan varias funciones)",
+  "Functional departments": "Departamentos funcionales",
+  "(sales, ops, finance)": "(ventas, operaciones, finanzas)",
+  "Dedicated HR": "Recursos humanos dedicados",
+  "Multi-layer management": "Gestión en varios niveles",
+  "Multi-site or multinational": "Múltiples sedes o multinacional",
+  "Specialized divisions & enterprise governance": "Divisiones especializadas y gobierno corporativo",
+  "Reset to tier defaults": "Restablecer según el tamaño del equipo",
   "Not specified": "Sin especificar",
   "Retail & e-commerce": "Comercio minorista y electrónico",
   "Food & hospitality": "Alimentos y hospitalidad",
@@ -301,6 +394,7 @@
   "Enter a 3- or 4-digit security code.": "Ingresa un código de seguridad de 3 o 4 dígitos.",
   "Enter a valid postal code using 2 to 10 letters or numbers.": "Ingresa un código postal válido de 2 a 10 letras o números.",
   "Use at least one uppercase letter, lowercase letter, number, and special character.": "Usa al menos una letra mayúscula, una minúscula, un número y un carácter especial.",
+  "Shape how you reach and serve your customers.": "Define cómo llegas a tus clientes y los atiendes.",
   "Passwords do not match.": "Las contraseñas no coinciden.",
   "1 active campaign": "1 campaña activa",
   "1 Meta platform": "1 plataforma de Meta",
@@ -461,7 +555,8 @@
   "What does your business do?": "¿A qué se dedica tu empresa?",
   "Describe what your business does.": "Describe a qué se dedica tu empresa.",
   "Company logo": "Logotipo de la empresa",
-  "Drop logo here": "Suelta el logotipo aquí",
+  "Browse for a logo": "Busca un logotipo",
+  "or drop an image here": "o suelta una imagen aquí",
   "Drop files here": "Suelta archivos aquí",
   "Drop a video here": "Suelta un video aquí",
   "Replace files": "Reemplaza los archivos",
@@ -699,7 +794,6 @@
     validatePayment();
     all("[data-file-drop-status]").forEach(status => { status.textContent = status.dataset.message ? translated(status.dataset.message) : ""; });
     mediaUploadSelections.forEach(render => render());
-    if (companyDescription.validationMessage) updateCompanyDescriptionValidity();
     renderEmployeeCount();
     all("[data-locale]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.locale === locale)));
     renderPlanPrices();
@@ -707,6 +801,7 @@
     renderBrandSwatches();
     renderTypographySample();
     assessments.forEach(renderAssessment);
+    renderSubIndustries();
     renderReview();
     renderOfferings();
     renderOfferingEditor();
@@ -718,6 +813,7 @@
     renderChannelConnections();
     importWebsite.refresh();
     channelWebsite.refresh();
+    renderNavigation();
   }
   let plan = "creator";
   let billing = "monthly";
@@ -755,6 +851,210 @@
   let setupEntry = "start";
   let returnToReview = false;
   let finished = false;
+  const manualSteps = steps.filter(step => step !== "review");
+  const developmentPreview = ["dev.marketing.goodmorning.mx", "localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname);
+  const accountSteps = ["account", "plans", "payment"];
+  const navigationLabels = {
+    account: ["Registration", "Registro"], plans: ["Plans & Pricing", "Planes y precios"],
+    payment: ["Payment", "Pago"], company: ["Company", "Empresa"],
+    brand: ["Brand Identity", "Identidad de marca"], products: ["Products & Services", "Productos y servicios"],
+    marketing: ["Marketing", "Marketing"], channels: ["Connected Channels", "Canales conectados"],
+    media: ["Media & Content", "Medios y contenido"], importing: ["Import progress", "Progreso de importación"],
+    social: ["Connected Channels", "Canales conectados"]
+  };
+  const ui = (english, spanish) => locale === "es" ? spanish : english;
+  const labelFor = key => ui(...navigationLabels[key]);
+  let currentPage = "account";
+  let setupPath = "";
+  let accountComplete = false;
+  let setupComplete = false;
+  let selectedPlan = false;
+  let registrationComplete = false;
+  let resumePage = "account";
+  let importTimer = 0;
+  let highestAccount = 0;
+  let highestManual = 0;
+  let profileReady = false;
+  let profileDatabase;
+  let profileRevision = 0;
+  let profileWrites = Promise.resolve();
+  let profileMessage = ["", ""];
+
+  function renderNavigation() {
+    const visiblePage = currentPage === "resume" ? resumePage : currentPage;
+    const phase = visiblePage === "review" || returnToReview || visiblePage === "workspace" ? 2
+      : accountSteps.includes(visiblePage) ? 0 : 1;
+    const phases = [ui("Account", "Cuenta"), ui("Company Setup", "Configuración de empresa"), ui("Review", "Revisión")];
+    const phaseGroup = get("[data-phases]");
+    phaseGroup.hidden = currentPage === "workspace" || currentPage === "resume";
+    phaseGroup.setAttribute("aria-label", ui("Onboarding progress", "Progreso del onboarding"));
+    phaseGroup.replaceChildren();
+    phases.forEach((name, index) => {
+      if (index) {
+        const connector = document.createElement("span");
+        connector.className = "phase-connector";
+        connector.setAttribute("aria-hidden", "true");
+        phaseGroup.append(connector);
+      }
+      const item = document.createElement("span");
+      item.className = "onboarding-phase";
+      if (index === phase) item.setAttribute("aria-current", "step");
+      if (index < phase) item.dataset.complete = "";
+      const number = document.createElement("span");
+      number.className = "phase-number";
+      number.textContent = index < phase ? "✓" : String(index + 1);
+      number.setAttribute("aria-hidden", "true");
+      item.append(number, document.createTextNode(name));
+      phaseGroup.append(item);
+    });
+    get("[data-appearance]").textContent = root.dataset.theme === "dark" ? "☀" : "☾";
+    get("[data-appearance]").setAttribute("aria-label", root.dataset.theme === "dark" ? ui("Light mode", "Modo claro") : ui("Dark mode", "Modo oscuro"));
+    if (get("[data-onboarding-status]")) get("[data-onboarding-status]").textContent = ui(...profileMessage);
+    get("[data-save-exit]").textContent = currentPage === "resume" ? ui("Resume", "Continuar") : ui("Save & exit", "Guardar y salir");
+    get("[data-save-exit]").hidden = currentPage === "workspace";
+    const previewNext = get("[data-preview-next]");
+    previewNext.hidden = !developmentPreview || ["workspace", "resume", "importing"].includes(currentPage);
+    previewNext.textContent = ui("Next (dev) →", "Siguiente (dev) →");
+    previewNext.setAttribute("aria-label", ui("Next screen without validation (development only)", "Siguiente pantalla sin validación (solo desarrollo)"));
+    get("#preview-registration [data-go=plans]").hidden = !registrationComplete && !selectedPlan;
+    get("[data-resume-heading]").textContent = ui("Progress saved", "Progreso guardado");
+    get("[data-resume-description]").textContent = ui("Your company setup is ready to resume on this browser.", "La configuración de tu empresa está lista para continuar en este navegador.");
+    get("[data-resume]").textContent = ui("Resume onboarding", "Continuar configuración");
+    get("[data-import-heading]").textContent = ui("Importing brand details", "Importando datos de la marca");
+    get("[data-import-description]").textContent = ui("Preparing the information available from your selected sources.", "Preparando la información disponible de tus fuentes seleccionadas.");
+    const dock = get("[data-approved-dock]");
+    const desktop = get("[data-dock-desktop]");
+    const mobile = get("[data-dock-mobile]");
+    dock.setAttribute("aria-label", ui("Current phase steps", "Pasos de la fase actual"));
+    desktop.replaceChildren();
+    mobile.replaceChildren();
+    let destinations = [];
+    let highest = 0;
+    if (currentPage !== "resume" && currentPage !== "workspace") {
+      if (returnToReview && manualSteps.includes(currentPage)) destinations = [currentPage];
+      else if (accountSteps.includes(currentPage)) {
+        destinations = accountSteps.filter(step => step !== "payment" || !selectedPlan || plan !== "starter");
+        highest = highestAccount;
+      } else if (currentPage === "social" || currentPage === "importing") destinations = [currentPage];
+      else if (manualSteps.includes(currentPage)) {
+        destinations = manualSteps;
+        highest = highestManual;
+      }
+    }
+    dock.hidden = !destinations.length;
+    if (!destinations.length) return;
+    const active = destinations.indexOf(currentPage);
+    destinations.forEach((destination, index) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.dataset.dockGo = destination;
+      button.textContent = (index < active ? "✓ " : "") + labelFor(destination);
+      button.disabled = index > highest || index === active;
+      if (index === active) button.setAttribute("aria-current", "step");
+      desktop.append(button);
+    });
+    if (destinations.length === 1) {
+      mobile.textContent = labelFor(currentPage);
+    } else {
+      mobile.append(document.createTextNode(ui("Step", "Paso") + " " + (active + 1) + " " + ui("of", "de") + " " + destinations.length));
+      const select = document.createElement("select");
+      select.dataset.dockSelect = "";
+      select.setAttribute("aria-label", ui("Current step", "Paso actual"));
+      destinations.forEach((destination,index) => {
+        const option = new Option(labelFor(destination), destination, false, destination === currentPage);
+        option.disabled = index > highest;
+        select.append(option);
+      });
+      mobile.append(select);
+    }
+    get("[data-step=review] .actions [data-go]").textContent = ui("Back", "Atrás");
+  }
+
+  function visit(page) {
+    if (currentPage === page) return;
+    if (returnToReview) return;
+    show(page);
+  }
+  get("[data-approved-dock]").addEventListener("click", event => {
+    const button = event.target.closest("[data-dock-go]");
+    if (button && !button.disabled) visit(button.dataset.dockGo);
+  });
+  get("[data-approved-dock]").addEventListener("change", event => {
+    if (event.target.matches("[data-dock-select]")) visit(event.target.value);
+  });
+  get("[data-appearance]").addEventListener("click", () => {
+    root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+    renderNavigation();
+    queueProfileSave();
+  });
+  function previewNextScreen() {
+    if (!developmentPreview) return;
+    if (returnToReview && manualSteps.includes(currentPage)) {
+      returnToReview = false;
+      show("review");
+      return;
+    }
+    if (currentPage === "account") {
+      registrationComplete = true;
+      if (!selectedPlan) show("plans");
+      else {
+        accountComplete = plan === "starter";
+        show(plan === "starter" ? "start" : "payment");
+      }
+      return;
+    }
+    if (currentPage === "plans") {
+      selectedPlan = true;
+      registrationComplete = true;
+      accountComplete = plan === "starter";
+      show(plan === "starter" ? "start" : "payment");
+      return;
+    }
+    if (currentPage === "payment") {
+      accountComplete = true;
+      show("start");
+      return;
+    }
+    if (currentPage === "start" || currentPage === "assistant") {
+      setupEntry = currentPage;
+      setupPath = "manual";
+      show("company");
+      return;
+    }
+    if (currentPage === "social") {
+      if (importWebsite.saved) channelWebsite.setSaved(importWebsite.saved);
+      setupPath = "import";
+      setupEntry = "social";
+      setupComplete = true;
+      show("review");
+      return;
+    }
+    const manualIndex = manualSteps.indexOf(currentPage);
+    if (manualIndex >= 0) {
+      show(manualSteps[manualIndex + 1] || "review");
+      return;
+    }
+    if (currentPage === "review") {
+      finished = true;
+      show("workspace");
+    }
+  }
+
+  get("[data-preview-next]").addEventListener("click", previewNextScreen);
+
+  function importBrandDetails() {
+    if (!importWebsite.reportValidity()) return;
+    if (importWebsite.saved) channelWebsite.setSaved(importWebsite.saved);
+    setupEntry = "social";
+    setupPath = "import";
+    show("importing");
+    clearTimeout(importTimer);
+    importTimer = setTimeout(() => {
+      setupComplete = true;
+      show("review");
+    }, 850);
+  }
+
 
   const assessments = all(".personality").map(panel => ({
     panel,
@@ -919,23 +1219,159 @@
     });
   });
 
+  function renderCompanyReview() {
+    const profileSource = ui("Website header or social profile", "Encabezado del sitio web o perfil social");
+    const descriptionSource = ui("About page or social bio", "Página Acerca de o biografía social");
+    const logoSource = ui("Website logo or profile image", "Logotipo del sitio web o imagen de perfil");
+    const serviceSource = ui("Services or contact page", "Página de servicios o de contacto");
+    const addressSource = ui("Contact page or business location", "Página de contacto o ubicación del negocio");
+    const marketSource = ui("Service area or business profile location", "Zona de servicio o ubicación del perfil");
+    const industrySource = ui("Public business category or offerings", "Categoría pública del negocio u oferta");
+    const aboutSource = ui("About page or public profile, if stated", "Página Acerca de o perfil público, si se indica");
+    const companySource = ui("Company input", "Datos de la empresa");
+    const provided = ui("Provided", "Proporcionado");
+    const missing = ui("Missing", "Falta");
+    const suggested = ui("Suggested", "Sugerido");
+    const companySetup = ui("Company Setup", "Configuración de empresa");
+    const row = (label, detail, source = companySource, required = false, status = detail ? "provided" : "missing") =>
+      ({ label: translated(label), detail, source, required, status });
+
+    const models = serviceModels.filter(option => option.checked);
+    const employee = translated(employeeBrackets[employeeCount.valueAsNumber].label);
+    const operational = operationalOptions.filter(option => option.checked)
+      .map(option => option.nextElementSibling.textContent.trim()).join(", ");
+    const employeeReviewed = employeeCountConfirmed || employeeCount.value !== employeeCount.defaultValue;
+    const operationalReviewed = operationalProfileConfirmed || isOperationalProfileDirty;
+    const locationRows = [
+      row("Service model", models.map(option => option.nextElementSibling.textContent.trim()).join(", "), serviceSource),
+      ...(models.some(option => option.value === "visit-us") ? [row("Street address", value("address"), addressSource)] : []),
+      ...(models.some(option => option.value === "visit-customers") ? [row("Service area", value("service-area"), marketSource)] : []),
+      row("Primary geographic market", selectedLabel("market-geography"), marketSource),
+      row("Industry", value("industry") === "Other" ? value("industry-other") : selectedLabel("industry"), industrySource),
+      row("Sub-industry", value("sub-industry") === "Other" ? value("sub-industry-other") : selectedLabel("sub-industry"), industrySource)
+    ];
+    const groups = [
+      { name: translated("Company basics"), rows: [
+        row("Business name", value("name"), profileSource, true),
+        row("Description", value("description"), descriptionSource, true),
+        row("Logo", fileNames("logo"), logoSource)
+      ]},
+      { name: translated("Location and Industry"), rows: locationRows },
+      { name: translated("Company details"), rows: [
+        row("Mission statement", value("mission"), aboutSource),
+        row("Year founded", companyFoundedYear.value && companyFoundedYear.validity.valid ? companyFoundedYear.value : "", aboutSource),
+        row("Number of employees", employee, companySource, false, employeeReviewed ? "provided" : "suggested"),
+        row("Operational Profile", operational || ui("None selected", "Ninguno seleccionado"), companySource, false,
+          operationalReviewed ? "provided" : "suggested")
+      ]}
+    ];
+    const rows = groups.flatMap(group => group.rows);
+    const completeCount = rows.filter(item => item.status === "provided").length;
+    const score = Math.round(100 * completeCount / rows.length);
+    const incomplete = rows.filter(item => item.status !== "provided");
+    const card = get("#strength-company");
+    const meter = card.querySelector(".strength-score");
+    meter.style.setProperty("--strength-value", score + "%");
+    meter.setAttribute("aria-valuenow", String(score));
+    meter.setAttribute("aria-valuetext", ui(score + "% complete", score + "% completo"));
+    const number = document.createTextNode(String(score));
+    const percent = document.createElement("span");
+    percent.textContent = "%";
+    get("[data-company-review-score]").replaceChildren(number, percent);
+    get("[data-company-review-progress]").textContent = ui("Profile completeness", "Completitud del perfil");
+    get("[data-company-review-count]").textContent = ui(
+      completeCount + " of " + rows.length + " applicable details provided",
+      completeCount + " de " + rows.length + " datos aplicables proporcionados"
+    );
+    const next = get("[data-company-review-next]");
+    next.replaceChildren(...incomplete.slice(0, 3).map(item => {
+      const entry = document.createElement("li");
+      const marker = document.createElement("span");
+      marker.className = "strength-marker";
+      marker.setAttribute("aria-hidden", "true");
+      const label = document.createElement("span");
+      label.textContent = item.label;
+      const status = document.createElement("span");
+      status.className = "company-review-status";
+      status.dataset.status = item.status;
+      status.toggleAttribute("data-required", item.required && item.status === "missing");
+      status.textContent = item.status === "suggested" ? ui("Confirm", "Confirmar") : item.required ? translated("Required") : missing;
+      entry.append(marker, label, status);
+      return entry;
+    }));
+    if (!incomplete.length) {
+      const entry = document.createElement("li");
+      entry.dataset.complete = "";
+      entry.textContent = ui("All applicable company details provided.", "Todos los datos aplicables de la empresa están proporcionados.");
+      next.append(entry);
+    }
+    get("[data-company-review-more]").textContent = incomplete.length > 3
+      ? ui("View all details (" + incomplete.length + " to review)", "Ver todos los datos (" + incomplete.length + " por revisar)")
+      : ui("View all details", "Ver todos los datos");
+
+    const sources = [
+      channelWebsite.saved ? translated("Website") + " · " + channelWebsite.saved : "",
+      ...Object.values(channelConnections).filter(channel => channel.connected).map(channel => translated(channel.title))
+    ].filter(Boolean);
+    const sourcePanel = get("[data-company-review-sources]");
+    sourcePanel.hidden = !sources.length;
+    sourcePanel.replaceChildren();
+    if (sources.length) {
+      const heading = document.createElement("h4");
+      heading.textContent = ui("Available import sources", "Fuentes disponibles para importar");
+      const sourceList = document.createElement("p");
+      sourceList.textContent = sources.join(" · ");
+      const note = document.createElement("p");
+      note.className = "sub";
+      note.textContent = translated("This preview records website and social details without analyzing their content.");
+      sourcePanel.append(heading, sourceList, note);
+    }
+
+    const detailPanel = get("[data-company-review-details]");
+    detailPanel.replaceChildren(...groups.map(group => {
+      const section = document.createElement("section");
+      section.className = "company-review-group";
+      const heading = document.createElement("h4");
+      heading.textContent = group.name;
+      const list = document.createElement("dl");
+      group.rows.forEach(item => {
+        const term = document.createElement("dt");
+        term.textContent = item.label;
+        const definition = document.createElement("dd");
+        const answer = document.createElement("span");
+        answer.className = "company-review-value";
+        answer.textContent = item.detail || ui("Not provided", "Sin proporcionar");
+        const meta = document.createElement("div");
+        meta.className = "company-review-meta";
+        const status = document.createElement("span");
+        status.className = "company-review-status";
+        status.dataset.status = item.status;
+        status.toggleAttribute("data-required", item.required && item.status === "missing");
+        status.textContent = item.status === "provided" ? provided : item.status === "suggested" ? suggested : item.required ? translated("Required") : missing;
+        const source = document.createElement("span");
+        source.className = "company-review-source";
+        source.textContent = item.status === "provided" ? companySetup
+          : item.status === "suggested" ? ui("Confirm in Company details", "Confirma en Datos de la empresa")
+          : ui("Possible source: ", "Posible fuente: ") + item.source;
+        meta.append(status, source);
+        definition.append(answer, meta);
+        list.append(term, definition);
+      });
+      section.append(heading, list);
+      return section;
+    }));
+    summary("company", rows.map(item => withLabel(item.label, item.detail)));
+  }
+
+  get("[data-company-review-more]").addEventListener("click", () => {
+    const title = get("#strength-heading-company [data-strength-toggle]");
+    if (title.getAttribute("aria-expanded") !== "true") title.click();
+    get("#strength-more-company").scrollIntoView({ block: "nearest", behavior: "instant" });
+  });
+
   function renderReview() {
     summary("brand", assessmentProfile(brandAssessment));
-    const models = serviceModels.filter(option => option.checked);
-    summary("company", [
-      value("name"),
-      withLabel(translated("Industry"), value("industry") === "Other"
-        ? value("industry-other") || selectedLabel("industry") : selectedLabel("industry")),
-      value("description"),
-      withLabel(translated("Mission statement"), value("mission")),
-      withLabel(translated("Year founded"), companyFoundedYear.validity.valid ? companyFoundedYear.valueAsNumber : ""),
-      withLabel(translated("Number of employees"), employeeCounts[employeeCount.valueAsNumber]),
-      withLabel(translated("Logo"), fileNames("logo")),
-      withLabel(translated("Service model"), models.map(option => option.nextElementSibling.textContent).join(", ")),
-      withLabel(translated("Primary geographic market"), selectedLabel("market-geography")),
-      get('[data-service-model][value="visit-us"]').checked ? withLabel(translated("Street address"), value("address")) : "",
-      get('[data-service-model][value="visit-customers"]').checked ? withLabel(translated("Service area"), value("service-area")) : ""
-    ]);
+    renderCompanyReview();
     const offeringType = selectedOfferingType();
     const activeOffers = activeOfferings();
     get("[data-review-offerings-complete]").toggleAttribute("data-complete", Boolean(activeOffers.length));
@@ -994,7 +1430,7 @@
 
   function renderNextButtons() {
     all("[data-next]:not([data-offering-continue])").forEach(button => {
-      button.textContent = translated(returnToReview ? "Return to Review" : button.dataset.next === "review" ? "Continue to Review" : "Continue");
+      button.textContent = returnToReview ? ui("Save and return to Review", "Guardar y volver a revisión") : translated(button.dataset.next === "review" ? "Continue to Review" : "Continue");
     });
     renderOfferingContinue();
   }
@@ -1009,14 +1445,18 @@
 
   function show(page) {
     const leavingProducts = !get('[data-step="products"]').hidden && page !== "products";
+    currentPage = page;
+    if (accountSteps.includes(page)) highestAccount = Math.max(highestAccount, accountSteps.indexOf(page));
+    if (manualSteps.includes(page) && !returnToReview) highestManual = Math.max(highestManual, manualSteps.indexOf(page));
+    if (page === "review" && !returnToReview) setupComplete = true;
     if (leavingProducts && !offeringEditor.hidden && !hasOfferingDraft()) closeOfferingEditor();
     if (leavingProducts) offeringMedia.querySelectorAll("details[open]").forEach(details => { details.open = false; });
     if (page !== "review") get("[data-review-offerings]").querySelectorAll("details[open]").forEach(details => { details.open = false; });
-    if (page !== "account" && !get('[data-screen="account"]').hidden) {
+    if (page !== "resume" && page !== "account" && !get('[data-screen="account"]').hidden) {
       get("#preview-registration").reset();
       validateRegistrationPasswords();
     }
-    if (page !== "payment" && !get('[data-screen="payment"]').hidden) resetPayment();
+    if (page !== "resume" && page !== "payment" && !get('[data-screen="payment"]').hidden) resetPayment();
     const setup = steps.includes(page);
     const isFinalStage = page === "review" || page === "workspace";
     const isSetupStage = setup || entryPoints.includes(page) || page === "social";
@@ -1051,6 +1491,8 @@
     heading.setAttribute("tabindex", "-1");
     heading.focus({ preventScroll: true });
     if (leavingProducts || page === "products") heading.scrollIntoView({ block: "start" });
+    renderNavigation();
+    if (page !== "resume" && page !== "importing") queueProfileSave();
   }
 
   function createWebsiteEntry(section, editorSelector, onEnterWhileClosed) {
@@ -1275,7 +1717,7 @@
     const label = returnToReview
       ? (draft ? "Return to Review with draft" : "Return to Review")
       : (draft ? "Continue with draft" : "Continue to Marketing");
-    offeringContinue.textContent = translated(label);
+    offeringContinue.textContent = returnToReview && !draft ? ui("Save and return to Review", "Guardar y volver a revisión") : translated(label);
     offeringContinue.classList.toggle("primary", offeringEditor.hidden);
     get("[data-offering-continue-note]").hidden = !draft;
   }
@@ -1754,6 +2196,7 @@
   const logoStatus = logoDrop.closest(".company-logo-upload").querySelector("[data-file-drop-status]");
   const logoHint = get("#company-logo-hint");
   const logoReplace = get("#company-logo-replace");
+  const logoRemove = get("[data-company-logo-remove]");
   const companyBrandPreview = get("[data-company-brand-preview]");
   const logoPreview = get("[data-company-logo-preview]");
   const companyColors = all("[data-company-color]");
@@ -1777,7 +2220,6 @@
 
   function renderBrandSources() {
     const hasLogo = Boolean(companyLogo.files[0]);
-    get("[data-review-logo]").toggleAttribute("data-complete", hasLogo && logoEvidence !== "unreadable");
     const hasWebsite = Boolean(channelWebsite.saved);
     const hasSocial = Object.values(channelConnections).some(connection => connection.connected);
     const available = { logo: hasLogo, website: hasWebsite, social: hasSocial };
@@ -1880,8 +2322,13 @@
   function renderBrandSwatches() {
     brandColorSwatches.forEach(swatch => {
       const hex = brandColor(swatch.dataset.brandSwatch);
-      const label = translated(swatch.dataset.colorLabel) + " · " + hex.toUpperCase();
+      const role = translated(swatch.dataset.colorLabel);
+      const hexLabel = hex.toUpperCase();
+      const label = role + " · " + hexLabel;
       swatch.style.backgroundColor = hex;
+      swatch.style.setProperty("--brand-swatch-color", hex);
+      swatch.dataset.swatchLabel = role;
+      swatch.dataset.swatchHex = hexLabel;
       swatch.setAttribute("aria-label", label);
       swatch.title = label;
     });
@@ -1999,7 +2446,7 @@
     logoPreview.hidden = !visible;
     logoHint.hidden = visible;
     logoReplace.hidden = !visible;
-    companyLogo.setAttribute("aria-describedby", visible ? logoReplace.id : logoHint.id);
+    companyLogo.setAttribute("aria-describedby", `company-logo-optional ${visible ? logoReplace.id : logoHint.id} company-logo-status`);
   }
 
   function fileMediaType(file) {
@@ -2050,6 +2497,7 @@
   companyLogo.addEventListener("change", () => {
     if (logoUrl) URL.revokeObjectURL(logoUrl);
     const file = companyLogo.files[0];
+    logoRemove.hidden = !file;
     logoUrl = file ? URL.createObjectURL(file) : "";
     logoEvidence = "";
     recommendations.hidden = true;
@@ -2058,6 +2506,11 @@
     showLogoPreview(false);
     if (file) logoPreview.src = logoUrl;
     else logoPreview.removeAttribute("src");
+  });
+  logoRemove.addEventListener("click", () => {
+    companyLogo.value = "";
+    companyLogo.dispatchEvent(new Event("change", { bubbles: true }));
+    companyLogo.focus();
   });
   logoPreview.addEventListener("load", () => showLogoPreview(true));
   logoPreview.addEventListener("error", () => setFileDropStatus(logoStatus, "Could not read this logo. Try another image."));
@@ -2145,29 +2598,190 @@
   });
 
   const companyDescription = field("description");
+  const companyDescriptionError = get("#company-description-error");
   const companyFoundedYear = field("founded-year");
   companyFoundedYear.max = String(new Date().getFullYear());
   const employeeCount = field("employee-count");
-  const employeeCounts = ["", "0", "1–10", "11–50", "51–200", "201–500", "501–999", "1,000+"];
-  const employeeCountDisplay = get("[data-employee-count-display]");
+  const headcountTiers = {
+    micro: { name: "Micro", description: "Fewer than 10 employees", defaults: ["founder_led", "generalist_team"] },
+    small: { name: "Small", description: "10–49 employees", defaults: ["founder_led", "functional_departments"] },
+    medium: { name: "Medium", description: "50–249 employees", defaults: ["functional_departments", "dedicated_hr", "multi_layer_management"] },
+    large: { name: "Large", description: "250+ employees", defaults: ["functional_departments", "dedicated_hr", "multi_layer_management", "multi_site", "enterprise_governance"] }
+  };
+  const employeeBrackets = [
+    { id: "solo", shortLabel: "1", label: "Just me (1)", tier: "micro", subtitle: "Self-employed / non-employer" },
+    { id: "2-4", shortLabel: "2–4", label: "2–4 employees", tier: "micro" },
+    { id: "5-9", shortLabel: "5–9", label: "5–9 employees", tier: "micro" },
+    { id: "10-19", shortLabel: "10–19", label: "10–19 employees", tier: "small" },
+    { id: "20-49", shortLabel: "20–49", label: "20–49 employees", tier: "small" },
+    { id: "50-99", shortLabel: "50–99", label: "50–99 employees", tier: "medium" },
+    { id: "100-249", shortLabel: "100–249", label: "100–249 employees", tier: "medium" },
+    { id: "250-499", shortLabel: "250–499", label: "250–499 employees", tier: "large" },
+    { id: "500-999", shortLabel: "500–999", label: "500–999 employees", tier: "large" },
+    { id: "1000+", shortLabel: "1,000+", label: "1,000+ employees", tier: "large" }
+  ];
+  const operationalOptions = all('input[name="operational-profile"]');
+  const resetProfile = get("[data-reset-profile]");
+  const headcountStops = get("[data-headcount-stops]");
+  let activeHeadcountTier;
+  let isOperationalProfileDirty = false;
+  let employeeCountConfirmed = false;
+  let operationalProfileConfirmed = false;
+
+  const stopButtons = employeeBrackets.map((bracket, index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.bracket = bracket.id;
+    button.style.setProperty("--stop-position", `${index / (employeeBrackets.length - 1) * 100}%`);
+    button.toggleAttribute("data-mobile-label", [0, 3, 5, 7, 9].includes(index));
+    const label = document.createElement("span");
+    label.textContent = bracket.shortLabel;
+    button.append(label);
+    button.addEventListener("click", () => {
+      employeeCount.value = String(index);
+      employeeCountConfirmed = true;
+      renderEmployeeCount();
+      queueProfileSave();
+    });
+    return button;
+  });
+  headcountStops.replaceChildren(...stopButtons);
+
+  function applyOperationalDefaults() {
+    const defaults = headcountTiers[activeHeadcountTier].defaults;
+    operationalOptions.forEach(option => { option.checked = defaults.includes(option.value); });
+    isOperationalProfileDirty = false;
+    operationalProfileConfirmed = false;
+    resetProfile.hidden = true;
+  }
 
   function renderEmployeeCount() {
-    const selectedCount = employeeCounts[employeeCount.valueAsNumber];
-    const display = selectedCount || translated("Not specified");
-    employeeCountDisplay.textContent = display;
-    employeeCount.setAttribute("aria-valuetext", display);
-    employeeCount.toggleAttribute("data-selected", Boolean(selectedCount));
+    const index = employeeCount.valueAsNumber;
+    const bracket = employeeBrackets[index];
+    const tier = headcountTiers[bracket.tier];
+    if (activeHeadcountTier !== bracket.tier) {
+      activeHeadcountTier = bracket.tier;
+      if (!isOperationalProfileDirty) applyOperationalDefaults();
+    }
+    headcountStops.parentElement.style.setProperty("--headcount-progress", `${index / (employeeBrackets.length - 1) * 100}%`);
+    employeeCount.dataset.bracket = bracket.id;
+    employeeCount.dataset.selected = "";
+    employeeCount.setAttribute("aria-valuetext", [tier.name, bracket.label, bracket.subtitle].filter(Boolean).map(translated).join(", "));
+    get("[data-headcount-value]").textContent = translated(bracket.label);
+    get("[data-headcount-tier]").textContent = translated(tier.name);
+    get("[data-headcount-description]").textContent = translated(tier.description);
+    const subtitle = get("[data-headcount-subtitle]");
+    subtitle.hidden = !bracket.subtitle;
+    subtitle.textContent = bracket.subtitle ? translated(bracket.subtitle) : "";
+    stopButtons.forEach((button, stop) => {
+      button.setAttribute("aria-label", translated(employeeBrackets[stop].label));
+      button.setAttribute("aria-pressed", String(stop === index));
+      button.toggleAttribute("data-passed", stop <= index);
+    });
   }
-  employeeCount.addEventListener("input", renderEmployeeCount);
+  employeeCount.addEventListener("input", () => {
+    employeeCountConfirmed = true;
+    renderEmployeeCount();
+  });
+  employeeCount.addEventListener("click", () => {
+    employeeCountConfirmed = true;
+    queueProfileSave();
+  });
+  operationalOptions.forEach(option => option.addEventListener("change", () => {
+    isOperationalProfileDirty = true;
+    operationalProfileConfirmed = true;
+    resetProfile.hidden = false;
+  }));
+  resetProfile.addEventListener("click", () => {
+    applyOperationalDefaults();
+    operationalProfileConfirmed = true;
+    queueProfileSave();
+    employeeCount.focus();
+  });
 
-  function updateCompanyDescriptionValidity() {
-    companyDescription.setCustomValidity(value("description") ? "" : translated("Describe what your business does."));
+  function showCompanyDescriptionError(show) {
+    companyDescriptionError.hidden = !show;
+    if (show) {
+      companyDescription.setAttribute("aria-invalid", "true");
+      companyDescription.setAttribute("aria-describedby", companyDescriptionError.id);
+    } else {
+      companyDescription.removeAttribute("aria-invalid");
+      companyDescription.removeAttribute("aria-describedby");
+    }
   }
-  companyDescription.addEventListener("input", updateCompanyDescriptionValidity);
+  companyDescription.addEventListener("input", () => {
+    if (value("description")) showCompanyDescriptionError(false);
+  });
+
+  function setCompanyAccordionItem(item) {
+    all(".company-accordion-trigger").forEach(trigger => {
+      const expanded = trigger === item;
+      trigger.setAttribute("aria-expanded", String(expanded));
+      get("#" + trigger.getAttribute("aria-controls")).hidden = !expanded;
+    });
+  }
+
+  function setupCompanyAccordion() {
+    const sections = [
+      get("#company-locations-title").closest(".panel"),
+      get("#company-details-title").closest(".panel")
+    ];
+    const accordion = document.createElement("div");
+    accordion.className = "company-accordion";
+    sections[0].before(accordion);
+    const triggers = sections.map(section => {
+      const heading = section.querySelector("h2");
+      const description = section.querySelector(".intro > .sub");
+      const fields = section.querySelector(".fields");
+      const trigger = document.createElement("button");
+      const content = document.createElement("div");
+      trigger.type = "button";
+      trigger.className = "company-accordion-trigger";
+      trigger.id = heading.id + "-trigger";
+      content.id = heading.id + "-content";
+      content.className = "company-accordion-content";
+      content.setAttribute("role", "region");
+      content.setAttribute("aria-labelledby", trigger.id);
+      trigger.setAttribute("aria-controls", content.id);
+      trigger.append(...heading.childNodes);
+      heading.append(trigger);
+      if (description) content.append(description);
+      content.append(fields);
+      section.append(content);
+      accordion.append(section);
+      trigger.addEventListener("click", () => {
+        setCompanyAccordionItem(trigger.getAttribute("aria-expanded") === "true" ? null : trigger);
+      });
+      return trigger;
+    });
+    triggers.forEach((trigger, index) => {
+      trigger.addEventListener("keydown", event => {
+        const destinations = {
+          ArrowUp: (index + triggers.length - 1) % triggers.length,
+          ArrowDown: (index + 1) % triggers.length,
+          Home: 0,
+          End: triggers.length - 1
+        };
+        if (event.key in destinations) {
+          event.preventDefault();
+          triggers[destinations[event.key]].focus();
+        }
+      });
+    });
+    setCompanyAccordionItem(triggers[0]);
+  }
 
   function reportCompanyValidity() {
-    updateCompanyDescriptionValidity();
-    return companyDescription.reportValidity() && companyFoundedYear.reportValidity();
+    const missingDescription = !value("description");
+    showCompanyDescriptionError(missingDescription);
+    if (missingDescription) {
+      companyDescription.focus();
+      return false;
+    }
+    if (!companyFoundedYear.validity.valid && root.classList.contains("company-spacing-test")) {
+      setCompanyAccordionItem(get("#company-details-title-trigger"));
+    }
+    return companyFoundedYear.reportValidity();
   }
 
   get("[data-assistant]").addEventListener("submit", event => {
@@ -2175,12 +2789,47 @@
     const answers = new FormData(event.currentTarget);
     field("name").value = answers.get("business");
     field("description").value = answers.get("message");
+    showCompanyDescriptionError(false);
     setupEntry = "assistant";
     show("company");
   });
-  field("industry").addEventListener("change", () => {
-    get("[data-other-industry]").hidden = value("industry") !== "Other";
-  });
+  const subIndustries = {
+    "Retail & e-commerce": ["Fashion & accessories", "Beauty & personal care", "Home & lifestyle", "Electronics & appliances", "Grocery & specialty retail", "Online marketplaces"],
+    "Food & hospitality": ["Restaurants & cafés", "Food & beverage production", "Catering & events", "Hotels & accommodation", "Travel & tourism"],
+    "Professional services": ["Consulting & advisory", "Legal services", "Accounting & tax", "Financial services", "Recruitment & staffing", "Business support services"],
+    "Technology": ["Software & SaaS", "IT services & cybersecurity", "AI & data services", "Hardware & electronics", "Telecommunications"],
+    "Health & wellness": ["Healthcare & clinics", "Dental & optical care", "Mental health", "Fitness & sports", "Wellness & nutrition", "Pharmacy & medical products"],
+    "Education": ["Schools & universities", "Tutoring & test preparation", "Online learning", "Vocational & professional training", "Educational products & services"],
+    "Real estate": ["Residential real estate", "Commercial real estate", "Property management", "Construction & development", "Architecture & interior design"],
+    "Manufacturing": ["Consumer goods", "Industrial equipment", "Automotive & transportation", "Textiles & apparel", "Materials & packaging", "Electronics manufacturing"],
+    "Creative & media": ["Advertising & marketing", "Design & branding", "Photography & video", "Publishing & journalism", "Entertainment & music", "Arts & culture"],
+    "Nonprofit": ["Charities & foundations", "Community development", "Environmental & conservation", "Advocacy & social services", "Research & education"],
+    "Other": [],
+  };
+  const industrySelect = field("industry");
+  const subIndustrySelect = field("sub-industry");
+
+  function renderOtherSubIndustry() {
+    get("[data-other-sub-industry]").hidden = subIndustrySelect.value !== "Other";
+  }
+
+  function renderSubIndustries(reset = false) {
+    const industry = industrySelect.value;
+    const previous = reset ? "" : subIndustrySelect.value;
+    const choices = industry ? [...(subIndustries[industry] || []), "Other"] : [];
+    const placeholder = industry ? "Choose a sub-industry" : "Choose an industry first";
+    subIndustrySelect.replaceChildren(
+      new Option(translated(placeholder), ""),
+      ...choices.map(choice => new Option(translated(choice), choice))
+    );
+    subIndustrySelect.disabled = !industry;
+    subIndustrySelect.value = choices.includes(previous) ? previous : "";
+    get("[data-other-industry]").hidden = industry !== "Other";
+    if (reset) field("sub-industry-other").value = "";
+    renderOtherSubIndustry();
+  }
+  industrySelect.addEventListener("change", () => renderSubIndustries(true));
+  subIndustrySelect.addEventListener("change", renderOtherSubIndustry);
   ["audience", "goal"].forEach(name => {
     const otherLabel = field(name + "-other").closest("label");
     const updateOtherField = () => { otherLabel.hidden = value(name) !== "Other"; };
@@ -2214,6 +2863,32 @@
 
   const registrationPassword = get("#preview-password");
   const registrationConfirmation = get("#preview-password-confirmation");
+  const registrationForm = get("#preview-registration");
+  const registrationInputs = Array.from(registrationForm.querySelectorAll("input"));
+  const registrationTouched = new Set();
+
+  function renderRegistrationErrors() {
+    registrationInputs.forEach(input => {
+      const error = get("#" + input.id + "-error");
+      const invalid = registrationTouched.has(input) && !input.validity.valid;
+      let message = "";
+      if (invalid) {
+        if (input.validity.valueMissing) {
+          message = input.type === "checkbox"
+            ? ui("Accept the Terms of Service and Privacy Policy to continue.", "Acepta los Términos del servicio y el Aviso de privacidad para continuar.")
+            : ui("Complete this field.", "Completa este campo.");
+        } else if (input.validity.typeMismatch) {
+          message = ui("Enter a valid email address.", "Ingresa un correo electrónico válido.");
+        } else if (input === registrationPassword && input.validity.customError) {
+          message = ui("Password does not meet the requirements.", "La contraseña no cumple los requisitos.");
+        } else message = input.validationMessage;
+      }
+      if (invalid) input.setAttribute("aria-invalid", "true");
+      else input.removeAttribute("aria-invalid");
+      error.textContent = message;
+      error.hidden = !message;
+    });
+  }
 
   function validateRegistrationPasswords() {
     const password = registrationPassword.value;
@@ -2225,20 +2900,71 @@
     registrationConfirmation.setCustomValidity(
       registrationConfirmation.value && registrationConfirmation.value !== password ? mismatch : ""
     );
+    renderRegistrationErrors();
   }
   registrationPassword.addEventListener("input", validateRegistrationPasswords);
   registrationConfirmation.addEventListener("input", validateRegistrationPasswords);
-  get("#preview-registration").addEventListener("submit", event => {
+  registrationForm.addEventListener("focusout", event => {
+    if (!registrationInputs.includes(event.target)) return;
+    registrationTouched.add(event.target);
+    renderRegistrationErrors();
+  });
+  registrationForm.addEventListener("invalid", event => {
+    registrationTouched.add(event.target);
+    renderRegistrationErrors();
+  }, true);
+  registrationForm.addEventListener("input", renderRegistrationErrors);
+  registrationForm.addEventListener("reset", () => {
+    registrationTouched.clear();
+    renderRegistrationErrors();
+  });
+  registrationForm.addEventListener("submit", event => {
     event.preventDefault();
     validateRegistrationPasswords();
     if (!event.currentTarget.reportValidity()) return;
     event.currentTarget.reset();
     validateRegistrationPasswords();
-    show(plan === "starter" ? "start" : "payment");
+    registrationComplete = true;
+    if (selectedPlan) {
+      accountComplete = plan === "starter";
+      show(plan === "starter" ? "start" : "payment");
+    } else show("plans");
   });
 
   const paymentForm = get("#preview-payment");
   const paymentField = key => paymentForm.querySelector(`[data-payment-field="${key}"]`);
+  const paymentInputs = Array.from(paymentForm.querySelectorAll("input"));
+  const paymentTouched = new Set();
+  const paymentErrors = new Map();
+  paymentInputs.forEach(input => {
+    const error = document.createElement("small");
+    error.className = "registration-error";
+    error.id = "preview-payment-" + (input.dataset.paymentField || "consent") + "-error";
+    error.hidden = true;
+    const label = input.closest("label");
+    if (input.type === "checkbox") label.after(error);
+    else label.append(error);
+    input.setAttribute("aria-describedby", error.id);
+    paymentErrors.set(input, error);
+  });
+
+  function renderPaymentErrors() {
+    paymentInputs.forEach(input => {
+      const error = paymentErrors.get(input);
+      const invalid = paymentTouched.has(input) && !input.validity.valid;
+      let message = "";
+      if (invalid) {
+        if (input.validity.valueMissing) {
+          message = input.type === "checkbox"
+            ? ui("Authorize the recurring charges to continue.", "Autoriza los cargos recurrentes para continuar.")
+            : ui("Complete this field.", "Completa este campo.");
+        } else message = input.validationMessage;
+        input.setAttribute("aria-invalid", "true");
+      } else input.removeAttribute("aria-invalid");
+      error.textContent = message;
+      error.hidden = !message;
+    });
+  }
 
   function passesCardChecksum(digits) {
     let sum = 0;
@@ -2295,6 +3021,7 @@
     errors.forEach(([input, error]) => {
       input.setCustomValidity(input.value && error ? translated(error) : "");
     });
+    renderPaymentErrors();
   }
 
   function resetPayment() {
@@ -2303,12 +3030,26 @@
   }
 
   paymentForm.addEventListener("input", validatePayment);
+  paymentForm.addEventListener("focusout", event => {
+    if (!paymentInputs.includes(event.target)) return;
+    paymentTouched.add(event.target);
+    renderPaymentErrors();
+  });
+  paymentForm.addEventListener("invalid", event => {
+    paymentTouched.add(event.target);
+    renderPaymentErrors();
+  }, true);
+  paymentForm.addEventListener("reset", () => {
+    paymentTouched.clear();
+    renderPaymentErrors();
+  });
 
   paymentForm.addEventListener("submit", event => {
     event.preventDefault();
     validatePayment();
     if (!event.currentTarget.reportValidity()) return;
     resetPayment();
+    accountComplete = true;
     show("start");
   });
 
@@ -2320,21 +3061,45 @@
       locale = nextLocale;
       applyLocale();
       window.openai?.setWidgetState?.({ privateContent: { locale } })?.catch(() => {});
+      queueProfileSave();
     } else if (interval) {
       billing = interval;
       renderPlanPrices();
+      queueProfileSave();
     } else if (chosen) {
       plan = chosen;
-      get("#preview-registration").reset();
-      validateRegistrationPasswords();
-      resetPayment();
-      show("account");
+      selectedPlan = true;
+      if (!registrationComplete) show("account");
+      else {
+        accountComplete = plan === "starter";
+        show(plan === "starter" ? "start" : "payment");
+      }
     } else if (go) {
-      if (button.closest("[data-screen='start']") && go === "company") setupEntry = "start";
+      if (returnToReview && button.closest("[data-step]")) {
+        returnToReview = false;
+        show("review");
+        return;
+      }
+      if (button.closest("[data-screen='start']")) {
+        if (go === "company") {
+          setupEntry = "start";
+          setupPath = "manual";
+        } else if (go === "social") setupPath = "import";
+      }
       returnToReview = false;
-      show(go);
+      if (currentPage === "review" && go === "media" && setupPath === "import") show("social");
+      else if (currentPage === "payment" && go === "account") show("plans");
+      else if (currentPage === "account" && go === "plans" && !registrationComplete && !selectedPlan) show("account");
+      else show(go);
     } else if (next) {
-      if (button.closest('[data-step="company"]') && !reportCompanyValidity()) return;
+      if (button.closest('[data-step="company"]')) {
+        if (!reportCompanyValidity()) return;
+        const details = get("#company-details-title-trigger");
+        if (!details || details.getAttribute("aria-expanded") === "true") {
+          employeeCountConfirmed = true;
+          operationalProfileConfirmed = true;
+        }
+      }
       const destination = returnToReview ? "review" : next;
       returnToReview = false;
       show(destination);
@@ -2345,14 +3110,12 @@
       const connection = channelConnections[button.dataset.channelToggle];
       connection.connected = !connection.connected;
       renderChannelConnections();
+      queueProfileSave();
     } else if (button.hasAttribute("data-import")) {
-      if (!importWebsite.reportValidity()) return;
-      const website = importWebsite.saved;
-      if (website) channelWebsite.setSaved(website);
-      setupEntry = "social";
-      show("review");
+      importBrandDetails();
     } else if (button.hasAttribute("data-skip-sources")) {
       setupEntry = "social";
+      setupPath = "manual";
       show("company");
     } else if (button.hasAttribute("data-finish")) {
       get("[data-required]").hidden = Boolean(value("name"));
@@ -2368,7 +3131,7 @@
     }
   });
   // Development-only reset. Reloading starts a new in-memory onboarding session.
-  if (["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname)) {
+  if (developmentPreview) {
     const trigger = get("[data-preview-reset]");
     const dialog = get("[data-preview-reset-dialog]");
     trigger.hidden = false;
@@ -2394,6 +3157,14 @@
         trigger.disabled = false;
         return;
       }
+      if (profileDatabase) {
+        await profileWrites;
+        await new Promise(resolve => {
+          const transaction = profileDatabase.transaction("draft", "readwrite");
+          transaction.objectStore("draft").delete(profileRecord);
+          transaction.oncomplete = transaction.onabort = transaction.onerror = resolve;
+        });
+      }
       window.scrollTo(0, 0);
       window.location.reload();
     });
@@ -2405,6 +3176,217 @@
       applyLocale();
     }
   });
+  // Profile drafts are isolated from the existing catalog schema and store.
+  // Account passwords and payment details remain transient.
+  const profileControls = all("input,select,textarea").filter(control =>
+    control.closest("[data-screen='setup'],[data-screen='social'],[data-screen='assistant']") &&
+    !control.closest("[data-step='products'],[data-preview-reset-dialog]"));
+  const profileStatus = get("[data-onboarding-status]");
+  function setProfileStatus(english, spanish = english) {
+    profileMessage = [english, spanish];
+    profileStatus.textContent = ui(english, spanish);
+  }
+  const profileRecord = "profile";
+  const profileVersion = 1;
+
+  function profileSnapshot() {
+    return {
+      version: profileVersion,
+      page: currentPage === "resume" ? resumePage : currentPage === "importing" ? "social" : currentPage,
+      locale, theme: root.dataset.theme, plan, billing, registrationComplete, selectedPlan,
+      accountComplete, setupComplete, setupPath, setupEntry, returnToReview,
+      highestAccount, highestManual, finished,
+      website: {
+        import: importWebsite.saved, channels: channelWebsite.saved,
+        importOpen: !get("#website-editor").hidden, channelsOpen: !get("#setup-website-editor").hidden
+      },
+      channelConnections: Object.fromEntries(Object.entries(channelConnections).map(([key, value]) => [key, value.connected])),
+      editedColors: companyColors.map(color => editedColors.has(color)),
+      operationalDirty: isOperationalProfileDirty,
+      employeeCountConfirmed, operationalProfileConfirmed,
+      controls: profileControls.map(control => ({
+        value: control.type === "file" ? null : control.value,
+        checked: control.checked,
+        assessed: control.hasAttribute("data-assessed"),
+        files: control.type === "file" ? Array.from(control.files) : undefined,
+      }))
+    };
+  }
+
+  function queueProfileSave() {
+    if (!profileReady || !profileDatabase) return Promise.resolve(false);
+    const snapshot = profileSnapshot();
+    profileWrites = profileWrites.catch(() => false).then(() => new Promise(resolve => {
+      const transaction = profileDatabase.transaction("draft", "readwrite");
+      const store = transaction.objectStore("draft");
+      let saved = false;
+      const read = store.get(profileRecord);
+      read.onsuccess = () => {
+        const revision = read.result?.revision ?? 0;
+        if (revision !== profileRevision) {
+          setProfileStatus("Progress changed in another tab. Keep this tab open to preserve your edits.", "El progreso cambió en otra pestaña. Mantén esta pestaña abierta para conservar tus cambios.");
+          return;
+        }
+        store.put({ ...snapshot, revision: revision + 1 }, profileRecord);
+        saved = true;
+      };
+      transaction.oncomplete = () => {
+        if (saved) profileRevision += 1;
+        resolve(saved);
+      };
+      transaction.onabort = transaction.onerror = () => {
+        setProfileStatus("Progress could not be saved. Keep this tab open.", "No se pudo guardar el progreso. Mantén esta pestaña abierta.");
+        resolve(false);
+      };
+    }));
+    return profileWrites;
+  }
+
+  async function openProfileDatabase() {
+    return new Promise((resolve, reject) => {
+      const request = indexedDB.open("goodmarketing-onboarding-profile-preview", profileVersion);
+      request.onupgradeneeded = () => request.result.createObjectStore("draft");
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = request.onblocked = () => reject(request.error || new Error("Profile storage unavailable"));
+    });
+  }
+
+  function restoreProfileRecord() {
+    return new Promise((resolve, reject) => {
+      const transaction = profileDatabase.transaction("draft", "readonly");
+      const request = transaction.objectStore("draft").get(profileRecord);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+  }
+
+  function restoreProfile(profile) {
+    if (!profile || profile.version !== profileVersion || profile.controls.length !== profileControls.length) return false;
+    locale = profile.locale === "es" ? "es" : "en";
+    root.dataset.theme = profile.theme === "light" ? "light" : "dark";
+    plan = profile.plan;
+    billing = profile.billing;
+    registrationComplete = profile.registrationComplete;
+    selectedPlan = profile.selectedPlan;
+    accountComplete = profile.accountComplete;
+    setupComplete = profile.setupComplete;
+    setupPath = profile.setupPath;
+    setupEntry = profile.setupEntry;
+    returnToReview = profile.returnToReview;
+    highestAccount = profile.highestAccount;
+    highestManual = profile.highestManual;
+    finished = profile.finished;
+    importWebsite.setSaved(profile.website.import);
+    channelWebsite.setSaved(profile.website.channels);
+    for (const key of Object.keys(channelConnections)) channelConnections[key].connected = profile.channelConnections[key];
+    // The industry change handler builds the dependent options before restoring the selected sub-industry.
+    const setControl = (control, record) => {
+      if (control.type === "file") {
+        const transfer = new DataTransfer();
+        for (const file of record.files || []) transfer.items.add(file);
+        control.files = transfer.files;
+        if (control.files.length) control.dispatchEvent(new Event("change", { bubbles: true }));
+        return;
+      }
+      if (control.type === "checkbox" || control.type === "radio") control.checked = record.checked;
+      else control.value = record.value;
+      if (control.hasAttribute("data-personality-scale")) {
+        if (record.assessed) control.dataset.assessed = "true";
+        else delete control.dataset.assessed;
+      }
+      if (control === industrySelect) renderSubIndustries();
+    };
+    profileControls.forEach((control, index) => setControl(control, profile.controls[index]));
+    get("#website-editor").hidden = !profile.website.importOpen;
+    get("#setup-website-editor").hidden = !profile.website.channelsOpen;
+    // Render derived state without overwriting manual values, palette edits or assessment markers.
+    activeHeadcountTier = employeeBrackets[employeeCount.valueAsNumber].tier;
+    isOperationalProfileDirty = profile.operationalDirty;
+    employeeCountConfirmed = profile.employeeCountConfirmed ?? employeeCount.value !== employeeCount.defaultValue;
+    operationalProfileConfirmed = profile.operationalProfileConfirmed ?? Boolean(profile.operationalDirty);
+    companyColors.forEach((color, index) => {
+      if (profile.editedColors[index]) editedColors.add(color);
+    });
+    all("[data-media-choices] input[value='other']").forEach(input => input.dispatchEvent(new Event("change")));
+    for (const name of ["audience","goal"]) field(name).dispatchEvent(new Event("change"));
+    brandAppColors.dispatchEvent(new Event("change"));
+    renderCompanyFonts();
+    renderCompanyPreviewColors();
+    renderOtherSubIndustry();
+    renderServiceDetails();
+    showCompanyDescriptionError(false);
+    applyLocale();
+    show(profile.page === "importing" ? "social" : profile.page);
+    return true;
+  }
+
+  async function saveAndExit() {
+    if (currentPage === "resume") {
+      show(resumePage);
+      return;
+    }
+    if (currentPage === "importing") {
+      setProfileStatus("Please wait for import to finish.", "Espera a que termine la importación.");
+      return;
+    }
+    resumePage = currentPage;
+    const button = get("[data-save-exit]");
+    button.disabled = true;
+    setProfileStatus("Saving progress…", "Guardando progreso…");
+    await catalogReady;
+    await catalogWrites;
+    const profileSaved = await queueProfileSave();
+    button.disabled = false;
+    if (!profileSaved || (catalogStatus && catalogStatus !== "Catalog and drafts saved on this browser.")) {
+      setProfileStatus("Could not save all progress. Keep this tab open and try again.", "No se pudo guardar todo el progreso. Mantén esta pestaña abierta e inténtalo de nuevo.");
+      return;
+    }
+    setProfileStatus("");
+    show("resume");
+  }
+  get("[data-save-exit]").addEventListener("click", saveAndExit);
+  get("[data-resume]").addEventListener("click", () => show(resumePage));
+  root.addEventListener("change", event => {
+    if (event.target.matches("input,select,textarea") && !event.target.closest("[data-screen='account'],[data-screen='payment']")) queueProfileSave();
+  });
   applyLocale();
   const catalogReady = restoreCatalog();
+  const previewParams = new URLSearchParams(location.search);
+  if (previewParams.get("style") === "original") root.classList.remove("company-spacing-test");
+  else setupCompanyAccordion();
+  const previewPage = previewParams.get("page");
+  const preselected = previewParams.get("plan");
+  if (["starter","creator","marketing-plus"].includes(preselected)) {
+    plan = preselected;
+    selectedPlan = true;
+  }
+  if (previewPage && ["plans","account","brand","products","company","marketing","channels","media","review","payment","start","social"].includes(previewPage)) {
+    if (manualSteps.includes(previewPage)) setupPath = "manual";
+    show(previewPage);
+  } else show("account");
+  (async () => {
+    root.inert = true;
+    try {
+      profileDatabase = await openProfileDatabase();
+      const previousProfile = await restoreProfileRecord();
+      profileRevision = previousProfile?.revision ?? 0;
+      await catalogReady;
+      if (previousProfile && !previewPage && !preselected && !restoreProfile(previousProfile)) {
+        setProfileStatus("Existing draft could not be restored. Your saved data is preserved.", "No se pudo restaurar el borrador. Tus datos guardados se conservan.");
+        return;
+      }
+      // An explicit preview deep link may inspect the UI without replacing the saved draft.
+      if (previousProfile && (previewPage || preselected)) {
+        setProfileStatus("A saved draft exists. Open the preview without a page or plan parameter to resume it.", "Hay un borrador guardado. Abre la vista previa sin parámetros para continuarlo.");
+        return;
+      }
+      profileReady = true;
+    } catch {
+      setProfileStatus("Draft storage unavailable. Keep this tab open to preserve your progress.", "El almacenamiento no está disponible. Mantén esta pestaña abierta para conservar tu progreso.");
+    } finally {
+      root.inert = false;
+    }
+  })();
+  document.activeElement.blur();
+  window.scrollTo(0, 0);
 })();

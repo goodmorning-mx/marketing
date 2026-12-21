@@ -142,7 +142,16 @@ test('redesigned DEV preview preserves the signed-out boundary and catalog stora
   }
   assert.match(design, /data-company-review-details/);
   assert.match(designScript, /function renderCompanyReview\(\)/);
-  assert.match(designScript, /completeCount \/ rows\.length/);
+  assert.match(designScript, /Math\.round\(group\.weight \* providedCount \/ group\.rows\.length\)/);
+  assert.match(designScript, /defaultIndex: -1/);
+  assert.match(designScript, /data-overview-open-source/);
+  assert.match(design, /Overall Strength/);
+  assert.match(designCss, /flex-wrap:wrap/);
+  for (const asset of ['gsap.min.js', 'accordion-gallery.js', 'liquid-slider.js']) {
+    assert.ok(design.includes(`/onboarding-preview/next/${asset}?v=`), `missing preview asset: ${asset}`);
+    assert.ok(fs.existsSync(path.join(root, 'onboarding-preview/next', asset)), `asset missing from preview: ${asset}`);
+    assert.ok(design.indexOf(`/onboarding-preview/next/${asset}?v=`) < design.indexOf('/onboarding-preview/next/design.js?v='), `asset must load before the preview: ${asset}`);
+  }
   assert.match(designCss, /font-family:'Instrument Sans'/);
   assert.match(designCss, /\[data-theme=dark\]/);
 });

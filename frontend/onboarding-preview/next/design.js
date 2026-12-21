@@ -92,6 +92,10 @@
   "You can return to this draft from Products & Services. Save it when it’s ready to include it in Review.": "Puedes volver a este borrador desde Productos y servicios. Guárdalo cuando esté listo para incluirlo en la revisión.",
   "There’s an unfinished offering draft. Select Improve to return to it.": "Hay un producto o servicio en borrador. Selecciona Mejorar para volver a editarlo.",
   "Brand kit": "Kit de marca",
+  "Brand recommendations": "Recomendaciones de marca",
+  "Connected accounts": "Cuentas conectadas",
+  "Previous": "Anterior",
+  "Next": "Siguiente",
   "Add a logo": "Agrega un logotipo",
   "Replace logo": "Reemplaza el logotipo",
   "Remove logo": "Quitar logotipo",
@@ -137,7 +141,8 @@
   "This logo could not be analyzed. Try another image.": "No se pudo analizar el logotipo. Prueba con otra imagen.",
   "Recommendations use the evidence available.": "Las recomendaciones usan la información disponible.",
   "The primary color is sampled from your logo. The other colors are recommendations.": "El color principal se toma de tu logotipo. Los demás colores son recomendaciones.",
-  "These are starter colors. Add a readable logo to sample a brand color.": "Estos son colores iniciales. Agrega un logotipo legible para obtener un color de marca.",
+  "Logo-based recommendations are used for unedited colors.": "Los colores sin editar usan las recomendaciones basadas en el logotipo.",
+  "Starter colors follow the webpage appearance. Add a readable logo to sample a brand color.": "Los colores iniciales siguen la apariencia de la página. Agrega un logotipo legible para obtener un color de marca.",
   "Font choices are Google Fonts recommendations. Font identity has not been verified.": "Las fuentes de Google Fonts son recomendaciones. La identidad tipográfica aún no se ha verificado.",
   "Uploaded logo": "Logotipo cargado",
   "Brand palette": "Paleta de marca",
@@ -327,6 +332,37 @@
   "Add video introduction": "Agrega un video de introducción",
   "Esablish Content pillars & production preferences": "Define los pilares de contenido y las preferencias de producción",
   "Marketing": "Marketing",
+  "Marketing profile": "Perfil de marketing",
+  "Audience, goal and market positioning": "Audiencia, objetivo y posicionamiento de mercado",
+  "Assessment tools": "Herramientas de evaluación",
+  "Reset sliders": "Restablecer escalas",
+  "Make everyday essentials easier": "Facilita lo esencial de cada día",
+  "Take your next step with confidence": "Da tu próximo paso con confianza",
+  "Create a life you’re excited about": "Crea una vida que te entusiasme",
+  "Get your business essentials done": "Resuelve lo esencial de tu negocio",
+  "Move your business forward": "Haz avanzar tu negocio",
+  "Build a business you’re proud of": "Construye un negocio que te enorgullezca",
+  "Simplify the things you need to do": "Simplifica lo que necesitas hacer",
+  "Move forward, at home or at work": "Avanza en casa o en el trabajo",
+  "Build something you can be proud of": "Construye algo que te enorgullezca",
+  "Discover our brand": "Descubre nuestra marca",
+  "Get to know us": "Conócenos",
+  "Explore our brand by invitation": "Explora nuestra marca por invitación",
+  "Follow us": "Síguenos",
+  "Join our community": "Únete a nuestra comunidad",
+  "Request access to our community": "Solicita acceso a nuestra comunidad",
+  "Share your thoughts": "Comparte tus ideas",
+  "Join the conversation": "Únete a la conversación",
+  "Request a conversation": "Solicita una conversación",
+  "Get in touch": "Ponte en contacto",
+  "Talk with us": "Habla con nosotros",
+  "Request a consultation": "Solicita una consulta",
+  "Shop now": "Compra ahora",
+  "Explore our offers": "Explora nuestras ofertas",
+  "Request access to our offers": "Solicita acceso a nuestras ofertas",
+  "Explore what’s new": "Explora las novedades",
+  "Discover what’s next": "Descubre lo que viene",
+  "Ask about your next opportunity": "Pregunta por tu próxima oportunidad",
   "Market positioning": "Posicionamiento de mercado",
   "Company Bible · Commercial identity": "Biblia de empresa · Identidad comercial",
   "Primary geographic market": "Mercado geográfico principal",
@@ -668,6 +704,7 @@
   "Enter a business name before finishing setup.": "Ingresa el nombre de la empresa antes de terminar la configuración.",
   "Finish setup": "Terminar configuración",
   "Overview": "Resumen",
+  "Overall Strength": "Fortaleza general",
   "Channels": "Canales",
   "Workspace Overview": "Resumen del espacio de trabajo",
   "Company setup complete.": "La configuración de la empresa está completa.",
@@ -710,7 +747,86 @@
   "Brand energy": "Energía de marca",
   "Calm and composed": "Sereno y equilibrado",
   "Dynamic and energetic": "Dinámico y enérgico",
+  "Mid-range pricing": "Precios de gama media",
+  "Segmented market": "Mercado segmentado",
+  "Moderately selective": "Moderadamente selectivo",
+  "Proven methods with innovation": "Métodos probados con innovación",
+  "Functional and aspirational": "Funcional y aspiracional",
+  "Incremental differentiation": "Diferenciación gradual",
+  "Balanced service experience": "Experiencia de servicio equilibrada",
+  "Ongoing relationship": "Relación continua",
+  "Value-oriented": "Orientado al valor",
+  "Upscale": "Gama alta",
+  "Broad audience": "Audiencia amplia",
+  "Focused audience": "Audiencia específica",
+  "Broadly accessible": "Ampliamente accesible",
+  "Selective access": "Acceso selectivo",
+  "Incremental improvement": "Mejora gradual",
+  "Innovation-led": "Orientado a la innovación",
+  "Primarily practical": "Principalmente práctico",
+  "Primarily aspirational": "Principalmente aspiracional",
+  "Refined standards": "Estándares mejorados",
+  "Distinct positioning": "Posicionamiento distintivo",
+  "Streamlined service": "Servicio optimizado",
+  "Tailored service": "Servicio a medida",
+  "Occasional repeat business": "Compras repetidas ocasionales",
+  "Loyal customers": "Clientes leales",
+  "Conversational": "Conversacional",
+  "Professional and approachable": "Profesional y cercano",
+  "Polished professional": "Profesional refinado",
+  "Cautiously creative": "Creatividad prudente",
+  "Balanced experimentation": "Experimentación equilibrada",
+  "Adventurous": "Audaz y explorador",
+  "Company-led": "Centrado en la empresa",
+  "Company and people": "Empresa y personas",
+  "People-led": "Centrado en las personas",
+  "Simple": "Sencillo",
+  "Balanced detail": "Detalle equilibrado",
+  "Richly detailed": "Rico en detalles",
+  "Reserved": "Reservado",
+  "Approachable": "Cercano",
+  "Lighthearted": "Desenfadado",
+  "Evidence-led": "Basado en evidencia",
+  "Reason and emotion": "Razón y emoción",
+  "Warm and emotive": "Cálido y emotivo",
+  "Accessible terminology": "Terminología accesible",
+  "Industry-aware language": "Lenguaje propio del sector",
+  "Specialist terminology": "Terminología especializada",
+  "Gentle persuasion": "Persuasión suave",
+  "Balanced persuasion": "Persuasión equilibrada",
+  "Direct promotion": "Promoción directa",
+  "Steady": "Constante",
+  "Balanced energy": "Energía equilibrada",
+  "Lively": "Vivaz",
+  "Serve customers through digital channels.": "Atiende a tus clientes por canales digitales.",
+  "Serve customers at your business location.": "Atiende a tus clientes en tu establecimiento.",
+  "Travel to your customers’ locations.": "Visita a tus clientes en sus ubicaciones.",
+  "Use a different service arrangement.": "Utiliza otro modelo de atención.",
+  "Founders guide day-to-day decisions.": "Los fundadores guían las decisiones diarias.",
+  "A dedicated human resources function.": "Función dedicada de recursos humanos.",
+  "Several levels of managers and team leads.": "Varios niveles de gerentes y líderes de equipo.",
+  "Operate across locations or countries.": "Opera en distintas ubicaciones o países.",
+  "Distinct business units and formal oversight.": "Unidades de negocio diferenciadas y supervisión formal.",
+  "Share useful knowledge and practical advice.": "Comparte conocimientos útiles y consejos prácticos.",
+  "Showcase what your business offers.": "Muestra lo que ofrece tu negocio.",
+  "Share customer experiences and successes.": "Comparte experiencias y logros de tus clientes.",
+  "Show how your business works.": "Muestra cómo funciona tu negocio.",
+  "Share announcements and milestones.": "Comparte anuncios e hitos.",
+  "Highlight events and community activity.": "Destaca eventos y actividades de la comunidad.",
+  "Define another content pillar.": "Define otro pilar de contenido.",
+  "Create image-led content.": "Crea contenido centrado en imágenes.",
+  "Produce brief, engaging video clips.": "Produce videos breves y atractivos.",
+  "Produce longer, in-depth videos.": "Produce videos más largos y detallados.",
+  "Create designed visuals and multi-slide content.": "Crea gráficos y contenido de varias diapositivas.",
+  "Create articles, captions, and posts.": "Crea artículos, textos y publicaciones.",
+  "Specify another production format.": "Especifica otro formato de producción.",
   "Not assessed": "Sin evaluar",
+  "Your business identity, location, industry and operations.": "La identidad, ubicación, industria y operación de tu empresa.",
+  "Your brand personality, colors and typography.": "La personalidad, los colores y la tipografía de tu marca.",
+  "Your offerings, their descriptions and supporting media.": "Tus productos y servicios, sus descripciones y materiales multimedia.",
+  "Your target audience, goals and market positioning.": "Tu audiencia objetivo, objetivos y posicionamiento de mercado.",
+  "Your website and social media presence.": "Tu sitio web y presencia en redes sociales.",
+  "Your media library, content pillars and production preferences.": "Tu biblioteca multimedia, pilares de contenido y preferencias de producción.",
 };
   let locale = window.openai?.widgetState?.privateContent?.locale === "es" ? "es" : "en";
   const translated = key => locale === "es" ? (spanish[key] ?? key) : key;
@@ -719,6 +835,10 @@
     const destination = row.querySelector("[data-channel-toggle]")
       ? "[data-setup-social-rows]" : "[data-setup-upcoming-rows]";
     get(destination).append(row.cloneNode(true));
+    const channel = row.querySelector("[data-channel-toggle]")?.dataset.channelToggle;
+    if (channel) {
+      get('[data-overview-account="' + channel + '"] .overview-channel-mark').append(row.querySelector("img").cloneNode(true));
+    }
   });
   const setupWebsiteRow = get('[data-screen="social"] .inline-website-row').cloneNode(true);
   const setupWebsiteEditor = get("#website-editor").cloneNode(true);
@@ -727,6 +847,7 @@
   setupWebsiteEditor.querySelector("label").htmlFor = "setup-website";
   setupWebsiteRow.querySelector("[data-website-toggle]").setAttribute("aria-controls", setupWebsiteEditor.id);
   get("[data-setup-website]").replaceWith(setupWebsiteRow, setupWebsiteEditor);
+  get("[data-overview-website] .overview-channel-mark").append(setupWebsiteRow.querySelector("svg").cloneNode(true));
   const mediaPhotoCategories = [
     ["locations", "Location(s)"],
     ["uniforms", "Uniform(s)"],
@@ -784,6 +905,7 @@
       status.textContent = translated(connection.connected ? "Connected" : "Not connected");
       status.classList.toggle("is-connected", connection.connected);
     });
+    renderOverviewAccounts();
   }
 
   function applyLocale() {
@@ -989,6 +1111,7 @@
   });
   get("[data-appearance]").addEventListener("click", () => {
     root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+    usePageBrandPalette();
     renderNavigation();
     queueProfileSave();
   });
@@ -1089,27 +1212,113 @@
     scales: Array.from(panel.querySelectorAll("[data-personality-scale]"))
   }));
   const [brandAssessment, marketAssessment] = assessments;
-  const identitySample = get("[data-brand-identity-sample]");
-  const brandPreviewStyles = identitySample.style;
-  const typographyStyles = get(".brand-type-specimen").style;
-  const brandColorSwatches = all("[data-brand-swatch]");
-  const starterBrandColors = {
-    canvas: "#0b1320", surface: "#111a28", primary: "#88c9fc",
-    accent: "#d0a8ff", text: "#f7faff", muted: "#d4deeb"
+  const questionGuides = assessments.map(({ panel, scales }) => ({
+    panel, index: 0,
+    liquidSliders: typeof window.createGuidedLiquidSlider === "function"
+      ? scales.map(window.createGuidedLiquidSlider) : [],
+    questions: Array.from(panel.querySelectorAll("[data-guided-question]")),
+    count: panel.querySelector("[data-guided-question-count]"),
+    progress: panel.querySelector("[data-guided-progress]"),
+    previous: panel.querySelector("[data-guided-question-prev]"),
+    next: panel.querySelector("[data-guided-question-next]")
+  }));
+  const [brandGuide, marketingGuide] = questionGuides;
+  const marketingChoiceIcons = {
+    "Consumers": '<circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>',
+    "Businesses": '<rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V4h8v3M3 13h18M10 13v2h4v-2"/>',
+    "Consumers and businesses": '<circle cx="9" cy="8" r="3"/><circle cx="17" cy="10" r="2.5"/><path d="M2 21v-2a7 7 0 0 1 14 0v2M16 15a5 5 0 0 1 6 5v1"/>',
+    "Build brand awareness": '<path d="m3 11 15-7v16L3 13zM7 14l2 6h3l-2-5M21 8v8"/>',
+    "Grow my audience": '<circle cx="9" cy="7" r="3"/><path d="M2 21v-2a7 7 0 0 1 14 0v2M19 8v8M15 12h8"/>',
+    "Increase engagement": '<path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-8l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM7 9h10M7 13h7"/>',
+    "Generate leads": '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+    "Increase sales": '<path d="M3 20h18M5 17l5-5 4 4 7-9M15 7h6v6"/>',
+    "Retain customers": '<path d="M5 7H2V4M2 7a10 10 0 0 1 18-1M19 17h3v3M22 17a10 10 0 0 1-18 1"/>',
+    "Other": '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>'
   };
-  const brandColor = role => companyBrandPreview.style.getPropertyValue(`--preview-${role}`) || starterBrandColors[role];
+  const marketingChoiceGroups = all("[data-marketing-choices]");
+  marketingChoiceGroups.forEach(group => {
+    const select = field(group.dataset.marketingChoices);
+    Array.from(select.options).filter(option => option.value).forEach(option => {
+      const tile = document.createElement("button");
+      tile.type = "button";
+      tile.dataset.marketingChoice = option.value;
+      tile.innerHTML = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        marketingChoiceIcons[option.value] + '</svg><span></span>';
+      tile.addEventListener("click", () => {
+        select.value = select.value === option.value ? "" : option.value;
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+      group.append(tile);
+    });
+  });
+  function renderMarketingChoices() {
+    marketingChoiceGroups.forEach(group => {
+      const select = field(group.dataset.marketingChoices);
+      group.querySelectorAll("[data-marketing-choice]").forEach(tile => {
+        tile.setAttribute("aria-pressed", String(select.value === tile.dataset.marketingChoice));
+        tile.querySelector("span").textContent = translated(tile.dataset.marketingChoice);
+      });
+    });
+  }
+
+  function renderGuidedQuestion(guide) {
+    guide.questions.forEach((question, index) => { question.hidden = index !== guide.index; });
+    guide.count.textContent = ui("Question", "Pregunta") + " " +
+      (guide.index + 1) + " " + ui("of", "de") + " " + guide.questions.length;
+    guide.progress.max = guide.questions.length;
+    guide.progress.value = guide.index + 1;
+    guide.previous.disabled = guide.index === 0;
+    guide.previous.textContent = ui("← Previous question", "← Pregunta anterior");
+    guide.next.disabled = guide.index === guide.questions.length - 1;
+    guide.next.textContent = ui("Next question →", "Siguiente pregunta →");
+    if (guide === marketingGuide) renderMarketingChoices();
+    guide.liquidSliders.forEach(slider => slider.sync());
+  }
+  function moveGuidedQuestion(guide, direction) {
+    const nextIndex = guide.index + direction;
+    if (nextIndex < 0 || nextIndex >= guide.questions.length) return;
+    guide.index = nextIndex;
+    renderGuidedQuestion(guide);
+    const question = guide.questions[nextIndex];
+    const target = question.querySelector('[data-marketing-choice][aria-pressed="true"]')
+      || question.querySelector("[data-marketing-choice],input[type=range],select:not([hidden])");
+    target.focus({ preventScroll: true });
+    queueProfileSave();
+  }
+  questionGuides.forEach(guide => {
+    guide.previous.addEventListener("click", () => moveGuidedQuestion(guide, -1));
+    guide.next.addEventListener("click", () => moveGuidedQuestion(guide, 1));
+  });
+
+  const identitySample = get("[data-brand-identity-sample]");
+  const brandPreviewStyles = get('[data-screen="setup"]').style;
+  const typographySpecimens = all(".brand-type-specimen");
+  const brandColorSwatches = all("[data-brand-swatch]");
+  const pageBrandPalettes = {
+    light: { canvas: "#e9f3fa", surface: "#eef8ff", primary: "#00d2ff",
+      accent: "#0091ff", text: "#0b2545", muted: "#415875" },
+    dark: { canvas: "#0a1020", surface: "#0b2545", primary: "#00d2ff",
+      accent: "#7ce8ff", text: "#ffffff", muted: "#a9b9cb" }
+  };
+  const pageBrandPalette = () => pageBrandPalettes[root.dataset.theme === "light" ? "light" : "dark"];
+  const brandColor = role => companyBrandPreview.style.getPropertyValue(`--preview-${role}`) || pageBrandPalette()[role];
   const brandCoreFont = () => companyBrandPreview.style.getPropertyValue("--preview-core-font") || '"Inter", sans-serif';
   const sampleText = (score, low, middle, high) => translated(score <= 3 ? low : score >= 7 ? high : middle);
 
+  function assessmentDirection(scale) {
+    const score = Number(scale.value);
+    const ends = scale.closest(".personality-scale").querySelector(".personality-ends");
+    if (ends.querySelector("[data-liquid-midpoint]")) {
+      return ends.children[Math.round(score / Number(scale.max) * (ends.children.length - 1))].textContent;
+    }
+    if (score === 5) return translated("Balanced");
+    return (score < 5 ? ends.firstElementChild : ends.lastElementChild).textContent;
+  }
+
   function assessmentProfile({ scales }) {
     return scales.filter(scale => scale.dataset.assessed).map(scale => {
-      const score = Number(scale.value);
-      const item = scale.closest(".personality-scale");
-      const label = item.querySelector("label").textContent;
-      const ends = item.querySelector(".personality-ends");
-      const direction = score === 5 ? translated("Balanced")
-        : (score < 5 ? ends.firstElementChild : ends.lastElementChild).textContent;
-      return `${label} · ${direction} (${score}/${scale.max})`;
+      const label = scale.closest(".personality-scale").querySelector("label").textContent;
+      return `${label} · ${assessmentDirection(scale)} (${scale.value}/${scale.max})`;
     });
   }
 
@@ -1144,14 +1353,33 @@
   function renderTypographySample() {
     const core = brandCoreFont();
     const specimenHeading = companyBrandPreview.style.getPropertyValue("--preview-display-font") || core;
-    typographyStyles.setProperty("--specimen-core-font", core);
-    typographyStyles.setProperty("--specimen-heading-font", specimenHeading);
-    get("[data-type-core-font]").textContent = core.split('"')[1];
-    const typeHeading = get("[data-type-heading-font]");
-    typeHeading.textContent = specimenHeading.split('"')[1];
-    typeHeading.hidden = specimenHeading === core;
-    get("[data-type-metric]").textContent = new Intl.NumberFormat(locale).format(124680);
+    typographySpecimens.forEach(specimen => {
+      specimen.style.setProperty("--specimen-core-font", core);
+      specimen.style.setProperty("--specimen-heading-font", specimenHeading);
+      specimen.querySelector("[data-type-core-font]").textContent = core.split('"')[1];
+      const typeHeading = specimen.querySelector("[data-type-heading-font]");
+      typeHeading.textContent = specimenHeading.split('"')[1];
+      typeHeading.hidden = specimenHeading === core;
+      specimen.querySelector("[data-type-metric]").textContent = new Intl.NumberFormat(locale).format(124680);
+      if (specimen.classList.contains("overview-type-specimen")) {
+        specimen.querySelectorAll(".brand-type-rows dd").forEach(sample => { sample.title = sample.textContent; });
+      }
+    });
   }
+
+  const marketingAudienceHeadlines = {
+    "Consumers": ["Make everyday essentials easier", "Take your next step with confidence", "Create a life you’re excited about"],
+    "Businesses": ["Get your business essentials done", "Move your business forward", "Build a business you’re proud of"],
+    "Consumers and businesses": ["Simplify the things you need to do", "Move forward, at home or at work", "Build something you can be proud of"]
+  };
+  const marketingGoalActions = {
+    "Build brand awareness": ["Discover our brand", "Get to know us", "Explore our brand by invitation"],
+    "Grow my audience": ["Follow us", "Join our community", "Request access to our community"],
+    "Increase engagement": ["Share your thoughts", "Join the conversation", "Request a conversation"],
+    "Generate leads": ["Get in touch", "Talk with us", "Request a consultation"],
+    "Increase sales": ["Shop now", "Explore our offers", "Request access to our offers"],
+    "Retain customers": ["Explore what’s new", "Discover what’s next", "Ask about your next opportunity"]
+  };
 
   function renderMarketingSample() {
     const { price, breadth, access, industry, value, competition, experience, relationship } =
@@ -1160,8 +1388,14 @@
       sampleText(price, "Affordable options", "Balanced pricing", "Premium experience"),
       sampleText(breadth, "For a wide audience", "For customers with shared needs", "For a specialized audience")
     ].join(" · ");
-    get("[data-market-sample-headline]").textContent = sampleText(value,
-      "Get the essentials done", "Make your next step count", "Build something worth aspiring to");
+    const audience = marketingAnswer("audience");
+    const goal = marketingAnswer("goal");
+    const context = get("[data-market-sample-context]");
+    context.textContent = [withLabel(translated("Audience"), audience), withLabel(translated("Primary goal"), goal)].filter(Boolean).join(" · ");
+    context.hidden = !audience && !goal;
+    const headlines = marketingAudienceHeadlines[field("audience").value] ||
+      ["Get the essentials done", "Make your next step count", "Build something worth aspiring to"];
+    get("[data-market-sample-headline]").textContent = sampleText(value, ...headlines);
     get("[data-market-sample-approach]").textContent = [
       sampleText(industry, "We use proven methods.", "We combine proven methods with new ideas.", "We bring a new approach to the industry."),
       sampleText(competition, "Expect the standards you know.", "We improve on what already works.", "We offer a distinct alternative.")
@@ -1170,8 +1404,9 @@
       sampleText(experience, "Get what you need quickly.", "Get a smooth experience with help when needed.", "Get attention tailored to your needs."),
       sampleText(relationship, "Choose what you need, when you need it.", "Come back whenever you need us.", "Work with us as a long-term partner.")
     ].join(" ");
-    get("[data-market-sample-action]").textContent = sampleText(access,
-      "Browse available options", "Explore your options with us", "Request an invitation");
+    const actions = marketingGoalActions[field("goal").value] ||
+      ["Browse available options", "Explore your options with us", "Request an invitation"];
+    get("[data-market-sample-action]").textContent = sampleText(access, ...actions);
   }
 
   function renderAssessment({ panel, scales }) {
@@ -1182,12 +1417,19 @@
       scale.closest(".personality-scale").querySelector("[data-personality-value]").textContent = rating;
     });
     panel.querySelector("[data-personality-progress]").value = assessedCount;
-    const count = panel.querySelector("[data-personality-count]");
+    const count = panel === marketAssessment.panel
+      ? get("[data-marketing-tools] [data-personality-count]")
+      : panel.querySelector("[data-personality-count]");
     const countText = translated("{count}/{total} assessed")
       .replace("{count}", assessedCount).replace("{total}", scales.length);
     if (count.textContent !== countText) count.textContent = countText;
-    if (panel === brandAssessment.panel) renderBrandIdentitySample();
-    else if (panel === marketAssessment.panel) renderMarketingSample();
+    if (panel === brandAssessment.panel) {
+      renderBrandIdentitySample();
+      renderGuidedQuestion(brandGuide);
+    } else if (panel === marketAssessment.panel) {
+      renderMarketingSample();
+      renderGuidedQuestion(marketingGuide);
+    }
   }
 
   assessments.forEach(assessment => {
@@ -1228,6 +1470,8 @@
       get('[data-service-model][value="online"]').checked ? translated("Online") : ""
     ].filter(Boolean).join(" · ");
     const profile = [
+      withLabel(translated("Audience"), marketingAnswer("audience")),
+      withLabel(translated("Primary goal"), marketingAnswer("goal")),
       ...assessmentProfile(marketAssessment),
       withLabel(translated("Primary geographic market"), reach)
     ].filter(Boolean);
@@ -1239,13 +1483,23 @@
     }
   });
 
-  all("[data-strength-toggle]").forEach(button => {
-    button.addEventListener("click", () => {
-      const details = get("#" + button.getAttribute("aria-controls"));
-      details.hidden = !details.hidden;
-      button.setAttribute("aria-expanded", String(!details.hidden));
-    });
-  });
+  function syncReviewCardExpansion(section) {
+    const card = get(`#strength-${section}`);
+    const expanded = card.hasAttribute("data-review-expanded");
+    const button = get(`[data-review-expand="${section}"]`);
+    button.setAttribute("aria-expanded", String(expanded));
+    button.querySelector("span").textContent = expanded ? ui("Collapse", "Contraer") : ui("Expand", "Expandir");
+    get(`#strength-next-${section}`).hidden = !expanded;
+    card.querySelector(".strength-improve").hidden = !expanded;
+    get(`[data-${section}-review-more]`).hidden = !expanded;
+  }
+
+  function syncProfileReviewDetailsToggle(section) {
+    const button = get(`[data-${section}-review-more]`);
+    const expanded = !get(`#strength-more-${section}`).hidden;
+    button.setAttribute("aria-expanded", String(expanded));
+    button.textContent = expanded ? ui("Hide details", "Ocultar detalles") : ui("View details", "Ver detalles");
+  }
 
   function renderCompanyReview() {
     const profileSource = ui("Website header or social profile", "Encabezado del sitio web o perfil social");
@@ -1257,35 +1511,37 @@
     const industrySource = ui("Public business category or offerings", "Categoría pública del negocio u oferta");
     const aboutSource = ui("About page or public profile, if stated", "Página Acerca de o perfil público, si se indica");
     const companySource = ui("Company input", "Datos de la empresa");
-    const provided = ui("Provided", "Proporcionado");
-    const missing = ui("Missing", "Falta");
-    const suggested = ui("Suggested", "Sugerido");
-    const companySetup = ui("Company Setup", "Configuración de empresa");
     const row = (label, detail, source = companySource, required = false, status = detail ? "provided" : "missing") =>
       ({ label: translated(label), detail, source, required, status });
 
     const models = serviceModels.filter(option => option.checked);
     const employee = translated(employeeBrackets[employeeCount.valueAsNumber].label);
     const operational = operationalOptions.filter(option => option.checked)
-      .map(option => option.nextElementSibling.textContent.trim()).join(", ");
+      .map(option => {
+        const title = option.nextElementSibling.textContent.trim();
+        const qualifier = option.closest("label").querySelector("[data-operational-qualifier]")?.textContent.trim();
+        return [title, qualifier].filter(Boolean).join(" ");
+      }).join(", ");
     const employeeReviewed = employeeCountConfirmed || employeeCount.value !== employeeCount.defaultValue;
     const operationalReviewed = operationalProfileConfirmed || isOperationalProfileDirty;
+    const hasAddress = models.some(option => option.value === "visit-us");
+    const hasServiceArea = models.some(option => option.value === "visit-customers");
     const locationRows = [
       row("Service model", models.map(option => option.nextElementSibling.textContent.trim()).join(", "), serviceSource),
-      ...(models.some(option => option.value === "visit-us") ? [row("Street address", value("address"), addressSource)] : []),
-      ...(models.some(option => option.value === "visit-customers") ? [row("Service area", value("service-area"), marketSource)] : []),
+      ...(hasAddress ? [row("Street address", value("address"), addressSource)] : []),
+      ...(hasServiceArea ? [row("Service area", value("service-area"), marketSource)] : []),
       row("Primary geographic market", selectedLabel("market-geography"), marketSource),
       row("Industry", value("industry") === "Other" ? value("industry-other") : selectedLabel("industry"), industrySource),
       row("Sub-industry", value("sub-industry") === "Other" ? value("sub-industry-other") : selectedLabel("sub-industry"), industrySource)
     ];
     const groups = [
-      { name: translated("Company basics"), rows: [
+      { name: translated("Company basics"), weight: 35, rows: [
         row("Business name", value("name"), profileSource, true),
         row("Description", value("description"), descriptionSource, true),
         row("Logo", fileNames("logo"), logoSource)
       ]},
-      { name: translated("Location and Industry"), rows: locationRows },
-      { name: translated("Company details"), rows: [
+      { name: translated("Location and Industry"), weight: 35, rows: locationRows },
+      { name: translated("Company details"), weight: 30, rows: [
         row("Mission statement", value("mission"), aboutSource),
         row("Year founded", companyFoundedYear.value && companyFoundedYear.validity.valid ? companyFoundedYear.value : "", aboutSource),
         row("Number of employees", employee, companySource, false, employeeReviewed ? "provided" : "suggested"),
@@ -1293,49 +1549,7 @@
           operationalReviewed ? "provided" : "suggested")
       ]}
     ];
-    const rows = groups.flatMap(group => group.rows);
-    const completeCount = rows.filter(item => item.status === "provided").length;
-    const score = Math.round(100 * completeCount / rows.length);
-    const incomplete = rows.filter(item => item.status !== "provided");
-    const card = get("#strength-company");
-    const meter = card.querySelector(".strength-score");
-    meter.style.setProperty("--strength-value", score + "%");
-    meter.setAttribute("aria-valuenow", String(score));
-    meter.setAttribute("aria-valuetext", ui(score + "% complete", score + "% completo"));
-    const number = document.createTextNode(String(score));
-    const percent = document.createElement("span");
-    percent.textContent = "%";
-    get("[data-company-review-score]").replaceChildren(number, percent);
-    get("[data-company-review-progress]").textContent = ui("Profile completeness", "Completitud del perfil");
-    get("[data-company-review-count]").textContent = ui(
-      completeCount + " of " + rows.length + " applicable details provided",
-      completeCount + " de " + rows.length + " datos aplicables proporcionados"
-    );
-    const next = get("[data-company-review-next]");
-    next.replaceChildren(...incomplete.slice(0, 3).map(item => {
-      const entry = document.createElement("li");
-      const marker = document.createElement("span");
-      marker.className = "strength-marker";
-      marker.setAttribute("aria-hidden", "true");
-      const label = document.createElement("span");
-      label.textContent = item.label;
-      const status = document.createElement("span");
-      status.className = "company-review-status";
-      status.dataset.status = item.status;
-      status.toggleAttribute("data-required", item.required && item.status === "missing");
-      status.textContent = item.status === "suggested" ? ui("Confirm", "Confirmar") : item.required ? translated("Required") : missing;
-      entry.append(marker, label, status);
-      return entry;
-    }));
-    if (!incomplete.length) {
-      const entry = document.createElement("li");
-      entry.dataset.complete = "";
-      entry.textContent = ui("All applicable company details provided.", "Todos los datos aplicables de la empresa están proporcionados.");
-      next.append(entry);
-    }
-    get("[data-company-review-more]").textContent = incomplete.length > 3
-      ? ui("View all details (" + incomplete.length + " to review)", "Ver todos los datos (" + incomplete.length + " por revisar)")
-      : ui("View all details", "Ver todos los datos");
+    renderProfileReviewScore("company", groups);
 
     const sources = [
       channelWebsite.saved ? translated("Website") + " · " + channelWebsite.saved : "",
@@ -1355,7 +1569,63 @@
       sourcePanel.append(heading, sourceList, note);
     }
 
-    const detailPanel = get("[data-company-review-details]");
+    renderProfileReviewDetails("company", groups, ui("Confirm in Company details", "Confirma en Datos de la empresa"));
+    summary("company", groups.flatMap(group => group.rows).map(item => withLabel(item.label, item.detail)));
+  }
+
+  function renderProfileReviewScore(section, groups) {
+    const rows = groups.flatMap(group => group.rows);
+    const completeCount = rows.filter(item => item.status === "provided").length;
+    const progress = groups.map(group => {
+      const providedCount = group.rows.filter(item => item.status === "provided").length;
+      const earned = Math.round(group.weight * providedCount / group.rows.length);
+      return { name: group.name, earned, remaining: group.weight - earned };
+    });
+    const score = progress.reduce((total, group) => total + group.earned, 0);
+    const card = get(`#strength-${section}`);
+    const meter = card.querySelector(".strength-score");
+    meter.style.setProperty("--strength-value", score + "%");
+    meter.setAttribute("aria-valuenow", String(score));
+    meter.setAttribute("aria-valuetext", ui(score + "% complete", score + "% completo"));
+    const number = document.createTextNode(String(score));
+    const percent = document.createElement("span");
+    percent.textContent = "%";
+    get(`[data-${section}-review-score]`).replaceChildren(number, percent);
+    get(`[data-${section}-review-progress]`).textContent = ui("Profile completeness", "Completitud del perfil");
+    get(`[data-${section}-review-count]`).textContent = ui(
+      completeCount + " of " + rows.length + " applicable details provided",
+      completeCount + " de " + rows.length + " datos aplicables proporcionados"
+    );
+    const next = get(`[data-${section}-review-next]`);
+    next.replaceChildren(...progress.map(group => {
+      const entry = document.createElement("li");
+      const marker = document.createElement("span");
+      marker.className = "strength-marker";
+      if (group.remaining === 0) {
+        entry.dataset.complete = "";
+        marker.setAttribute("role", "img");
+        marker.setAttribute("aria-label", ui("Complete", "Completo"));
+      } else {
+        marker.setAttribute("aria-hidden", "true");
+      }
+      const label = document.createElement("span");
+      label.textContent = group.name;
+      const weight = document.createElement("span");
+      weight.className = "strength-weight";
+      weight.textContent = group.remaining ? "(+" + group.remaining + "%)" : "";
+      entry.append(marker, label, weight);
+      return entry;
+    }));
+    syncProfileReviewDetailsToggle(section);
+    syncReviewCardExpansion(section);
+  }
+
+  function renderProfileReviewDetails(section, groups, confirmationSource) {
+    const provided = ui("Provided", "Proporcionado");
+    const missing = ui("Missing", "Falta");
+    const suggested = ui("Suggested", "Sugerido");
+    const companySetup = ui("Company Setup", "Configuración de empresa");
+    const detailPanel = get(`[data-${section}-review-details]`);
     detailPanel.replaceChildren(...groups.map(group => {
       const section = document.createElement("section");
       section.className = "company-review-group";
@@ -1379,81 +1649,288 @@
         const source = document.createElement("span");
         source.className = "company-review-source";
         source.textContent = item.status === "provided" ? companySetup
-          : item.status === "suggested" ? ui("Confirm in Company details", "Confirma en Datos de la empresa")
+          : item.status === "suggested" ? confirmationSource
           : ui("Possible source: ", "Posible fuente: ") + item.source;
         meta.append(status, source);
         definition.append(answer, meta);
+        if (item.files?.length) {
+          const preview = document.createElement("details");
+          preview.className = "offering-review-media";
+          const toggle = document.createElement("summary");
+          toggle.textContent = translated("Preview attachments");
+          const attachments = document.createElement("ul");
+          attachments.className = "offering-list";
+          preview.append(toggle, attachments);
+          preview.addEventListener("toggle", () => {
+            clearMediaPreviews(attachments);
+            attachments.replaceChildren(...(preview.open && preview.isConnected
+              ? item.files.map(offeringAttachment) : []));
+          });
+          definition.append(preview);
+        }
         list.append(term, definition);
       });
       section.append(heading, list);
       return section;
     }));
-    summary("company", rows.map(item => withLabel(item.label, item.detail)));
   }
 
-  get("[data-company-review-more]").addEventListener("click", () => {
-    const title = get("#strength-heading-company [data-strength-toggle]");
-    if (title.getAttribute("aria-expanded") !== "true") title.click();
-    get("#strength-more-company").scrollIntoView({ block: "nearest", behavior: "instant" });
+  function renderBrandReview() {
+    const brandSource = ui("Brand Identity", "Identidad de marca");
+    const row = (label, detail, confirmed, status = confirmed ? "provided" : "suggested") =>
+      ({ label, detail, status, source: brandSource });
+    const personalityRows = brandAssessment.scales.map(scale => {
+      const label = scale.closest(".personality-scale").querySelector("label").textContent;
+      const assessed = Boolean(scale.dataset.assessed);
+      return row(label, assessed ? `${assessmentDirection(scale)} (${scale.value}/${scale.max})` : translated("Not assessed"), assessed,
+        assessed ? "provided" : "missing");
+    });
+    const colorRows = companyColors.map(input =>
+      row(input.closest("label").firstChild.textContent.trim(), input.value.toUpperCase(),
+        brandPaletteConfirmed || editedColors.has(input)));
+    const fontRows = companyFonts.map(input => {
+      const labels = { core: ui("Core brand and UI font", "Fuente principal de marca e interfaz"),
+        display: ui("Display font", "Fuente de titulares"), mono: ui("Monospace font", "Fuente monoespaciada") };
+      const detail = input.value || translated(input.dataset.companyFont === "display" ? "Use core font" : "None");
+      return row(labels[input.dataset.companyFont], detail, brandTypographyConfirmed || editedFonts.has(input));
+    });
+    const groups = [
+      { name: translated("Brand personality"), weight: 35, rows: personalityRows },
+      { name: translated("Color palette"), weight: 35, rows: colorRows },
+      { name: translated("Typography"), weight: 30, rows: fontRows }
+    ];
+    renderProfileReviewScore("brand", groups);
+    renderProfileReviewDetails("brand", groups, ui("Confirm in Brand Identity", "Confirma en Identidad de marca"));
+  }
+
+  function renderProductsReview() {
+    const offeringType = selectedOfferingType();
+    const activeOffers = activeOfferings();
+    const source = translated("Products & Services");
+    const row = (label, detail, required = false, files = []) =>
+      ({ label, detail, status: detail ? "provided" : "missing", required, source, files });
+
+    const selectedKinds = Object.keys(offeringLabels).filter(canAddOffering);
+    const entries = selectedKinds.flatMap(kind => {
+      const saved = activeOffers.filter(offering => offering.kind === kind);
+      return saved.length ? saved : [{ kind, name: "", description: "", files: [] }];
+    });
+    if (!entries.length) entries.push({ kind: "", name: "", description: "", files: [] });
+
+    const catalogRows = [];
+    const mediaRows = [];
+    entries.forEach(offering => {
+      const name = offering.name?.trim() || "";
+      const typeLabel = offering.kind ? translated(offeringLabels[offering.kind].type) : ui("Offering", "Producto o servicio");
+      const context = name || typeLabel;
+      const photos = (offering.files || []).filter(file => file.kind === "photo");
+      const videos = (offering.files || []).filter(file => file.kind === "video");
+      catalogRows.push(
+        row(offering.kind ? translated(offeringLabels[offering.kind].name) : translated("Offering name"), name, true),
+        row(context + " · " + translated("Description"), offering.description?.trim() || "", true)
+      );
+      mediaRows.push(
+        row(context + " · " + translated("Photos"), offeringMediaCount(photos), false, photos),
+        row(context + " · " + translated("Videos"), offeringMediaCount(videos), false, videos)
+      );
+    });
+    const groups = [
+      { name: translated("Offering type"), weight: 10, rows: [
+        row(translated("Offering type"), offeringType ? translated(offeringType) : "", true)
+      ]},
+      { name: ui("Offering details", "Detalles de productos y servicios"), weight: 60, rows: catalogRows },
+      { name: ui("Offering media", "Multimedia de productos y servicios"), weight: 30, rows: mediaRows }
+    ];
+    renderProfileReviewScore("products", groups);
+    clearMediaPreviews(get("[data-products-review-details]"));
+    renderProfileReviewDetails("products", groups, ui("Confirm in Products & Services", "Confirma en Productos y servicios"));
+    summary("products", [offeringType && translated(offeringType), offeringCount(activeOffers.length)]);
+    get("[data-review-offering-draft]").hidden = !hasOfferingDraft() && !pausedOfferingEdits.size;
+  }
+
+  function renderMarketingReview() {
+    const source = translated("Marketing");
+    const row = (label, detail, assessed = Boolean(detail)) =>
+      ({ label, detail, status: assessed ? "provided" : "missing", source });
+    const positioningRows = marketAssessment.scales.map(scale => {
+      const label = scale.closest(".personality-scale").querySelector("label").textContent;
+      const assessed = Boolean(scale.dataset.assessed);
+      return row(label, assessed ? `${assessmentDirection(scale)} (${scale.value}/${scale.max})` : translated("Not assessed"), assessed);
+    });
+    const audience = marketingAnswer("audience");
+    const goal = marketingAnswer("goal");
+    const groups = [
+      { name: translated("Audience"), weight: 20, rows: [row(translated("Audience"), audience)] },
+      { name: translated("Primary goal"), weight: 20, rows: [row(translated("Primary goal"), goal)] },
+      { name: translated("Market positioning"), weight: 60, rows: positioningRows }
+    ];
+    renderProfileReviewScore("marketing", groups);
+    renderProfileReviewDetails("marketing", groups, ui("Confirm in Marketing", "Confirma en Marketing"));
+    summary("marketing", [
+      withLabel(translated("Audience"), audience),
+      withLabel(translated("Primary goal"), goal),
+      ...assessmentProfile(marketAssessment)
+    ]);
+  }
+
+  function renderChannelsReview() {
+    const source = translated("Connected Channels");
+    const website = channelWebsite.saved;
+    const socialRows = Object.values(channelConnections).map(channel => ({
+      label: translated(channel.title),
+      detail: translated(channel.connected ? "Connected" : "Not connected"),
+      status: channel.connected ? "provided" : "missing",
+      source
+    }));
+    const groups = [
+      { name: translated("Website"), weight: 35, rows: [{
+        label: translated("Website URL"), detail: website, status: website ? "provided" : "missing", source
+      }]},
+      { name: translated("Social Media"), weight: 65, rows: socialRows }
+    ];
+    renderProfileReviewScore("channels", groups);
+    renderProfileReviewDetails("channels", groups, ui("Confirm in Connected Channels", "Confirma en Canales conectados"));
+    summary("channels", [
+      withLabel(translated("Website URL"), website),
+      ...Object.values(channelConnections).filter(channel => channel.connected).map(channel => translated(channel.title))
+    ]);
+  }
+
+  function renderMediaReview() {
+    const source = translated("Media & Content");
+    const row = (label, detail, files = []) =>
+      ({ label: translated(label), detail, status: detail ? "provided" : "missing", source, files });
+    const uploads = [
+      ["gallery", "Image gallery"],
+      ["intro-video", "Video introduction"],
+      ...mediaPhotoCategories
+    ];
+    const uploadRows = uploads.map(([name, label]) => {
+      const files = Array.from(get(`[data-file="${name}"]`).files, file => ({
+        file, kind: fileMediaType(file) === "video" ? "video" : "photo"
+      }));
+      return row(label, fileNames(name), files);
+    });
+    const pillars = mediaChoiceAnswer("content-pillars");
+    const preferences = mediaChoiceAnswer("production-preferences");
+    const groups = [
+      { name: translated("Media uploads"), weight: 60, rows: uploadRows },
+      { name: translated("Content pillars"), weight: 20, rows: [row("Content pillars", pillars)] },
+      { name: translated("Production preferences"), weight: 20, rows: [row("Production preferences", preferences)] }
+    ];
+    renderProfileReviewScore("media", groups);
+    clearMediaPreviews(get("[data-media-review-details]"));
+    renderProfileReviewDetails("media", groups, ui("Confirm in Media & Content", "Confirma en Multimedia y contenido"));
+    summary("media", groups.flatMap(group => group.rows).map(item => withLabel(item.label, item.detail)));
+  }
+
+  ["company", "brand", "products", "marketing", "channels", "media"].forEach(section => {
+    const card = get(`#strength-${section}`);
+    const details = get(`#strength-more-${section}`);
+    const expand = get(`[data-review-expand="${section}"]`);
+    const button = get(`[data-${section}-review-more]`);
+    expand.addEventListener("click", () => {
+      const expanded = card.toggleAttribute("data-review-expanded");
+      if (!expanded) {
+        details.hidden = true;
+        details.querySelectorAll("details[open]").forEach(panel => { panel.open = false; });
+        syncProfileReviewDetailsToggle(section);
+      }
+      syncReviewCardExpansion(section);
+      card.scrollIntoView({ block: "nearest", behavior: "instant" });
+    });
+    button.addEventListener("click", () => {
+      details.hidden = !details.hidden;
+      syncProfileReviewDetailsToggle(section);
+      const target = details.hidden ? button : details;
+      target.scrollIntoView({ block: "nearest", behavior: "instant" });
+    });
   });
+
+  const overviewAccountList = get(".overview-accounts");
+  window.createAccordionGallery(get(".overview-sections"), {
+    defaultIndex: -1,
+    expandRatio: 0.52,
+    trigger: "hover",
+    overlayColor: "#0b0b0c"
+  });
+
+  overviewAccountList.addEventListener("click", event => {
+    const option = event.target.closest("[data-overview-open-source]");
+    if (!option) return;
+    const source = option.dataset.overviewOpenSource;
+    returnToReview = true;
+    show("channels");
+    const control = get(source === "website" ? '[data-step="channels"] [data-website-toggle]' : `[data-step="channels"] [data-channel-toggle="${source}"]`);
+    control.scrollIntoView({ block: "center" });
+    if (source === "website") channelWebsite.open();
+    else control.focus({ preventScroll: true });
+  });
+
+  function renderOverviewAccounts() {
+    const website = channelWebsite.saved;
+    const connectedCount = Object.values(channelConnections).filter(connection => connection.connected).length + Number(Boolean(website));
+    const total = Object.keys(channelConnections).length + 1;
+    get("[data-overview-account-count]").textContent = ui(connectedCount + " of " + total + " sources added", connectedCount + " de " + total + " fuentes añadidas");
+    const websiteRow = get("[data-overview-website]");
+    websiteRow.hidden = false;
+    websiteRow.toggleAttribute("data-connected", Boolean(website));
+    websiteRow.title = `${translated("Website")} · ${website || translated("Not connected")}`;
+    const websiteAction = websiteRow.querySelector("button");
+    websiteAction.setAttribute("aria-label", `${translated(website ? "Edit" : "Add")} · ${websiteRow.title}`);
+    websiteAction.title = websiteAction.getAttribute("aria-label");
+    get("[data-overview-website-label]").textContent = translated("Website");
+    all("[data-overview-account]").forEach(row => {
+      const connected = channelConnections[row.dataset.overviewAccount].connected;
+      const name = row.dataset.overviewAccount === "facebook" ? "Facebook" : "Instagram";
+      row.hidden = false;
+      row.toggleAttribute("data-connected", connected);
+      row.title = `${name} · ${translated(connected ? "Connected" : "Not connected")}`;
+      const action = row.querySelector("button");
+      action.setAttribute("aria-label", `${translated(connected ? "Edit" : "Connect")} · ${row.title}`);
+      action.title = action.getAttribute("aria-label");
+      row.querySelector(".overview-account-label").textContent = name;
+    });
+    Array.from(overviewAccountList.children).forEach((row, index) => {
+      row.style.setProperty("--account-expanded-position", `${(index + 0.5) / total * 100}%`);
+    });
+  }
+
+  function renderReviewMeters() {
+    const sectionMeters = all(".strength-stack .strength-card:not(#strength-overview) .strength-score");
+    const overviewScore = Math.round(sectionMeters.reduce((total, meter) => total + Number(meter.getAttribute("aria-valuenow")), 0) / sectionMeters.length);
+    const overviewMeter = get("#strength-overview .strength-score");
+    overviewMeter.setAttribute("aria-valuenow", String(overviewScore));
+    overviewMeter.setAttribute("aria-valuetext", ui(overviewScore + "% complete", overviewScore + "% completo"));
+    overviewMeter.style.setProperty("--strength-value", overviewScore + "%");
+    const overviewScoreLabel = get("[data-overview-score]");
+    overviewScoreLabel.firstChild.nodeValue = String(overviewScore);
+    all(".strength-score").forEach(meter => {
+      const score = Number(meter.getAttribute("aria-valuenow"));
+      let band = "red";
+      if (score >= 60) band = "green";
+      else if (score >= 45) band = "yellow";
+      else if (score >= 36) band = "orange";
+      meter.dataset.scoreBand = band;
+    });
+  }
+
+  function refreshBrandReview() {
+    if (currentPage !== "review") return;
+    renderBrandReview();
+    renderReviewMeters();
+  }
 
   function renderReview() {
     summary("brand", assessmentProfile(brandAssessment));
     renderCompanyReview();
-    const offeringType = selectedOfferingType();
-    const activeOffers = activeOfferings();
-    get("[data-review-offerings-complete]").toggleAttribute("data-complete", Boolean(activeOffers.length));
-    summary("products", [offeringType && translated(offeringType), offeringCount(activeOffers.length)]);
-    get("[data-review-offering-draft]").hidden = !hasOfferingDraft() && !pausedOfferingEdits.size;
-    const reviewOffers = get("[data-review-offerings]");
-    clearMediaPreviews(reviewOffers);
-    reviewOffers.replaceChildren(...activeOffers.map(offering => {
-      const row = document.createElement("li");
-      const name = document.createElement("strong");
-      const description = document.createElement("p");
-      name.textContent = offering.name;
-      description.textContent = offering.description;
-      row.append(name, description);
-      const media = offeringDetails(offering);
-      if (media) {
-        const details = document.createElement("small");
-        details.textContent = media;
-        row.append(details);
-      }
-      if (offering.files.length) {
-        const preview = document.createElement("details");
-        preview.className = "offering-review-media";
-        const toggle = document.createElement("summary");
-        toggle.textContent = translated("Preview attachments");
-        const attachments = document.createElement("ul");
-        attachments.className = "offering-list";
-        preview.append(toggle, attachments);
-        preview.addEventListener("toggle", () => {
-          clearMediaPreviews(attachments);
-          attachments.replaceChildren(...(preview.open && preview.isConnected
-            ? offering.files.map(offeringAttachment) : []));
-        });
-        row.append(preview);
-      }
-      return row;
-    }));
-    reviewOffers.hidden = !activeOffers.length;
-    summary("marketing", [
-      withLabel(translated("Audience"), marketingAnswer("audience")),
-      withLabel(translated("Primary goal"), marketingAnswer("goal")),
-      ...assessmentProfile(marketAssessment)
-    ]);
-    summary("channels", [
-      withLabel(translated("Website URL"), channelWebsite.saved),
-      ...Object.values(channelConnections).filter(channel => channel.connected).map(channel => translated(channel.title))
-    ]);
-    summary("media", [
-      withLabel(translated("Image gallery"), fileNames("gallery")),
-      withLabel(translated("Video introduction"), fileNames("intro-video")),
-      ...mediaPhotoCategories.map(([name, label]) => withLabel(translated(label), fileNames(name))),
-      withLabel(translated("Content pillars"), mediaChoiceAnswer("content-pillars")),
-      withLabel(translated("Production preferences"), mediaChoiceAnswer("production-preferences"))
-    ]);
+    renderBrandReview();
+    renderProductsReview();
+    renderMarketingReview();
+    renderChannelsReview();
+    renderMediaReview();
+    renderReviewMeters();
+    renderOverviewAccounts();
   }
 
   function renderNextButtons() {
@@ -1479,7 +1956,9 @@
     if (page === "review" && !returnToReview) setupComplete = true;
     if (leavingProducts && !offeringEditor.hidden && !hasOfferingDraft()) closeOfferingEditor();
     if (leavingProducts) offeringMedia.querySelectorAll("details[open]").forEach(details => { details.open = false; });
-    if (page !== "review") get("[data-review-offerings]").querySelectorAll("details[open]").forEach(details => { details.open = false; });
+    if (page !== "review") {
+      all(":is([data-review-offerings],[data-media-review-details]) details[open]").forEach(details => { details.open = false; });
+    }
     if (page !== "resume" && page !== "account" && !get('[data-screen="account"]').hidden) {
       get("#preview-registration").reset();
       validateRegistrationPasswords();
@@ -1565,14 +2044,16 @@
       toggle.focus();
     }
 
-    toggle.addEventListener("click", () => {
+    function open() {
       if (editor.hidden) {
         input.value = saved;
         editor.hidden = false;
         refresh();
       }
       input.focus();
-    });
+    }
+
+    toggle.addEventListener("click", open);
     editor.querySelector("[data-website-save]").addEventListener("click", save);
     editor.querySelector("[data-website-cancel]").addEventListener("click", () => {
       setSaved(saved);
@@ -1588,6 +2069,7 @@
 
     return {
       get saved() { return saved; },
+      open,
       refresh,
       setSaved,
       reportValidity() {
@@ -2241,6 +2723,9 @@
   let reviewedLogoUrl = null;
   let logoEvidence = "";
   const editedColors = new Set();
+  const editedFonts = new Set();
+  let brandPaletteConfirmed = false;
+  let brandTypographyConfirmed = false;
   const brandAppColors = get("[data-brand-app-colors]");
   brandAppColors.addEventListener("change", () => {
     get("[data-brand-app-groups]").hidden = !brandAppColors.checked;
@@ -2269,9 +2754,11 @@
     if (logoEvidence === "unreadable") notes.push(translated("This logo could not be analyzed. Try another image."));
     if (missing.length || notes.length) notes.push(translated("Recommendations use the evidence available."));
     get("[data-brand-source-summary]").textContent = notes.join(" ");
-    get("[data-brand-color-source]").textContent = translated(logoEvidence === "sampled"
-      ? "The primary color is sampled from your logo. The other colors are recommendations."
-      : "These are starter colors. Add a readable logo to sample a brand color.");
+    const editedPrimary = editedColors.has(get('[data-company-color="primary"]'));
+    const colorSource = logoEvidence === "sampled"
+      ? (editedPrimary ? "Logo-based recommendations are used for unedited colors." : "The primary color is sampled from your logo. The other colors are recommendations.")
+      : "Starter colors follow the webpage appearance. Add a readable logo to sample a brand color.";
+    get("[data-brand-color-source]").textContent = translated(colorSource);
     get("[data-brand-font-source]").textContent = translated(
       "Font choices are Google Fonts recommendations. Font identity has not been verified."
     );
@@ -2307,7 +2794,11 @@
     renderTypographySample();
     renderBrandIdentitySample();
   }
-  companyFonts.forEach(input => input.addEventListener("change", renderCompanyFonts));
+  companyFonts.forEach(input => input.addEventListener("change", () => {
+    editedFonts.add(input);
+    renderCompanyFonts();
+    refreshBrandReview();
+  }));
 
   companyColors.forEach(picker => {
     const hex = picker.closest(".company-swatch").querySelector('input[type="text"]');
@@ -2316,12 +2807,14 @@
       editedColors.add(picker);
       syncHex();
       renderCompanyPreviewColors();
+      refreshBrandReview();
     });
     hex.addEventListener("input", () => {
       if (/^#?[\da-f]{6}$/i.test(hex.value)) {
         picker.value = "#" + hex.value.replace(/^#/, "");
         editedColors.add(picker);
         renderCompanyPreviewColors();
+        refreshBrandReview();
       }
     });
     hex.addEventListener("blur", syncHex);
@@ -2348,6 +2841,11 @@
   }
 
   function renderBrandSwatches() {
+    const overviewType = get(".overview-type-specimen");
+    ["text", "muted"].forEach(role => {
+      const ink = readableInk(hexRgb(pageBrandPalette().surface), hexRgb(brandColor(role)));
+      overviewType.style.setProperty(`--overview-type-${role}`, `rgb(${ink.join(", ")})`);
+    });
     brandColorSwatches.forEach(swatch => {
       const hex = brandColor(swatch.dataset.brandSwatch);
       const role = translated(swatch.dataset.colorLabel);
@@ -2356,6 +2854,14 @@
       swatch.style.backgroundColor = hex;
       swatch.style.setProperty("--brand-swatch-color", hex);
       swatch.dataset.swatchLabel = role;
+      if (swatch.closest(".overview-palette")) {
+        const compactLabels = {
+          primary: ui("Primary", "Primario"), accent: ui("Accent", "Acento"),
+          canvas: translated("Canvas"), surface: translated("Surface"),
+          text: ui("Text", "Texto"), muted: ui("Muted", "Atenuado")
+        };
+        swatch.dataset.overviewSwatchLabel = compactLabels[swatch.dataset.brandSwatch];
+      }
       swatch.dataset.swatchHex = hexLabel;
       swatch.setAttribute("aria-label", label);
       swatch.title = label;
@@ -2363,7 +2869,7 @@
   }
 
   function renderBrandIdentityPalette(risk) {
-    const palette = Object.fromEntries(Object.keys(starterBrandColors).map(role => [role, hexRgb(brandColor(role))]));
+    const palette = Object.fromEntries(Object.keys(pageBrandPalette()).map(role => [role, hexRgb(brandColor(role))]));
     const { canvas, surface, primary, accent, text, muted } = palette;
     const accentBlend = mixColor(primary, accent, risk / 10);
     const contrastTarget = readableInk(surface, surface);
@@ -2380,6 +2886,20 @@
     Object.entries(sampleColors).forEach(([role, rgb]) => {
       brandPreviewStyles.setProperty(`--sample-${role}`, colorHex(rgb));
     });
+  }
+
+  function updateBrandPalette(palette) {
+    companyColors.forEach(input => {
+      if (editedColors.has(input)) return;
+      const color = palette[input.dataset.companyColor];
+      input.value = color;
+      input.closest(".company-swatch").querySelector('input[type="text"]').value = color.toUpperCase();
+    });
+    renderCompanyPreviewColors();
+  }
+
+  function usePageBrandPalette() {
+    if (!companyLogo.files[0]) updateBrandPalette(pageBrandPalette());
   }
 
   function renderCompanyPreviewColors() {
@@ -2455,14 +2975,8 @@
       text: dark,
       muted: mixColor(dark, light, 0.28)
     };
-    companyColors.forEach(input => {
-      if (editedColors.has(input)) return;
-      const hex = colorHex(palette[input.dataset.companyColor]);
-      input.value = hex;
-      input.closest(".company-swatch").querySelector('input[type="text"]').value = hex.toUpperCase();
-    });
     renderCompanyFonts();
-    renderCompanyPreviewColors();
+    updateBrandPalette(Object.fromEntries(Object.entries(palette).map(([role, rgb]) => [role, colorHex(rgb)])));
   }
 
   function setFileDropStatus(status, message) {
@@ -2472,6 +2986,12 @@
 
   function showLogoPreview(visible) {
     logoPreview.hidden = !visible;
+    all("[data-live-preview-logo]").forEach(image => {
+      image.hidden = !visible;
+      if (visible) image.src = logoUrl;
+      else image.removeAttribute("src");
+    });
+    get("[data-overview-add-logo]").hidden = visible;
     logoHint.hidden = visible;
     logoReplace.hidden = !visible;
     companyLogo.setAttribute("aria-describedby", `company-logo-optional ${visible ? logoReplace.id : logoHint.id} company-logo-status`);
@@ -2528,12 +3048,16 @@
     logoRemove.hidden = !file;
     logoUrl = file ? URL.createObjectURL(file) : "";
     logoEvidence = "";
+    brandPaletteConfirmed = false;
     recommendations.hidden = true;
     get("[data-show-brand-kit]").hidden = false;
     setFileDropStatus(logoStatus, "");
     showLogoPreview(false);
     if (file) logoPreview.src = logoUrl;
-    else logoPreview.removeAttribute("src");
+    else {
+      logoPreview.removeAttribute("src");
+      usePageBrandPalette();
+    }
   });
   logoRemove.addEventListener("click", () => {
     companyLogo.value = "";
@@ -2600,7 +3124,8 @@
     if (currentLogo !== logoUrl) return false;
     if (reviewedLogoUrl !== currentLogo) {
       logoEvidence = colors ? "sampled" : currentLogo ? "unreadable" : "";
-      suggestCompanyBrand(colors ?? [[41, 82, 156]]);
+      if (colors) suggestCompanyBrand(colors);
+      else updateBrandPalette(pageBrandPalette());
       reviewedLogoUrl = currentLogo;
     }
     return true;
@@ -2615,6 +3140,7 @@
     recommendations.hidden = false;
     trigger.hidden = true;
     renderBrandSources();
+    refreshBrandReview();
     if (focus) {
       get("[data-brand-color-source]").setAttribute("tabindex", "-1");
       get("[data-brand-color-source]").focus();
@@ -2861,7 +3387,12 @@
   ["audience", "goal"].forEach(name => {
     const otherLabel = field(name + "-other").closest("label");
     const updateOtherField = () => { otherLabel.hidden = value(name) !== "Other"; };
-    field(name).addEventListener("change", updateOtherField);
+    field(name).addEventListener("change", () => {
+      updateOtherField();
+      renderMarketingChoices();
+      renderMarketingSample();
+    });
+    field(name + "-other").addEventListener("input", renderMarketingSample);
     updateOtherField();
   });
 
@@ -3128,6 +3659,10 @@
           operationalProfileConfirmed = true;
         }
       }
+      if (button.closest('[data-step="brand"]')) {
+        brandPaletteConfirmed = true;
+        brandTypographyConfirmed = true;
+      }
       const destination = returnToReview ? "review" : next;
       returnToReview = false;
       show(destination);
@@ -3224,12 +3759,15 @@
       locale, theme: root.dataset.theme, plan, billing, registrationComplete, selectedPlan,
       accountComplete, setupComplete, setupPath, setupEntry, returnToReview,
       highestAccount, highestManual, finished,
+      brandQuestionIndex: brandGuide.index, marketingQuestionIndex: marketingGuide.index,
       website: {
         import: importWebsite.saved, channels: channelWebsite.saved,
         importOpen: !get("#website-editor").hidden, channelsOpen: !get("#setup-website-editor").hidden
       },
       channelConnections: Object.fromEntries(Object.entries(channelConnections).map(([key, value]) => [key, value.connected])),
       editedColors: companyColors.map(color => editedColors.has(color)),
+      editedFonts: companyFonts.map(font => editedFonts.has(font)),
+      brandPaletteConfirmed, brandTypographyConfirmed,
       operationalDirty: isOperationalProfileDirty,
       employeeCountConfirmed, operationalProfileConfirmed,
       controls: profileControls.map(control => ({
@@ -3304,6 +3842,9 @@
     highestAccount = profile.highestAccount;
     highestManual = profile.highestManual;
     finished = profile.finished;
+    for (const [guide, index] of [[brandGuide, profile.brandQuestionIndex], [marketingGuide, profile.marketingQuestionIndex]]) {
+      if (Number.isInteger(index) && index >= 0 && index < guide.questions.length) guide.index = index;
+    }
     importWebsite.setSaved(profile.website.import);
     channelWebsite.setSaved(profile.website.channels);
     for (const key of Object.keys(channelConnections)) channelConnections[key].connected = profile.channelConnections[key];
@@ -3335,11 +3876,17 @@
     companyColors.forEach((color, index) => {
       if (profile.editedColors[index]) editedColors.add(color);
     });
+    companyFonts.forEach((font, index) => {
+      if (profile.editedFonts?.[index] ?? font.selectedIndex > 0) editedFonts.add(font);
+    });
+    brandPaletteConfirmed = Boolean(profile.brandPaletteConfirmed);
+    brandTypographyConfirmed = Boolean(profile.brandTypographyConfirmed);
     all("[data-media-choices] input[value='other']").forEach(input => input.dispatchEvent(new Event("change")));
     for (const name of ["audience","goal"]) field(name).dispatchEvent(new Event("change"));
     brandAppColors.dispatchEvent(new Event("change"));
     renderCompanyFonts();
-    renderCompanyPreviewColors();
+    if (companyLogo.files[0]) renderCompanyPreviewColors();
+    else usePageBrandPalette();
     renderOtherSubIndustry();
     renderServiceDetails();
     showCompanyDescriptionError(false);
@@ -3377,6 +3924,8 @@
   root.addEventListener("change", event => {
     if (event.target.matches("input,select,textarea") && !event.target.closest("[data-screen='account'],[data-screen='payment']")) queueProfileSave();
   });
+  usePageBrandPalette();
+  renderCompanyFonts();
   applyLocale();
   const catalogReady = restoreCatalog();
   const previewParams = new URLSearchParams(location.search);

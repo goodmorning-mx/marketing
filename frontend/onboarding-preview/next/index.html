@@ -4,8 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>GoodMarketing onboarding preview</title>
-  <link rel="stylesheet" href="/onboarding-preview/next/design.css?v=2026121902">
-  <script src="/onboarding-preview/next/design.js?v=2026121902" defer></script>
+  <link rel="stylesheet" href="/onboarding-preview/next/design.css?v=2026122055">
+  <script src="/onboarding-preview/next/gsap.min.js?v=3.15.1" defer></script>
+  <script src="/onboarding-preview/next/accordion-gallery.js?v=7" defer></script>
+  <script src="/onboarding-preview/next/liquid-slider.js?v=2026122013" defer></script>
+  <script src="/onboarding-preview/next/design.js?v=2026122055" defer></script>
 </head>
 <body style="margin: 0; background: #000">
 <section id="gm-proto" class="company-spacing-test" data-theme="dark" aria-label="GoodMarketing onboarding">
@@ -343,10 +346,30 @@
         <div class="fields">
           <fieldset class="company-service-model">
             <legend>Service model</legend>
-            <label><input type="checkbox" data-service-model value="online"><span>Online</span></label>
-            <label><input type="checkbox" data-service-model value="visit-us"><span>Customers visit us</span></label>
-            <label><input type="checkbox" data-service-model value="visit-customers"><span>We visit customers</span></label>
-            <label><input type="checkbox" data-service-model value="other"><span>Other</span></label>
+            <label class="service-model-option company-toggle-tile">
+              <svg class="service-model-icon company-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.5 4 5.5 4 9s-1.4 6.5-4 9c-2.6-2.5-4-5.5-4-9s1.4-6.5 4-9z"/></svg>
+              <input type="checkbox" data-service-model value="online" aria-labelledby="service-model-online-title" aria-describedby="service-model-online-description">
+              <span class="service-model-title company-toggle-title" id="service-model-online-title">Online</span>
+              <span class="service-model-description company-toggle-description" id="service-model-online-description">Serve customers through digital channels.</span>
+            </label>
+            <label class="service-model-option company-toggle-tile">
+              <svg class="service-model-icon company-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h18v11H3zM2 10l3-6h14l3 6M8 21v-7h8v7M2 10c0 2 3 3 5 0 2 3 5 3 7 0 2 3 5 3 8 0"/></svg>
+              <input type="checkbox" data-service-model value="visit-us" aria-labelledby="service-model-visit-us-title" aria-describedby="service-model-visit-us-description">
+              <span class="service-model-title company-toggle-title" id="service-model-visit-us-title">Customers visit us</span>
+              <span class="service-model-description company-toggle-description" id="service-model-visit-us-description">Serve customers at your business location.</span>
+            </label>
+            <label class="service-model-option company-toggle-tile">
+              <svg class="service-model-icon company-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="2.5"/></svg>
+              <input type="checkbox" data-service-model value="visit-customers" aria-labelledby="service-model-visit-customers-title" aria-describedby="service-model-visit-customers-description">
+              <span class="service-model-title company-toggle-title" id="service-model-visit-customers-title">We visit customers</span>
+              <span class="service-model-description company-toggle-description" id="service-model-visit-customers-description">Travel to your customers’ locations.</span>
+            </label>
+            <label class="service-model-option company-toggle-tile">
+              <svg class="service-model-icon company-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>
+              <input type="checkbox" data-service-model value="other" aria-labelledby="service-model-other-title" aria-describedby="service-model-other-description">
+              <span class="service-model-title company-toggle-title" id="service-model-other-title">Other</span>
+              <span class="service-model-description company-toggle-description" id="service-model-other-description">Use a different service arrangement.</span>
+            </label>
           </fieldset>
           <label data-service-detail="visit-us" hidden><span>Street address</span><input data-field="address"></label>
           <label data-service-detail="visit-customers" hidden><span>Service area</span><input data-field="service-area"></label>
@@ -392,13 +415,48 @@
               <h3 id="operational-profile-title">Operational Profile</h3>
               <p class="sub" id="operational-profile-help">Pre-selected based on your team size—adjust anything that doesn't fit.</p>
               <div class="operational-options">
-                <label><input type="checkbox" name="operational-profile" value="founder_led"><span>Founder-led</span></label>
-                <label><input type="checkbox" name="operational-profile" value="generalist_team"><span><span>Generalist team</span> <small>(everyone wears multiple hats)</small></span></label>
-                <label><input type="checkbox" name="operational-profile" value="functional_departments"><span><span>Functional departments</span> <small>(sales, ops, finance)</small></span></label>
-                <label><input type="checkbox" name="operational-profile" value="dedicated_hr"><span>Dedicated HR</span></label>
-                <label><input type="checkbox" name="operational-profile" value="multi_layer_management"><span>Multi-layer management</span></label>
-                <label><input type="checkbox" name="operational-profile" value="multi_site"><span>Multi-site or multinational</span></label>
-                <label><input type="checkbox" name="operational-profile" value="enterprise_governance"><span>Specialized divisions &amp; enterprise governance</span></label>
+                <label class="company-toggle-tile">
+                  <svg class="company-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2M9 15l3 4 3-4"/></svg>
+                  <input type="checkbox" name="operational-profile" value="founder_led" aria-labelledby="operational-founder_led-title" aria-describedby="operational-founder_led-description">
+                  <span class="company-toggle-title" id="operational-founder_led-title">Founder-led</span>
+                  <span class="company-toggle-description" id="operational-founder_led-description">Founders guide day-to-day decisions.</span>
+                </label>
+                <label class="company-toggle-tile">
+                  <svg class="company-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="3"/><circle cx="5" cy="10" r="2"/><circle cx="19" cy="10" r="2"/><path d="M6 21v-2a6 6 0 0 1 12 0v2M2 20v-2a4 4 0 0 1 4-4M22 20v-2a4 4 0 0 0-4-4"/></svg>
+                  <input type="checkbox" name="operational-profile" value="generalist_team" aria-labelledby="operational-generalist_team-title" aria-describedby="operational-generalist_team-description">
+                  <span class="company-toggle-title" id="operational-generalist_team-title">Generalist team</span>
+                  <span class="company-toggle-description" id="operational-generalist_team-description" data-operational-qualifier>(everyone wears multiple hats)</span>
+                </label>
+                <label class="company-toggle-tile">
+                  <svg class="company-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="7" height="7" rx="1"/><rect x="14" y="4" width="7" height="7" rx="1"/><rect x="3" y="15" width="7" height="6" rx="1"/><rect x="14" y="15" width="7" height="6" rx="1"/></svg>
+                  <input type="checkbox" name="operational-profile" value="functional_departments" aria-labelledby="operational-functional_departments-title" aria-describedby="operational-functional_departments-description">
+                  <span class="company-toggle-title" id="operational-functional_departments-title">Functional departments</span>
+                  <span class="company-toggle-description" id="operational-functional_departments-description" data-operational-qualifier>(sales, ops, finance)</span>
+                </label>
+                <label class="company-toggle-tile">
+                  <svg class="company-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="7" r="3.5"/><path d="M3 20v-2a7 7 0 0 1 14 0v2M17 11l2 2 4-4"/></svg>
+                  <input type="checkbox" name="operational-profile" value="dedicated_hr" aria-labelledby="operational-dedicated_hr-title" aria-describedby="operational-dedicated_hr-description">
+                  <span class="company-toggle-title" id="operational-dedicated_hr-title">Dedicated HR</span>
+                  <span class="company-toggle-description" id="operational-dedicated_hr-description">A dedicated human resources function.</span>
+                </label>
+                <label class="company-toggle-tile">
+                  <svg class="company-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="5" rx="1"/><path d="M12 8v5M5 16v-3h14v3"/><rect x="2" y="16" width="6" height="5" rx="1"/><rect x="16" y="16" width="6" height="5" rx="1"/></svg>
+                  <input type="checkbox" name="operational-profile" value="multi_layer_management" aria-labelledby="operational-multi_layer_management-title" aria-describedby="operational-multi_layer_management-description">
+                  <span class="company-toggle-title" id="operational-multi_layer_management-title">Multi-layer management</span>
+                  <span class="company-toggle-description" id="operational-multi_layer_management-description">Several levels of managers and team leads.</span>
+                </label>
+                <label class="company-toggle-tile">
+                  <svg class="company-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.5 4 5.5 4 9s-1.4 6.5-4 9c-2.6-2.5-4-5.5-4-9s1.4-6.5 4-9z"/></svg>
+                  <input type="checkbox" name="operational-profile" value="multi_site" aria-labelledby="operational-multi_site-title" aria-describedby="operational-multi_site-description">
+                  <span class="company-toggle-title" id="operational-multi_site-title">Multi-site or multinational</span>
+                  <span class="company-toggle-description" id="operational-multi_site-description">Operate across locations or countries.</span>
+                </label>
+                <label class="company-toggle-tile">
+                  <svg class="company-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V9l7-5 7 5v12M9 12h6M9 16h6M12 2v2"/><path d="M10 21v-2h4v2"/></svg>
+                  <input type="checkbox" name="operational-profile" value="enterprise_governance" aria-labelledby="operational-enterprise_governance-title" aria-describedby="operational-enterprise_governance-description">
+                  <span class="company-toggle-title" id="operational-enterprise_governance-title">Specialized divisions &amp; enterprise governance</span>
+                  <span class="company-toggle-description" id="operational-enterprise_governance-description">Distinct business units and formal oversight.</span>
+                </label>
               </div>
               <button type="button" data-reset-profile hidden>Reset to tier defaults</button>
             </div>
@@ -410,14 +468,79 @@
     <section data-step="brand" hidden>
       <div class="intro"><h2>Brand Identity</h2><p class="sub">Choose how your brand sounds and looks.</p></div>
       <div class="fields">
-        <div class="brand-preview-examples">
+        <div class="guided-workbench brand-workbench">
+        <section class="personality assessment-section guided-assessment" aria-labelledby="personality-title">
+          <div class="personality-heading">
+            <div><h3 id="personality-title">Brand personality</h3><p class="sub">Brand Bible · Verbal and visual identity</p></div>
+            <span data-guided-question-count role="status"></span>
+          </div>
+          <progress max="9" value="1" aria-labelledby="personality-title" data-guided-progress></progress>
+          <progress max="9" value="0" aria-labelledby="personality-title" data-personality-progress hidden></progress>
+          <div class="personality-grid guided-questions">
+            <div class="personality-scale" data-guided-question>
+              <div class="personality-scale-heading"><label for="personality-formality">Communication formality</label><span data-personality-value></span></div>
+              <input type="range" id="personality-formality" min="0" max="10" step="1" value="5" data-personality-scale aria-describedby="personality-formality-ends">
+              <div class="personality-ends" id="personality-formality-ends"><span>Casual</span><span data-liquid-quarter="low">Conversational</span><span data-liquid-midpoint>Professional and approachable</span><span data-liquid-quarter="high">Polished professional</span><span>Formal</span></div>
+            </div>
+            <div class="personality-scale" data-guided-question hidden>
+              <div class="personality-scale-heading"><label for="personality-risk">Creative risk tolerance</label><span data-personality-value></span></div>
+              <input type="range" id="personality-risk" min="0" max="10" step="1" value="5" data-personality-scale aria-describedby="personality-risk-ends">
+              <div class="personality-ends" id="personality-risk-ends"><span>Conservative</span><span data-liquid-quarter="low">Cautiously creative</span><span data-liquid-midpoint>Balanced experimentation</span><span data-liquid-quarter="high">Adventurous</span><span>Bold</span></div>
+            </div>
+            <div class="personality-scale" data-guided-question hidden>
+              <div class="personality-scale-heading"><label for="personality-presence">Brand presence</label><span data-personality-value></span></div>
+              <input type="range" id="personality-presence" min="0" max="10" step="1" value="5" data-personality-scale aria-describedby="personality-presence-ends">
+              <div class="personality-ends" id="personality-presence-ends"><span>Corporate</span><span data-liquid-quarter="low">Company-led</span><span data-liquid-midpoint>Company and people</span><span data-liquid-quarter="high">People-led</span><span>Personal</span></div>
+            </div>
+            <div class="personality-scale" data-guided-question hidden>
+              <div class="personality-scale-heading"><label for="personality-visual">Visual complexity</label><span data-personality-value></span></div>
+              <input type="range" id="personality-visual" min="0" max="10" step="1" value="5" data-personality-scale aria-describedby="personality-visual-ends">
+              <div class="personality-ends" id="personality-visual-ends"><span>Minimalist</span><span data-liquid-quarter="low">Simple</span><span data-liquid-midpoint>Balanced detail</span><span data-liquid-quarter="high">Richly detailed</span><span>Expressive</span></div>
+            </div>
+            <div class="personality-scale" data-guided-question hidden>
+              <div class="personality-scale-heading"><label for="personality-temperament">Communication temperament</label><span data-personality-value></span></div>
+              <input type="range" id="personality-temperament" min="0" max="10" step="1" value="5" data-personality-scale aria-describedby="personality-temperament-ends">
+              <div class="personality-ends" id="personality-temperament-ends"><span>Serious</span><span data-liquid-quarter="low">Reserved</span><span data-liquid-midpoint>Approachable</span><span data-liquid-quarter="high">Lighthearted</span><span>Playful</span></div>
+            </div>
+            <div class="personality-scale" data-guided-question hidden>
+              <div class="personality-scale-heading"><label for="personality-emotion">Emotional expression</label><span data-personality-value></span></div>
+              <input type="range" id="personality-emotion" min="0" max="10" step="1" value="5" data-personality-scale aria-describedby="personality-emotion-ends">
+              <div class="personality-ends" id="personality-emotion-ends"><span>Rational</span><span data-liquid-quarter="low">Evidence-led</span><span data-liquid-midpoint>Reason and emotion</span><span data-liquid-quarter="high">Warm and emotive</span><span>Emotional</span></div>
+            </div>
+            <div class="personality-scale" data-guided-question hidden>
+              <div class="personality-scale-heading"><label for="personality-language">Language complexity</label><span data-personality-value></span></div>
+              <input type="range" id="personality-language" min="0" max="10" step="1" value="5" data-personality-scale aria-describedby="personality-language-ends">
+              <div class="personality-ends" id="personality-language-ends"><span>Plain language</span><span data-liquid-quarter="low">Accessible terminology</span><span data-liquid-midpoint>Industry-aware language</span><span data-liquid-quarter="high">Specialist terminology</span><span>Highly technical</span></div>
+            </div>
+            <div class="personality-scale" data-guided-question hidden>
+              <div class="personality-scale-heading"><label for="personality-promotion">Promotional communication</label><span data-personality-value></span></div>
+              <input type="range" id="personality-promotion" min="0" max="10" step="1" value="5" data-personality-scale aria-describedby="personality-promotion-ends">
+              <div class="personality-ends" id="personality-promotion-ends"><span>Subtle</span><span data-liquid-quarter="low">Gentle persuasion</span><span data-liquid-midpoint>Balanced persuasion</span><span data-liquid-quarter="high">Direct promotion</span><span>Assertive</span></div>
+            </div>
+            <div class="personality-scale" data-guided-question hidden>
+              <div class="personality-scale-heading"><label for="personality-energy">Brand energy</label><span data-personality-value></span></div>
+              <input type="range" id="personality-energy" min="0" max="10" step="1" value="5" data-personality-scale aria-describedby="personality-energy-ends">
+              <div class="personality-ends" id="personality-energy-ends"><span>Calm and composed</span><span data-liquid-quarter="low">Steady</span><span data-liquid-midpoint>Balanced energy</span><span data-liquid-quarter="high">Lively</span><span>Dynamic and energetic</span></div>
+            </div>
+          </div>
+          <div class="guided-question-actions">
+            <button type="button" data-guided-question-prev disabled>← Previous question</button>
+            <button type="button" class="primary" data-guided-question-next>Next question →</button>
+          </div>
+          <div class="guided-assessed"><span data-personality-count role="status"></span></div>
+        </section>
           <section class="brand-identity-sample setup-preview-card" data-brand-identity-sample aria-labelledby="brand-identity-preview-title">
-            <h3 id="brand-identity-preview-title">Live brand preview</h3>
+            <div class="live-preview-header">
+              <h3 id="brand-identity-preview-title">Live brand preview</h3>
+              <img class="live-preview-logo" data-live-preview-logo alt="Company logo" hidden>
+            </div>
             <p data-sample-name></p>
             <p data-sample-headline></p>
             <p data-sample-body></p>
             <span data-sample-action></span>
           </section>
+        </div>
+        <div class="brand-preview-examples">
           <section class="brand-palette-sample" aria-labelledby="brand-palette-sample-title">
             <div class="brand-palette-heading">
               <h3 id="brand-palette-sample-title">Color palette</h3>
@@ -449,60 +572,6 @@
             </details>
           </section>
         </div>
-        <section class="personality assessment-section" aria-labelledby="personality-title">
-          <div class="personality-heading">
-            <div><h3 id="personality-title">Brand personality</h3><p class="sub">Brand Bible · Verbal and visual identity</p></div>
-            <span data-personality-count role="status"></span>
-          </div>
-          <progress max="9" value="0" aria-labelledby="personality-title" data-personality-progress></progress>
-          <div class="personality-grid">
-            <div class="personality-scale">
-              <div class="personality-scale-heading"><label for="personality-formality">Communication formality</label><span data-personality-value></span></div>
-              <input type="range" id="personality-formality" min="0" max="10" step="1" value="5" data-personality-scale aria-describedby="personality-formality-ends">
-              <div class="personality-ends" id="personality-formality-ends"><span>Casual</span><span>Formal</span></div>
-            </div>
-            <div class="personality-scale">
-              <div class="personality-scale-heading"><label for="personality-risk">Creative risk tolerance</label><span data-personality-value></span></div>
-              <input type="range" id="personality-risk" min="0" max="10" step="1" value="5" data-personality-scale aria-describedby="personality-risk-ends">
-              <div class="personality-ends" id="personality-risk-ends"><span>Conservative</span><span>Bold</span></div>
-            </div>
-            <div class="personality-scale">
-              <div class="personality-scale-heading"><label for="personality-presence">Brand presence</label><span data-personality-value></span></div>
-              <input type="range" id="personality-presence" min="0" max="10" step="1" value="5" data-personality-scale aria-describedby="personality-presence-ends">
-              <div class="personality-ends" id="personality-presence-ends"><span>Corporate</span><span>Personal</span></div>
-            </div>
-            <div class="personality-scale">
-              <div class="personality-scale-heading"><label for="personality-visual">Visual complexity</label><span data-personality-value></span></div>
-              <input type="range" id="personality-visual" min="0" max="10" step="1" value="5" data-personality-scale aria-describedby="personality-visual-ends">
-              <div class="personality-ends" id="personality-visual-ends"><span>Minimalist</span><span>Expressive</span></div>
-            </div>
-            <div class="personality-scale">
-              <div class="personality-scale-heading"><label for="personality-temperament">Communication temperament</label><span data-personality-value></span></div>
-              <input type="range" id="personality-temperament" min="0" max="10" step="1" value="5" data-personality-scale aria-describedby="personality-temperament-ends">
-              <div class="personality-ends" id="personality-temperament-ends"><span>Serious</span><span>Playful</span></div>
-            </div>
-            <div class="personality-scale">
-              <div class="personality-scale-heading"><label for="personality-emotion">Emotional expression</label><span data-personality-value></span></div>
-              <input type="range" id="personality-emotion" min="0" max="10" step="1" value="5" data-personality-scale aria-describedby="personality-emotion-ends">
-              <div class="personality-ends" id="personality-emotion-ends"><span>Rational</span><span>Emotional</span></div>
-            </div>
-            <div class="personality-scale">
-              <div class="personality-scale-heading"><label for="personality-language">Language complexity</label><span data-personality-value></span></div>
-              <input type="range" id="personality-language" min="0" max="10" step="1" value="5" data-personality-scale aria-describedby="personality-language-ends">
-              <div class="personality-ends" id="personality-language-ends"><span>Plain language</span><span>Highly technical</span></div>
-            </div>
-            <div class="personality-scale">
-              <div class="personality-scale-heading"><label for="personality-promotion">Promotional communication</label><span data-personality-value></span></div>
-              <input type="range" id="personality-promotion" min="0" max="10" step="1" value="5" data-personality-scale aria-describedby="personality-promotion-ends">
-              <div class="personality-ends" id="personality-promotion-ends"><span>Subtle</span><span>Assertive</span></div>
-            </div>
-            <div class="personality-scale">
-              <div class="personality-scale-heading"><label for="personality-energy">Brand energy</label><span data-personality-value></span></div>
-              <input type="range" id="personality-energy" min="0" max="10" step="1" value="5" data-personality-scale aria-describedby="personality-energy-ends">
-              <div class="personality-ends" id="personality-energy-ends"><span>Calm and composed</span><span>Dynamic and energetic</span></div>
-            </div>
-          </div>
-        </section>
       </div>
       <div class="actions"><button type="button" data-go="company">Back</button><button class="primary" type="button" data-next="products">Continue</button></div>
     </section>
@@ -629,10 +698,18 @@
     </section>
     <section data-step="marketing" hidden>
       <div class="intro"><h2>Marketing</h2><p class="sub">Shape how you reach and serve your customers.</p></div>
-      <div class="pair marketing-context">
-        <div class="fields">
-          <label>Audience <small>Optional</small>
-            <select data-field="audience">
+      <div class="marketing-workbench guided-workbench">
+      <section class="personality assessment-section marketing-guided guided-assessment" aria-labelledby="market-positioning-title">
+        <div class="personality-heading">
+          <div><h3 id="market-positioning-title">Marketing profile</h3><p class="sub">Audience, goal and market positioning</p></div>
+          <span data-marketing-question-count data-guided-question-count role="status"></span>
+        </div>
+        <progress max="10" value="1" aria-labelledby="market-positioning-title" data-marketing-progress data-guided-progress></progress>
+        <progress max="8" value="0" aria-labelledby="market-positioning-title" data-personality-progress hidden></progress>
+        <div class="personality-grid marketing-questions guided-questions">
+        <div class="fields" data-marketing-question data-guided-question>
+          <label id="marketing-audience-label">Audience <small>Optional</small>
+            <select data-field="audience" hidden>
               <option value="">Choose an audience</option>
               <option>Consumers</option>
               <option>Businesses</option>
@@ -640,11 +717,12 @@
               <option>Other</option>
             </select>
           </label>
+          <div class="marketing-choice-grid" data-marketing-choices="audience" role="group" aria-labelledby="marketing-audience-label"></div>
           <label hidden>Specify your audience<input data-field="audience-other"></label>
         </div>
-        <div class="fields">
-          <label>Primary goal <small>Optional</small>
-            <select data-field="goal">
+        <div class="fields" data-marketing-question data-guided-question hidden>
+          <label id="marketing-goal-label">Primary goal <small>Optional</small>
+            <select data-field="goal" hidden>
               <option value="">Choose a goal</option>
               <option>Build brand awareness</option>
               <option>Grow my audience</option>
@@ -655,76 +733,79 @@
               <option>Other</option>
             </select>
           </label>
+          <div class="marketing-choice-grid" data-marketing-choices="goal" role="group" aria-labelledby="marketing-goal-label"></div>
           <label hidden>Specify your primary goal<input data-field="goal-other"></label>
         </div>
-      </div>
+            <div class="personality-scale" data-marketing-question data-guided-question hidden>
+              <div class="personality-scale-heading"><label for="market-price">Relative price positioning</label><span data-personality-value></span></div>
+              <input type="range" id="market-price" min="0" max="10" step="1" value="5" data-personality-scale aria-describedby="market-price-ends">
+              <div class="personality-ends" id="market-price-ends"><span>Budget / affordable</span><span data-liquid-quarter="low">Value-oriented</span><span data-liquid-midpoint>Mid-range pricing</span><span data-liquid-quarter="high">Upscale</span><span>Premium / luxury</span></div>
+            </div>
+            <div class="personality-scale" data-marketing-question data-guided-question hidden>
+              <div class="personality-scale-heading"><label for="market-breadth">Target market breadth</label><span data-personality-value></span></div>
+              <input type="range" id="market-breadth" min="0" max="10" step="1" value="5" data-personality-scale aria-describedby="market-breadth-ends">
+              <div class="personality-ends" id="market-breadth-ends"><span>Mass market</span><span data-liquid-quarter="low">Broad audience</span><span data-liquid-midpoint>Segmented market</span><span data-liquid-quarter="high">Focused audience</span><span>Specialized niche</span></div>
+            </div>
+            <div class="personality-scale" data-marketing-question data-guided-question hidden>
+              <div class="personality-scale-heading"><label for="market-access">Customer accessibility</label><span data-personality-value></span></div>
+              <input type="range" id="market-access" min="0" max="10" step="1" value="5" data-personality-scale aria-describedby="market-access-ends">
+              <div class="personality-ends" id="market-access-ends"><span>Open to everyone</span><span data-liquid-quarter="low">Broadly accessible</span><span data-liquid-midpoint>Moderately selective</span><span data-liquid-quarter="high">Selective access</span><span>Highly exclusive</span></div>
+            </div>
+            <div class="personality-scale" data-marketing-question data-guided-question hidden>
+              <div class="personality-scale-heading"><label for="market-industry">Approach to the industry</label><span data-personality-value></span></div>
+              <input type="range" id="market-industry" min="0" max="10" step="1" value="5" data-personality-scale aria-describedby="market-industry-ends">
+              <div class="personality-ends" id="market-industry-ends"><span>Traditional</span><span data-liquid-quarter="low">Incremental improvement</span><span data-liquid-midpoint>Proven methods with innovation</span><span data-liquid-quarter="high">Innovation-led</span><span>Pioneering</span></div>
+            </div>
+            <div class="personality-scale" data-marketing-question data-guided-question hidden>
+              <div class="personality-scale-heading"><label for="market-value">Primary value proposition</label><span data-personality-value></span></div>
+              <input type="range" id="market-value" min="0" max="10" step="1" value="5" data-personality-scale aria-describedby="market-value-ends">
+              <div class="personality-ends" id="market-value-ends"><span>Functional</span><span data-liquid-quarter="low">Primarily practical</span><span data-liquid-midpoint>Functional and aspirational</span><span data-liquid-quarter="high">Primarily aspirational</span><span>Aspirational</span></div>
+            </div>
+            <div class="personality-scale" data-marketing-question data-guided-question hidden>
+              <div class="personality-scale-heading"><label for="market-competition">Competitive approach</label><span data-personality-value></span></div>
+              <input type="range" id="market-competition" min="0" max="10" step="1" value="5" data-personality-scale aria-describedby="market-competition-ends">
+              <div class="personality-ends" id="market-competition-ends"><span>Established conventions</span><span data-liquid-quarter="low">Refined standards</span><span data-liquid-midpoint>Incremental differentiation</span><span data-liquid-quarter="high">Distinct positioning</span><span>Market differentiation</span></div>
+            </div>
+            <div class="personality-scale" data-marketing-question data-guided-question hidden>
+              <div class="personality-scale-heading"><label for="market-experience">Customer experience</label><span data-personality-value></span></div>
+              <input type="range" id="market-experience" min="0" max="10" step="1" value="5" data-personality-scale aria-describedby="market-experience-ends">
+              <div class="personality-ends" id="market-experience-ends"><span>Efficiency and convenience</span><span data-liquid-quarter="low">Streamlined service</span><span data-liquid-midpoint>Balanced service experience</span><span data-liquid-quarter="high">Tailored service</span><span>Personalized attention</span></div>
+            </div>
+            <div class="personality-scale" data-marketing-question data-guided-question hidden>
+              <div class="personality-scale-heading"><label for="market-relationship">Customer relationship</label><span data-personality-value></span></div>
+              <input type="range" id="market-relationship" min="0" max="10" step="1" value="5" data-personality-scale aria-describedby="market-relationship-ends">
+              <div class="personality-ends" id="market-relationship-ends"><span>Transactional</span><span data-liquid-quarter="low">Occasional repeat business</span><span data-liquid-midpoint>Ongoing relationship</span><span data-liquid-quarter="high">Loyal customers</span><span>Long-term partnership</span></div>
+            </div>
+        </div>
+        <div class="marketing-question-actions guided-question-actions">
+          <button type="button" data-marketing-question-prev data-guided-question-prev disabled>← Previous question</button>
+          <button type="button" class="primary" data-marketing-question-next data-guided-question-next>Next question →</button>
+        </div>
+      </section>
       <section class="market-preview setup-preview-card" aria-labelledby="market-preview-title">
-        <h3 id="market-preview-title">Live marketing preview</h3>
+        <div class="live-preview-header">
+          <h3 id="market-preview-title">Live marketing preview</h3>
+          <img class="live-preview-logo" data-live-preview-logo alt="Company logo" hidden>
+        </div>
         <div class="market-preview-sample">
           <p class="market-sample-meta" data-market-sample-meta></p>
+          <p class="market-sample-context" data-market-sample-context hidden></p>
           <p class="market-sample-headline" data-market-sample-headline></p>
           <p data-market-sample-approach></p>
           <p class="sub" data-market-sample-experience></p>
           <span data-market-sample-action></span>
         </div>
       </section>
-      <section class="personality assessment-section" aria-labelledby="market-positioning-title">
-        <div class="personality-heading">
-          <div><h3 id="market-positioning-title">Market positioning</h3><p class="sub">Company Bible · Commercial identity</p></div>
-          <span data-personality-count role="status"></span>
-        </div>
-        <progress max="8" value="0" aria-labelledby="market-positioning-title" data-personality-progress></progress>
-        <div class="personality-grid">
-            <div class="personality-scale">
-              <div class="personality-scale-heading"><label for="market-price">Relative price positioning</label><span data-personality-value></span></div>
-              <input type="range" id="market-price" min="0" max="10" step="1" value="5" data-personality-scale aria-describedby="market-price-ends">
-              <div class="personality-ends" id="market-price-ends"><span>Budget / affordable</span><span>Premium / luxury</span></div>
-            </div>
-            <div class="personality-scale">
-              <div class="personality-scale-heading"><label for="market-breadth">Target market breadth</label><span data-personality-value></span></div>
-              <input type="range" id="market-breadth" min="0" max="10" step="1" value="5" data-personality-scale aria-describedby="market-breadth-ends">
-              <div class="personality-ends" id="market-breadth-ends"><span>Mass market</span><span>Specialized niche</span></div>
-            </div>
-            <div class="personality-scale">
-              <div class="personality-scale-heading"><label for="market-access">Customer accessibility</label><span data-personality-value></span></div>
-              <input type="range" id="market-access" min="0" max="10" step="1" value="5" data-personality-scale aria-describedby="market-access-ends">
-              <div class="personality-ends" id="market-access-ends"><span>Open to everyone</span><span>Highly exclusive</span></div>
-            </div>
-            <div class="personality-scale">
-              <div class="personality-scale-heading"><label for="market-industry">Approach to the industry</label><span data-personality-value></span></div>
-              <input type="range" id="market-industry" min="0" max="10" step="1" value="5" data-personality-scale aria-describedby="market-industry-ends">
-              <div class="personality-ends" id="market-industry-ends"><span>Traditional</span><span>Pioneering</span></div>
-            </div>
-            <div class="personality-scale">
-              <div class="personality-scale-heading"><label for="market-value">Primary value proposition</label><span data-personality-value></span></div>
-              <input type="range" id="market-value" min="0" max="10" step="1" value="5" data-personality-scale aria-describedby="market-value-ends">
-              <div class="personality-ends" id="market-value-ends"><span>Functional</span><span>Aspirational</span></div>
-            </div>
-            <div class="personality-scale">
-              <div class="personality-scale-heading"><label for="market-competition">Competitive approach</label><span data-personality-value></span></div>
-              <input type="range" id="market-competition" min="0" max="10" step="1" value="5" data-personality-scale aria-describedby="market-competition-ends">
-              <div class="personality-ends" id="market-competition-ends"><span>Established conventions</span><span>Market differentiation</span></div>
-            </div>
-            <div class="personality-scale">
-              <div class="personality-scale-heading"><label for="market-experience">Customer experience</label><span data-personality-value></span></div>
-              <input type="range" id="market-experience" min="0" max="10" step="1" value="5" data-personality-scale aria-describedby="market-experience-ends">
-              <div class="personality-ends" id="market-experience-ends"><span>Efficiency and convenience</span><span>Personalized attention</span></div>
-            </div>
-            <div class="personality-scale">
-              <div class="personality-scale-heading"><label for="market-relationship">Customer relationship</label><span data-personality-value></span></div>
-              <input type="range" id="market-relationship" min="0" max="10" step="1" value="5" data-personality-scale aria-describedby="market-relationship-ends">
-              <div class="personality-ends" id="market-relationship-ends"><span>Transactional</span><span>Long-term partnership</span></div>
-            </div>
-        </div>
-        <div class="personality-profile">
+      </div>
+        <details class="personality-profile marketing-tools" data-marketing-tools>
+          <summary><span>Assessment tools</span><span data-personality-count role="status"></span></summary>
           <div class="actions market-actions">
             <button type="button" data-market-midpoint>Set unanswered to midpoint</button>
-            <button type="button" data-market-reset>Reset</button>
+            <button type="button" data-market-reset>Reset sliders</button>
             <button type="button" class="primary" data-market-copy>Copy profile</button>
           </div>
           <p class="sub" data-market-status role="status"></p>
-        </div>
-      </section>
+        </details>
       <div class="actions"><button type="button" data-go="products">Back</button><button class="primary" type="button" data-next="channels">Continue</button></div>
     </section>
     <section data-step="channels" hidden>
@@ -787,13 +868,48 @@
           <fieldset class="media-choices" data-media-choices="content-pillars">
             <legend id="media-content-pillars-title">Content pillars <small>Optional</small></legend>
             <div class="media-choice-options">
-              <label><input type="checkbox"><span>Education and tips</span></label>
-              <label><input type="checkbox"><span>Products and services</span></label>
-              <label><input type="checkbox"><span>Customer stories</span></label>
-              <label><input type="checkbox"><span>Behind the scenes</span></label>
-              <label><input type="checkbox"><span>News and updates</span></label>
-              <label><input type="checkbox"><span>Community and events</span></label>
-              <label><input type="checkbox" value="other" aria-controls="content-pillars-other"><span>Other</span></label>
+              <label class="company-toggle-tile">
+                <svg class="company-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h6a3 3 0 0 1 3 3v13a3 3 0 0 0-3-3H3zM21 5h-6a3 3 0 0 0-3 3v13a3 3 0 0 1 3-3h6z"/></svg>
+                <input type="checkbox" aria-labelledby="media-content-pillars-education-title" aria-describedby="media-content-pillars-education-description">
+                <span class="company-toggle-title" id="media-content-pillars-education-title">Education and tips</span>
+                <span class="company-toggle-description" id="media-content-pillars-education-description">Share useful knowledge and practical advice.</span>
+              </label>
+              <label class="company-toggle-tile">
+                <svg class="company-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5zM3 8v9l9 5 9-5V8M12 13v9"/></svg>
+                <input type="checkbox" aria-labelledby="media-content-pillars-products-title" aria-describedby="media-content-pillars-products-description">
+                <span class="company-toggle-title" id="media-content-pillars-products-title">Products and services</span>
+                <span class="company-toggle-description" id="media-content-pillars-products-description">Showcase what your business offers.</span>
+              </label>
+              <label class="company-toggle-tile">
+                <svg class="company-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v13h-8l-5 4v-4H3zM7 8h4v5H7zM14 8h3v5h-3z"/></svg>
+                <input type="checkbox" aria-labelledby="media-content-pillars-stories-title" aria-describedby="media-content-pillars-stories-description">
+                <span class="company-toggle-title" id="media-content-pillars-stories-title">Customer stories</span>
+                <span class="company-toggle-description" id="media-content-pillars-stories-description">Share customer experiences and successes.</span>
+              </label>
+              <label class="company-toggle-tile">
+                <svg class="company-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M7 6l3 4M14 6l3 4"/></svg>
+                <input type="checkbox" aria-labelledby="media-content-pillars-behind-scenes-title" aria-describedby="media-content-pillars-behind-scenes-description">
+                <span class="company-toggle-title" id="media-content-pillars-behind-scenes-title">Behind the scenes</span>
+                <span class="company-toggle-description" id="media-content-pillars-behind-scenes-description">Show how your business works.</span>
+              </label>
+              <label class="company-toggle-tile">
+                <svg class="company-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h15v16H5a2 2 0 0 1-2-2V7h2v11M8 7h9M8 11h9M8 15h4"/></svg>
+                <input type="checkbox" aria-labelledby="media-content-pillars-news-title" aria-describedby="media-content-pillars-news-description">
+                <span class="company-toggle-title" id="media-content-pillars-news-title">News and updates</span>
+                <span class="company-toggle-description" id="media-content-pillars-news-description">Share announcements and milestones.</span>
+              </label>
+              <label class="company-toggle-tile">
+                <svg class="company-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="3"/><circle cx="5" cy="10" r="2"/><circle cx="19" cy="10" r="2"/><path d="M6 21v-2a6 6 0 0 1 12 0v2M2 20v-2a4 4 0 0 1 4-4M22 20v-2a4 4 0 0 0-4-4"/></svg>
+                <input type="checkbox" aria-labelledby="media-content-pillars-community-title" aria-describedby="media-content-pillars-community-description">
+                <span class="company-toggle-title" id="media-content-pillars-community-title">Community and events</span>
+                <span class="company-toggle-description" id="media-content-pillars-community-description">Highlight events and community activity.</span>
+              </label>
+              <label class="company-toggle-tile">
+                <svg class="company-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>
+                <input type="checkbox" value="other" aria-controls="content-pillars-other" aria-labelledby="media-content-pillars-other-title" aria-describedby="media-content-pillars-other-description">
+                <span class="company-toggle-title" id="media-content-pillars-other-title">Other</span>
+                <span class="company-toggle-description" id="media-content-pillars-other-description">Define another content pillar.</span>
+              </label>
             </div>
             <label id="content-pillars-other" data-media-other hidden>Other content pillars<input type="text"></label>
           </fieldset>
@@ -802,12 +918,42 @@
           <fieldset class="media-choices" data-media-choices="production-preferences">
             <legend id="media-production-preferences-title">Production preferences <small>Optional</small></legend>
             <div class="media-choice-options">
-              <label><input type="checkbox"><span>Photography</span></label>
-              <label><input type="checkbox"><span>Short-form video</span></label>
-              <label><input type="checkbox"><span>Long-form video</span></label>
-              <label><input type="checkbox"><span>Graphics and carousels</span></label>
-              <label><input type="checkbox"><span>Written content</span></label>
-              <label><input type="checkbox" value="other" aria-controls="production-preferences-other"><span>Other</span></label>
+              <label class="company-toggle-tile">
+                <svg class="company-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v14H3z"/><circle cx="12" cy="14" r="4"/></svg>
+                <input type="checkbox" aria-labelledby="media-production-preferences-photography-title" aria-describedby="media-production-preferences-photography-description">
+                <span class="company-toggle-title" id="media-production-preferences-photography-title">Photography</span>
+                <span class="company-toggle-description" id="media-production-preferences-photography-description">Create image-led content.</span>
+              </label>
+              <label class="company-toggle-tile">
+                <svg class="company-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="m10 8 5 4-5 4z"/></svg>
+                <input type="checkbox" aria-labelledby="media-production-preferences-short-video-title" aria-describedby="media-production-preferences-short-video-description">
+                <span class="company-toggle-title" id="media-production-preferences-short-video-title">Short-form video</span>
+                <span class="company-toggle-description" id="media-production-preferences-short-video-description">Produce brief, engaging video clips.</span>
+              </label>
+              <label class="company-toggle-tile">
+                <svg class="company-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m10 8 5 4-5 4z"/></svg>
+                <input type="checkbox" aria-labelledby="media-production-preferences-long-video-title" aria-describedby="media-production-preferences-long-video-description">
+                <span class="company-toggle-title" id="media-production-preferences-long-video-title">Long-form video</span>
+                <span class="company-toggle-description" id="media-production-preferences-long-video-description">Produce longer, in-depth videos.</span>
+              </label>
+              <label class="company-toggle-tile">
+                <svg class="company-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="14" height="14" rx="2"/><path d="M7 15l3-4 3 3 2-2M19 8h2v10M5 21h13"/></svg>
+                <input type="checkbox" aria-labelledby="media-production-preferences-graphics-title" aria-describedby="media-production-preferences-graphics-description">
+                <span class="company-toggle-title" id="media-production-preferences-graphics-title">Graphics and carousels</span>
+                <span class="company-toggle-description" id="media-production-preferences-graphics-description">Create designed visuals and multi-slide content.</span>
+              </label>
+              <label class="company-toggle-tile">
+                <svg class="company-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3h12l4 4v14H4zM16 3v5h4M7 11h10M7 15h10M7 18h6"/></svg>
+                <input type="checkbox" aria-labelledby="media-production-preferences-written-title" aria-describedby="media-production-preferences-written-description">
+                <span class="company-toggle-title" id="media-production-preferences-written-title">Written content</span>
+                <span class="company-toggle-description" id="media-production-preferences-written-description">Create articles, captions, and posts.</span>
+              </label>
+              <label class="company-toggle-tile">
+                <svg class="company-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>
+                <input type="checkbox" value="other" aria-controls="production-preferences-other" aria-labelledby="media-production-preferences-other-title" aria-describedby="media-production-preferences-other-description">
+                <span class="company-toggle-title" id="media-production-preferences-other-title">Other</span>
+                <span class="company-toggle-description" id="media-production-preferences-other-description">Specify another production format.</span>
+              </label>
             </div>
             <label id="production-preferences-other" data-media-other hidden>Other production preferences<input type="text"></label>
           </fieldset>
@@ -815,7 +961,7 @@
       </div>
       <div class="actions media-actions"><button type="button" data-go="channels">Back</button><button class="primary" type="button" data-next="review">Continue to Review</button></div>
     </section>
-    <section class="panel" data-step="review" hidden>
+    <section data-step="review" hidden>
       <div class="intro">
         <h2>Brand Review</h2><p class="sub">Check your details before opening Workspace.</p>
         <!-- Development-only control for the local onboarding prototype. Remove before release. -->
@@ -829,220 +975,314 @@
           <button value="reset">Reset all</button>
         </form>
       </dialog>
-      <section class="company-brand-kit fields" aria-labelledby="company-palette-title" data-company-brand-kit>
-        <h3 id="company-palette-title">Brand kit</h3>
-        <p class="sub" data-brand-source-summary role="status"></p>
-        <div class="fields" data-brand-source-actions>
-          <button type="button" data-edit="company" data-brand-source="logo">Add a logo</button>
-          <button type="button" data-edit="channels" data-brand-source="website">Add a website</button>
-          <button type="button" data-edit="channels" data-brand-source="social">Add social profiles</button>
-        </div>
-        <button type="button" data-show-brand-kit>Show editable recommendations</button>
-        <div class="fields" data-brand-recommendations hidden>
-          <div class="fields" data-core-palette>
-            <h3>Core palette</h3>
-            <p class="sub" data-brand-color-source></p>
-            <div class="company-swatches">
-              <div class="company-swatch">
-                <label>Canvas<input type="color" data-company-color="canvas"></label>
-                <input type="text" aria-label="Canvas hex code" maxlength="7" spellcheck="false">
-              </div>
-              <div class="company-swatch">
-                <label>Surface<input type="color" data-company-color="surface"></label>
-                <input type="text" aria-label="Surface hex code" maxlength="7" spellcheck="false">
-              </div>
-              <div class="company-swatch">
-                <label>Primary brand color<input type="color" data-company-color="primary"></label>
-                <input type="text" aria-label="Primary brand color hex code" maxlength="7" spellcheck="false">
-              </div>
-              <div class="company-swatch">
-                <label>Secondary / accent<input type="color" data-company-color="accent"></label>
-                <input type="text" aria-label="Secondary / accent hex code" maxlength="7" spellcheck="false">
-              </div>
-              <div class="company-swatch">
-                <label>Primary text<input type="color" data-company-color="text"></label>
-                <input type="text" aria-label="Primary text hex code" maxlength="7" spellcheck="false">
-              </div>
-              <div class="company-swatch">
-                <label>Muted text<input type="color" data-company-color="muted"></label>
-                <input type="text" aria-label="Muted text hex code" maxlength="7" spellcheck="false">
-              </div>
-            </div>
-          </div>
-          <div class="fields" data-font-options>
-            <h3>Google Fonts</h3>
-            <p class="sub">The core font covers headings and everyday text. Add a display font for marketing headlines or a monospace font for aligned technical text.</p>
-            <p class="sub" data-brand-font-source></p>
-            <div class="pair">
-              <label>Core brand and UI font<select data-company-font="core"><option>Inter</option><option>Manrope</option><option>DM Sans</option><option>Source Sans 3</option><option>Nunito Sans</option></select></label>
-              <label>Display font <small>Optional</small><select data-company-font="display"><option value="">Use core font</option><option>Manrope</option><option>DM Sans</option><option>Playfair Display</option><option>Space Grotesk</option></select></label>
-            </div>
-            <label>Monospace font <small>Technical screens only</small><select data-company-font="mono"><option value="">None</option><option>IBM Plex Mono</option><option>Space Mono</option></select></label>
-          </div>
-          <h3 id="company-brand-preview-title">Brand in use</h3>
-          <div class="company-brand-preview" data-company-brand-preview role="group" aria-labelledby="company-brand-preview-title">
-            <h4>Make it yours</h4>
-            <p>Your story, in your own words.</p>
-            <span class="company-brand-preview-action">Learn more about us</span>
-          </div>
-          <p class="company-brand-tech" data-brand-tech hidden>API_KEY_01 · 000128</p>
-        </div>
-        <label class="brand-app-colors"><input type="checkbox" data-brand-app-colors>Building an app or dashboard</label>
-        <div data-brand-app-groups hidden>
-          <h3>App and dashboard color roles</h3>
-          <ul>
-            <li>One border and divider color for dense interfaces.</li>
-            <li>Four status colors for in-app feedback: green for success, yellow for warning, red for error, and blue for info.</li>
-            <li>Four to six chart colors for multi-metric comparisons.</li>
-          </ul>
-        </div>
-        <details>
-          <summary>Color usage guidelines</summary>
-          <p class="sub">Test contrast in each supported theme and on photos. Use a single black or white version when print requires one color. Use official third-party colors only on the relevant partner controls.</p>
-        </details>
-      </section>
       <div class="strength-stack">
+        <article id="strength-overview" aria-labelledby="strength-heading-overview">
+          <div class="review-block overview-score-card">
+            <header><h3 id="strength-heading-overview"><span class="strength-title"><svg class="strength-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 12l4-4M5 12h1m6-7v1m6 6h1M8 18h8"/><circle cx="12" cy="12" r="1"/></svg><span>Overall Strength</span></span></h3></header>
+            <div class="strength-card-body">
+              <div class="strength-score" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-labelledby="strength-heading-overview" style="--strength-value:0%">
+                <strong aria-hidden="true" data-overview-score>0<span>%</span></strong>
+              </div>
+            </div>
+          </div>
+          <div class="accordion-gallery overview-sections" data-active="none">
+              <section class="ag-panel overview-section overview-logo" aria-labelledby="overview-logo-title">
+                <h4 id="overview-logo-title"><button type="button" class="overview-section-toggle" data-overview-section="logo" aria-pressed="false"><span>Logo</span><span class="overview-section-chevron" aria-hidden="true"></span></button></h4>
+                <div class="overview-logo-display">
+                  <img class="overview-logo-image" data-live-preview-logo data-overview-logo alt="Company logo" hidden>
+                  <button type="button" data-overview-add-logo data-edit="company"><span aria-hidden="true">+</span><span>Add a logo</span></button>
+                </div>
+              </section>
+              <section class="ag-panel overview-section overview-connected-accounts" aria-labelledby="overview-accounts-title">
+                <h4 id="overview-accounts-title"><button type="button" class="overview-section-toggle" data-overview-section="accounts" aria-pressed="false"><span>Connected accounts</span><span class="overview-section-chevron" aria-hidden="true"></span></button></h4>
+                <div class="overview-account-content">
+                <div class="overview-account-control" data-overview-account-control>
+                  <div class="overview-account-stack">
+                    <ul class="overview-accounts" aria-label="Connected accounts">
+                      <li data-overview-account="facebook" hidden><button type="button" class="overview-account-action" data-overview-open-source="facebook"><span class="overview-channel-mark" aria-hidden="true"></span><span class="overview-account-label">Facebook</span></button></li>
+                      <li data-overview-account="instagram" hidden><button type="button" class="overview-account-action" data-overview-open-source="instagram"><span class="overview-channel-mark" aria-hidden="true"></span><span class="overview-account-label">Instagram</span></button></li>
+                      <li data-overview-website hidden><button type="button" class="overview-account-action" data-overview-open-source="website"><span class="overview-channel-mark" aria-hidden="true"></span><span class="overview-account-label" data-overview-website-label>Website</span></button></li>
+                    </ul>
+                  </div>
+                </div>
+                <p class="overview-account-count" data-overview-account-count></p>
+                </div>
+              </section>
+              <section class="ag-panel overview-section" aria-labelledby="overview-palette-title">
+                <h4 id="overview-palette-title"><button type="button" class="overview-section-toggle" data-overview-section="palette" aria-pressed="false"><span>Color palette</span><span class="overview-section-chevron" aria-hidden="true"></span></button></h4>
+                <div class="overview-palette">
+                  <span role="img" data-brand-swatch="primary" data-color-label="Primary brand color"></span>
+                  <span role="img" data-brand-swatch="accent" data-color-label="Secondary / accent"></span>
+                  <span role="img" data-brand-swatch="canvas" data-color-label="Canvas"></span>
+                  <span role="img" data-brand-swatch="surface" data-color-label="Surface"></span>
+                  <span role="img" data-brand-swatch="text" data-color-label="Primary text"></span>
+                  <span role="img" data-brand-swatch="muted" data-color-label="Muted text"></span>
+                </div>
+              </section>
+              <section class="ag-panel overview-section" aria-labelledby="overview-typography-title">
+                <h4 id="overview-typography-title"><button type="button" class="overview-section-toggle" data-overview-section="typography" aria-pressed="false"><span>Typography</span><span class="overview-section-chevron" aria-hidden="true"></span></button></h4>
+                <div class="brand-type-specimen overview-type-specimen">
+                <div class="overview-type-compact" aria-label="Typography">
+                  <span class="type-title">H1</span>
+                  <span class="type-subtitle">H2</span>
+                  <span>Body</span>
+                  <span class="type-caption">Caption</span>
+                  <span class="type-metric">Metric</span>
+                </div>
+                <div class="overview-type-expanded">
+                <p class="brand-type-fonts"><span data-type-core-font></span><span data-type-heading-font hidden></span></p>
+                <dl class="brand-type-rows">
+                  <dt>H1</dt><dd class="type-title">Campaign overview</dd>
+                  <dt>H2</dt><dd class="type-subtitle">Spring launch performance</dd>
+                  <dt>Body</dt><dd>Compare paid and organic results.</dd>
+                  <dt>Caption</dt><dd class="type-caption">Impressions · Last 7 days</dd>
+                  <dt>Metric</dt><dd class="type-metric" data-type-metric></dd>
+                </dl>
+                </div>
+                </div>
+              </section>
+          </div>
+        </article>
         <article class="review-block strength-card" id="strength-company" aria-labelledby="strength-heading-company">
           <header>
-            <h3 id="strength-heading-company"><button class="strength-title" type="button" data-strength-toggle aria-expanded="false" aria-controls="strength-more-company"><svg class="strength-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21a8 8 0 0 0-16 0 M16 10a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z M23 12a11 11 0 1 1-22 0 11 11 0 0 1 22 0Z"/></svg><span>Company Profile</span><span class="strength-chevron" aria-hidden="true"></span></button></h3>
-            <button class="strength-improve" type="button" data-edit="company"><span>Improve</span><span class="strength-chevron" aria-hidden="true"></span></button>
+            <h3 id="strength-heading-company"><span class="strength-title"><svg class="strength-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21a8 8 0 0 0-16 0 M16 10a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z M23 12a11 11 0 1 1-22 0 11 11 0 0 1 22 0Z"/></svg><span>Company Profile</span></span></h3>
+            <button class="strength-improve" type="button" data-edit="company" hidden><span>Improve</span><span class="strength-chevron" aria-hidden="true"></span></button>
           </header>
           <div class="strength-card-body">
             <div class="strength-score" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-labelledby="strength-heading-company" style="--strength-value:0%">
               <strong aria-hidden="true" data-company-review-score>0<span>%</span></strong>
             </div>
-            <div class="strength-next">
-              <h4 data-company-review-progress></h4>
-              <p class="sub" data-company-review-count></p>
+            <div class="strength-next" id="strength-next-company" hidden>
+              <p class="sub review-section-description">Your business identity, location, industry and operations.</p>
               <h4 class="company-review-next-heading">Next Steps</h4>
               <ul data-company-review-next></ul>
-              <button type="button" class="company-review-more" data-company-review-more></button>
             </div>
           </div>
           <div class="strength-more" id="strength-more-company" hidden>
+            <div class="review-completeness">
+              <h4 data-company-review-progress></h4>
+              <p class="sub" data-company-review-count></p>
+            </div>
             <div class="company-review-sources" data-company-review-sources hidden></div>
             <div class="company-review-details" data-company-review-details></div>
             <p class="strength-details" data-summary="company" hidden></p>
           </div>
+          <div class="review-card-actions">
+            <button type="button" class="company-review-more" data-company-review-more aria-controls="strength-more-company" aria-expanded="false" hidden>View details</button>
+            <button type="button" class="review-card-expand" data-review-expand="company" aria-controls="strength-next-company" aria-expanded="false"><span>Expand</span><span class="strength-chevron" aria-hidden="true"></span></button>
+          </div>
         </article>
         <article class="review-block strength-card" id="strength-brand" aria-labelledby="strength-heading-brand">
           <header>
-            <h3 id="strength-heading-brand"><button class="strength-title" type="button" data-strength-toggle aria-expanded="false" aria-controls="strength-more-brand"><svg class="strength-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v14H3z M8 7V4h8v3 M3 13h18"/></svg><span>Brand Identity</span><span class="strength-chevron" aria-hidden="true"></span></button></h3>
-            <button class="strength-improve" type="button" data-edit="brand"><span>Improve</span><span class="strength-chevron" aria-hidden="true"></span></button>
+            <h3 id="strength-heading-brand"><span class="strength-title"><svg class="strength-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v14H3z M8 7V4h8v3 M3 13h18"/></svg><span>Brand Identity</span></span></h3>
+            <button class="strength-improve" type="button" data-edit="brand" hidden><span>Improve</span><span class="strength-chevron" aria-hidden="true"></span></button>
           </header>
           <div class="strength-card-body">
-            <div class="strength-score" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="41" aria-labelledby="strength-heading-brand" style="--strength-value: 41%">
-              <strong aria-hidden="true">41<span>%</span></strong>
+            <div class="strength-score" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-labelledby="strength-heading-brand" style="--strength-value:0%">
+              <strong aria-hidden="true" data-brand-review-score>0<span>%</span></strong>
             </div>
-            <div class="strength-next">
-              <h4>Next Steps</h4>
-              <ul>
-              <li data-complete><span class="strength-marker" aria-hidden="true"></span><span>Set your brand voice and tone</span><span class="strength-weight">(+20%)</span></li>
-              <li><span class="strength-marker" aria-hidden="true"></span><span>Set colors and typography</span><span class="strength-weight">(+25%)</span></li>
-              <li><span class="strength-marker" aria-hidden="true"></span><span>Graphic design language</span><span class="strength-weight">(+15%)</span></li>
-              <li><span class="strength-marker" aria-hidden="true"></span><span>Photography and cinematography style</span><span class="strength-weight">(+10%)</span></li>
-              </ul>
+            <div class="strength-next" id="strength-next-brand" hidden>
+              <p class="sub review-section-description">Your brand personality, colors and typography.</p>
+              <h4 class="company-review-next-heading">Next Steps</h4>
+              <ul data-brand-review-next></ul>
             </div>
           </div>
           <div class="strength-more" id="strength-more-brand" hidden>
-            <p>Create consitency and maintain visual and verbal identity throughout every campaine and post</p>
-            <p class="strength-details" data-summary="brand"></p>
+            <div class="review-completeness">
+              <h4 data-brand-review-progress></h4>
+              <p class="sub" data-brand-review-count></p>
+            </div>
+            <div class="company-review-details" data-brand-review-details></div>
+            <p class="strength-details" data-summary="brand" hidden></p>
+            <section class="review-brand-recommendations fields" aria-labelledby="company-palette-title">
+              <h3 id="company-palette-title">Brand recommendations</h3>
+              <p class="sub" data-brand-source-summary role="status"></p>
+              <div class="fields" data-brand-source-actions>
+                <button type="button" data-edit="company" data-brand-source="logo">Add a logo</button>
+                <button type="button" data-edit="channels" data-brand-source="website">Add a website</button>
+                <button type="button" data-edit="channels" data-brand-source="social">Add social profiles</button>
+              </div>
+              <button type="button" data-show-brand-kit>Show editable recommendations</button>
+              <div class="fields" data-brand-recommendations hidden>
+                <div class="fields" data-core-palette>
+                  <h3>Core palette</h3>
+                  <p class="sub" data-brand-color-source></p>
+                  <div class="company-swatches">
+                    <div class="company-swatch">
+                      <label>Canvas<input type="color" data-company-color="canvas"></label>
+                      <input type="text" aria-label="Canvas hex code" maxlength="7" spellcheck="false">
+                    </div>
+                    <div class="company-swatch">
+                      <label>Surface<input type="color" data-company-color="surface"></label>
+                      <input type="text" aria-label="Surface hex code" maxlength="7" spellcheck="false">
+                    </div>
+                    <div class="company-swatch">
+                      <label>Primary brand color<input type="color" data-company-color="primary"></label>
+                      <input type="text" aria-label="Primary brand color hex code" maxlength="7" spellcheck="false">
+                    </div>
+                    <div class="company-swatch">
+                      <label>Secondary / accent<input type="color" data-company-color="accent"></label>
+                      <input type="text" aria-label="Secondary / accent hex code" maxlength="7" spellcheck="false">
+                    </div>
+                    <div class="company-swatch">
+                      <label>Primary text<input type="color" data-company-color="text"></label>
+                      <input type="text" aria-label="Primary text hex code" maxlength="7" spellcheck="false">
+                    </div>
+                    <div class="company-swatch">
+                      <label>Muted text<input type="color" data-company-color="muted"></label>
+                      <input type="text" aria-label="Muted text hex code" maxlength="7" spellcheck="false">
+                    </div>
+                  </div>
+                </div>
+                <div class="fields" data-font-options>
+                  <h3>Google Fonts</h3>
+                  <p class="sub">The core font covers headings and everyday text. Add a display font for marketing headlines or a monospace font for aligned technical text.</p>
+                  <p class="sub" data-brand-font-source></p>
+                  <div class="pair">
+                    <label>Core brand and UI font<select data-company-font="core"><option>Inter</option><option>Manrope</option><option>DM Sans</option><option>Source Sans 3</option><option>Nunito Sans</option></select></label>
+                    <label>Display font <small>Optional</small><select data-company-font="display"><option value="">Use core font</option><option>Manrope</option><option>DM Sans</option><option>Playfair Display</option><option>Space Grotesk</option></select></label>
+                  </div>
+                  <label>Monospace font <small>Technical screens only</small><select data-company-font="mono"><option value="">None</option><option>IBM Plex Mono</option><option>Space Mono</option></select></label>
+                </div>
+                <h3 id="company-brand-preview-title">Brand in use</h3>
+                <div class="company-brand-preview" data-company-brand-preview role="group" aria-labelledby="company-brand-preview-title">
+                  <h4>Make it yours</h4>
+                  <p>Your story, in your own words.</p>
+                  <span class="company-brand-preview-action">Learn more about us</span>
+                </div>
+                <p class="company-brand-tech" data-brand-tech hidden>API_KEY_01 · 000128</p>
+              </div>
+              <label class="brand-app-colors"><input type="checkbox" data-brand-app-colors>Building an app or dashboard</label>
+              <div data-brand-app-groups hidden>
+                <h3>App and dashboard color roles</h3>
+                <ul>
+                  <li>One border and divider color for dense interfaces.</li>
+                  <li>Four status colors for in-app feedback: green for success, yellow for warning, red for error, and blue for info.</li>
+                  <li>Four to six chart colors for multi-metric comparisons.</li>
+                </ul>
+              </div>
+              <details>
+                <summary>Color usage guidelines</summary>
+                <p class="sub">Test contrast in each supported theme and on photos. Use a single black or white version when print requires one color. Use official third-party colors only on the relevant partner controls.</p>
+              </details>
+            </section>
+          </div>
+          <div class="review-card-actions">
+            <button type="button" class="company-review-more" data-brand-review-more aria-controls="strength-more-brand" aria-expanded="false" hidden>View details</button>
+            <button type="button" class="review-card-expand" data-review-expand="brand" aria-controls="strength-next-brand" aria-expanded="false"><span>Expand</span><span class="strength-chevron" aria-hidden="true"></span></button>
           </div>
         </article>
         <article class="review-block strength-card" id="strength-products" aria-labelledby="strength-heading-products">
           <header>
-            <h3 id="strength-heading-products"><button class="strength-title" type="button" data-strength-toggle aria-expanded="false" aria-controls="strength-more-products"><svg class="strength-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10v4h4l11 5V5L7 10z M21 9a4 4 0 0 1 0 6"/></svg><span>Products &amp; Services</span><span class="strength-chevron" aria-hidden="true"></span></button></h3>
-            <button class="strength-improve" type="button" data-edit="products"><span>Improve</span><span class="strength-chevron" aria-hidden="true"></span></button>
+            <h3 id="strength-heading-products"><span class="strength-title"><svg class="strength-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10v4h4l11 5V5L7 10z M21 9a4 4 0 0 1 0 6"/></svg><span>Products &amp; Services</span></span></h3>
+            <button class="strength-improve" type="button" data-edit="products" hidden><span>Improve</span><span class="strength-chevron" aria-hidden="true"></span></button>
           </header>
           <div class="strength-card-body">
-            <div class="strength-score" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="61" aria-labelledby="strength-heading-products" style="--strength-value: 61%">
-              <strong aria-hidden="true">61<span>%</span></strong>
+            <div class="strength-score" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-labelledby="strength-heading-products" style="--strength-value:0%">
+              <strong aria-hidden="true" data-products-review-score>0<span>%</span></strong>
             </div>
-            <div class="strength-next">
-              <h4>Next Steps</h4>
-              <ul>
-              <li data-review-offerings-complete><span class="strength-marker" aria-hidden="true"></span><span>Define core offerings</span><span class="strength-weight">(+15%)</span></li>
-              <li><span class="strength-marker" aria-hidden="true"></span><span>Create pricing tiers</span><span class="strength-weight">(+20%)</span></li>
-              <li><span class="strength-marker" aria-hidden="true"></span><span>Add customer testimonials</span><span class="strength-weight">(+15%)</span></li>
-              </ul>
+            <div class="strength-next" id="strength-next-products" hidden>
+              <p class="sub review-section-description">Your offerings, their descriptions and supporting media.</p>
+              <h4 class="company-review-next-heading">Next Steps</h4>
+              <ul data-products-review-next></ul>
             </div>
           </div>
           <p class="sub" data-review-offering-draft hidden>There’s an unfinished offering draft. Select Improve to return to it.</p>
           <div class="strength-more" id="strength-more-products" hidden>
-            <p>Maintain accurate service and product representation throught content and marketing</p>
-        <p class="strength-details" data-summary="products"></p>
-        <ul class="offering-list offering-review-details" data-review-offerings aria-label="Your offerings" hidden></ul>
+            <div class="review-completeness">
+              <h4 data-products-review-progress></h4>
+              <p class="sub" data-products-review-count></p>
+            </div>
+            <div class="company-review-details" data-products-review-details data-review-offerings></div>
+            <p class="strength-details" data-summary="products" hidden></p>
+          </div>
+          <div class="review-card-actions">
+            <button type="button" class="company-review-more" data-products-review-more aria-controls="strength-more-products" aria-expanded="false" hidden>View details</button>
+            <button type="button" class="review-card-expand" data-review-expand="products" aria-controls="strength-next-products" aria-expanded="false"><span>Expand</span><span class="strength-chevron" aria-hidden="true"></span></button>
           </div>
         </article>
         <article class="review-block strength-card" id="strength-marketing" aria-labelledby="strength-heading-marketing">
           <header>
-            <h3 id="strength-heading-marketing"><button class="strength-title" type="button" data-strength-toggle aria-expanded="false" aria-controls="strength-more-marketing"><svg class="strength-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18 M6 16v-4 M12 16V8 M18 16V4"/></svg><span>Marketing &amp; Audience</span><span class="strength-chevron" aria-hidden="true"></span></button></h3>
-            <button class="strength-improve" type="button" data-edit="marketing"><span>Improve</span><span class="strength-chevron" aria-hidden="true"></span></button>
+            <h3 id="strength-heading-marketing"><span class="strength-title"><svg class="strength-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18 M6 16v-4 M12 16V8 M18 16V4"/></svg><span>Marketing &amp; Audience</span></span></h3>
+            <button class="strength-improve" type="button" data-edit="marketing" hidden><span>Improve</span><span class="strength-chevron" aria-hidden="true"></span></button>
           </header>
           <div class="strength-card-body">
-            <div class="strength-score" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="26" aria-labelledby="strength-heading-marketing" style="--strength-value: 26%">
-              <strong aria-hidden="true">26<span>%</span></strong>
+            <div class="strength-score" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-labelledby="strength-heading-marketing" style="--strength-value:0%">
+              <strong aria-hidden="true" data-marketing-review-score>0<span>%</span></strong>
             </div>
-            <div class="strength-next">
-              <h4>Next Steps</h4>
-              <ul>
-              <li><span class="strength-marker" aria-hidden="true"></span><span>Identify target audience &amp; objectives</span><span class="strength-weight">(+10%)</span></li>
-              <li><span class="strength-marker" aria-hidden="true"></span><span>Customer problems and motivations</span><span class="strength-weight">(+15%)</span></li>
-              <li><span class="strength-marker" aria-hidden="true"></span><span>Communication preferences</span><span class="strength-weight">(+10%)</span></li>
-              </ul>
+            <div class="strength-next" id="strength-next-marketing" hidden>
+              <p class="sub review-section-description">Your target audience, goals and market positioning.</p>
+              <h4 class="company-review-next-heading">Next Steps</h4>
+              <ul data-marketing-review-next></ul>
             </div>
           </div>
           <div class="strength-more" id="strength-more-marketing" hidden>
-            <p>Understand objectives and strategies: who you target and how the campaigns that find them.</p>
-        <p class="strength-details" data-summary="marketing"></p>
+            <div class="review-completeness">
+              <h4 data-marketing-review-progress></h4>
+              <p class="sub" data-marketing-review-count></p>
+            </div>
+            <div class="company-review-details" data-marketing-review-details></div>
+            <p class="strength-details" data-summary="marketing" hidden></p>
+          </div>
+          <div class="review-card-actions">
+            <button type="button" class="company-review-more" data-marketing-review-more aria-controls="strength-more-marketing" aria-expanded="false" hidden>View details</button>
+            <button type="button" class="review-card-expand" data-review-expand="marketing" aria-controls="strength-next-marketing" aria-expanded="false"><span>Expand</span><span class="strength-chevron" aria-hidden="true"></span></button>
           </div>
         </article>
         <article class="review-block strength-card" id="strength-channels" aria-labelledby="strength-heading-channels">
           <header>
-            <h3 id="strength-heading-channels"><button class="strength-title" type="button" data-strength-toggle aria-expanded="false" aria-controls="strength-more-channels"><svg class="strength-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-2 2 M14 11a4 4 0 0 0-6 0l-4 4a4 4 0 0 0 6 6l2-2"/></svg><span>Connected Channels strength</span><span class="strength-chevron" aria-hidden="true"></span></button></h3>
-            <button class="strength-improve" type="button" data-edit="channels"><span>Improve</span><span class="strength-chevron" aria-hidden="true"></span></button>
+            <h3 id="strength-heading-channels"><span class="strength-title"><svg class="strength-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-2 2 M14 11a4 4 0 0 0-6 0l-4 4a4 4 0 0 0 6 6l2-2"/></svg><span>Connected Channels</span></span></h3>
+            <button class="strength-improve" type="button" data-edit="channels" hidden><span>Improve</span><span class="strength-chevron" aria-hidden="true"></span></button>
           </header>
           <div class="strength-card-body">
-            <div class="strength-score" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="38" aria-labelledby="strength-heading-channels" style="--strength-value: 38%">
-              <strong aria-hidden="true">38<span>%</span></strong>
+            <div class="strength-score" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-labelledby="strength-heading-channels" style="--strength-value:0%">
+              <strong aria-hidden="true" data-channels-review-score>0<span>%</span></strong>
             </div>
-            <div class="strength-next">
-              <h4>Next Steps</h4>
-              <ul>
-              <li><span class="strength-marker" aria-hidden="true"></span><span>Connect Facebook</span><span class="strength-weight">(+10%)</span></li>
-              <li><span class="strength-marker" aria-hidden="true"></span><span>Link Instagram account</span><span class="strength-weight">(+10%)</span></li>
-              <li><span class="strength-marker" aria-hidden="true"></span><span>Integrate WhatApp</span><span class="strength-weight">(+10%)</span></li>
-              </ul>
+            <div class="strength-next" id="strength-next-channels" hidden>
+              <p class="sub review-section-description">Your website and social media presence.</p>
+              <h4 class="company-review-next-heading">Next Steps</h4>
+              <ul data-channels-review-next></ul>
             </div>
           </div>
           <div class="strength-more" id="strength-more-channels" hidden>
-            <p>Channels are linked so your content and audience stay in sync.</p>
-
-            <p class="strength-details" data-summary="channels"></p>
+            <div class="review-completeness">
+              <h4 data-channels-review-progress></h4>
+              <p class="sub" data-channels-review-count></p>
+            </div>
+            <div class="company-review-details" data-channels-review-details></div>
+            <p class="strength-details" data-summary="channels" hidden></p>
+          </div>
+          <div class="review-card-actions">
+            <button type="button" class="company-review-more" data-channels-review-more aria-controls="strength-more-channels" aria-expanded="false" hidden>View details</button>
+            <button type="button" class="review-card-expand" data-review-expand="channels" aria-controls="strength-next-channels" aria-expanded="false"><span>Expand</span><span class="strength-chevron" aria-hidden="true"></span></button>
           </div>
         </article>
         <article class="review-block strength-card" id="strength-media" aria-labelledby="strength-heading-media">
           <header>
-            <h3 id="strength-heading-media"><button class="strength-title" type="button" data-strength-toggle aria-expanded="false" aria-controls="strength-more-media"><svg class="strength-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v16H3z M3 17l6-6 4 4 3-3 5 5 M16 8h.01"/></svg><span>Media &amp; Content</span><span class="strength-chevron" aria-hidden="true"></span></button></h3>
-            <button class="strength-improve" type="button" data-edit="media"><span>Improve</span><span class="strength-chevron" aria-hidden="true"></span></button>
+            <h3 id="strength-heading-media"><span class="strength-title"><svg class="strength-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v16H3z M3 17l6-6 4 4 3-3 5 5 M16 8h.01"/></svg><span>Media &amp; Content</span></span></h3>
+            <button class="strength-improve" type="button" data-edit="media" hidden><span>Improve</span><span class="strength-chevron" aria-hidden="true"></span></button>
           </header>
           <div class="strength-card-body">
-            <div class="strength-score" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="34" aria-labelledby="strength-heading-media" style="--strength-value: 34%">
-              <strong aria-hidden="true">34<span>%</span></strong>
+            <div class="strength-score" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-labelledby="strength-heading-media" style="--strength-value:0%">
+              <strong aria-hidden="true" data-media-review-score>0<span>%</span></strong>
             </div>
-            <div class="strength-next">
-              <h4>Next Steps</h4>
-              <ul>
-              <li><span class="strength-marker" aria-hidden="true"></span><span>Upload an image gallary</span><span class="strength-weight">(+15%)</span></li>
-              <li><span class="strength-marker" aria-hidden="true"></span><span>Add video introduction</span><span class="strength-weight">(+20%)</span></li>
-              <li><span class="strength-marker" aria-hidden="true"></span><span>Esablish Content pillars &amp; production preferences</span><span class="strength-weight">(+15%)</span></li>
-              </ul>
+            <div class="strength-next" id="strength-next-media" hidden>
+              <p class="sub review-section-description">Your media library, content pillars and production preferences.</p>
+              <h4 class="company-review-next-heading">Next Steps</h4>
+              <ul data-media-review-next></ul>
             </div>
           </div>
           <div class="strength-more" id="strength-more-media" hidden>
-            <p>How rich your gallery and video content is, and how easy it is to browse.</p>
-
-            <p class="strength-details" data-summary="media"></p>
+            <div class="review-completeness">
+              <h4 data-media-review-progress></h4>
+              <p class="sub" data-media-review-count></p>
+            </div>
+            <div class="company-review-details" data-media-review-details></div>
+            <p class="strength-details" data-summary="media" hidden></p>
+          </div>
+          <div class="review-card-actions">
+            <button type="button" class="company-review-more" data-media-review-more aria-controls="strength-more-media" aria-expanded="false" hidden>View details</button>
+            <button type="button" class="review-card-expand" data-review-expand="media" aria-controls="strength-next-media" aria-expanded="false"><span>Expand</span><span class="strength-chevron" aria-hidden="true"></span></button>
           </div>
         </article>
       </div>

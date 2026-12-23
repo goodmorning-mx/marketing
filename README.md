@@ -13,6 +13,24 @@ backend API, and a private PostgreSQL resource managed outside Git.
 - [Bible definitions and source index](docs/bibles.md) records source readiness and the evidence for collection and storage.
 - [Working rules](AGENTS.md), [DEV architecture evidence](docs/dev-architecture.md), and [release handoffs](docs/sol-luna-handoffs.md) describe how to work and verify changes.
 
+## Local preview quickstart
+
+With Python 3 installed, run this from the repository root:
+
+```sh
+python3 -m http.server 8080 --bind 127.0.0.1 --directory frontend
+```
+
+Open the [onboarding preview](http://127.0.0.1:8080/onboarding-preview/next/).
+The first screen asks which kind of account to create. The preview runs signed
+out and saves draft progress in your browser. Press Ctrl+C in the terminal to
+stop the server.
+
+For authenticated routes, use an authorized DEV workspace. See the
+[account runtime guide](docs/accounts.md) for setup and the
+[Account flow workflow](.github/workflows/account-flow.yml) for the
+Nginx image build and smoke checks.
+
 ## Social platform logos
 
 For future social platform logo changes, follow the [social platform logo usage guide](frontend/assets/brand/social/USAGE.md). Its scope excludes GoodMarketing's own logo and customer-uploaded company logos.

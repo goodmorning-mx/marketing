@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080b17">
+  <title data-title-en="Company setup — GoodMarketing" data-title-es="Configura tu empresa — GoodMarketing">Company setup — GoodMarketing</title>
+  <link rel="icon" type="image/png" href="/assets/brand/goodmarketing-logo.png">
+  <link rel="stylesheet" href="/workspace/workspace.css">
+  <link rel="stylesheet" href="/workspace/onboarding/setup.css">
+  <script>document.documentElement.classList.add("auth-pending");</script>
+  <script src="/auth.js" defer></script>
+  <script src="/language.js" defer></script>
+  <script src="/workspace/onboarding/copy.js" defer></script>
+  <script src="/workspace/onboarding/setup.js" defer></script>
+</head>
+<body class="onboarding">
+  <header class="topbar">
+    <a class="brand" href="/workspace/" data-aria-en="GoodMarketing workspace" data-aria-es="Espacio de trabajo de GoodMarketing">
+      <img class="brand-logo" src="/assets/brand/goodmarketing-logo.png" alt="">
+      GoodMarketing
+    </a>
+    <div class="top-actions">
+      <div class="language-switch" role="group" aria-label="Language" data-aria-en="Language" data-aria-es="Idioma">
+        <button type="button" lang="en" data-language="en" aria-pressed="true">EN</button>
+        <button type="button" lang="es" data-language="es" aria-pressed="false">ES</button>
+      </div>
+    </div>
+  </header>
+  <main class="setup-main">
+    <header class="setup-intro page-intro">
+      <div>
+        <h1 data-i18n data-en="Set up your company" data-es="Configura tu empresa">Set up your company</h1>
+        <p class="lead" data-i18n data-en="Tell us what you do so your workspace reflects your business." data-es="Cuéntanos a qué te dedicas para que tu espacio refleje tu empresa.">Tell us what you do so your workspace reflects your business.</p>
+      </div>
+      <a class="subtle-link setup-exit" href="/workspace/" data-i18n data-en="Back to workspace" data-es="Volver al espacio de trabajo">Back to workspace</a>
+    </header>
+    <nav id="setup-progress" aria-label="Setup steps" data-aria-en="Setup steps" data-aria-es="Pasos de configuración" hidden></nav>
+    <div class="setup-toolbar">
+      <p id="setup-status" role="status" aria-live="polite"></p>
+      <button id="setup-retry" type="button" class="secondary-link" hidden></button>
+      <button id="setup-switch" type="button" class="secondary-link" hidden></button>
+    </div>
+    <section class="panel setup-panel" aria-labelledby="setup-heading">
+      <h2 id="setup-heading" tabindex="-1"></h2>
+      <section id="setup-chat" aria-label="Assistant chat" data-aria-en="Assistant chat" data-aria-es="Chat con el asistente" hidden></section>
+      <details id="setup-direct" hidden><summary></summary></details>
+      <div id="setup-controls"></div>
+      <div id="setup-appearance" hidden></div>
+      <div id="setup-actions" class="setup-actions" hidden></div>
+    </section>
+  </main>
+</body>
+</html>

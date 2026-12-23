@@ -1,0 +1,1311 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GoodMarketing onboarding preview</title>
+  <link rel="stylesheet" href="/onboarding-preview/next/design.css?v=2026122055">
+  <script src="/onboarding-preview/next/gsap.min.js?v=3.15.1" defer></script>
+  <script src="/onboarding-preview/next/accordion-gallery.js?v=7" defer></script>
+  <script src="/onboarding-preview/next/liquid-slider.js?v=2026122013" defer></script>
+  <script src="/onboarding-preview/next/design.js?v=2026122055" defer></script>
+</head>
+<body style="margin: 0; background: #000">
+<section id="gm-proto" class="company-spacing-test" data-theme="dark" aria-label="GoodMarketing onboarding">
+<header class="topbar public-site-header" data-site-header>
+  <a class="brand" href="/" target="_blank" rel="noopener" aria-label="GoodMarketing home">
+      <img class="brand-logo" data-brand-mark width="44" height="44" alt="">
+      <span class="brand-copy">
+        <span class="brand-name">GoodMarketing</span>
+        <span class="brand-byline">a GoodMorning.MX product</span>
+      </span>
+    </a>
+    <div class="onboarding-phases" role="group" aria-label="Onboarding progress" data-phases></div>
+    <div class="nav-right">
+      <nav aria-label="Main navigation">
+        <a href="/learn-more/" target="_blank" rel="noopener">Learn More</a>
+        <a href="/pricing/" target="_blank" rel="noopener">Pricing</a>
+        <a href="/coming-soon/" target="_blank" rel="noopener">Coming Soon</a>
+        <a class="nav-cta" href="/login/?next=/workspace/" target="_blank" rel="noopener">Sign in</a>
+      </nav>
+      <div class="language-switch" role="group" aria-label="Language">
+        <button type="button" lang="en" data-locale="en" aria-pressed="true" aria-label="English">EN</button>
+        <button type="button" lang="es" data-locale="es" aria-pressed="false" aria-label="Español">ES</button>
+      </div>
+      <button type="button" data-appearance aria-label="Light mode">☀</button>
+      <button type="button" data-save-exit>Save &amp; exit</button>
+    </div>
+</header>
+<p class="demo-notice"><span>Development preview. Registration and payment are simulated. Use sample information.</span>
+  <a href="/onboarding-preview/index.html">Open an older preview draft</a>
+</p>
+<nav class="route" aria-label="Onboarding progress">
+  <button type="button" data-go="plans" aria-current="step">Plans</button>
+  <button type="button" data-go="account">Account</button>
+  <button type="button" data-go="payment">Payment</button>
+  <button type="button" data-go="start">Company Setup</button>
+  <button type="button" data-go="review">Review</button>
+</nav>
+<nav class="approved-dock" data-approved-dock aria-label="Current phase steps" hidden><div class="dock-desktop" data-dock-desktop></div><div class="dock-mobile" data-dock-mobile></div></nav>
+<p class="onboarding-status" role="status" data-onboarding-status></p>
+<div class="preview-navigation">
+  <button type="button" class="preview-next-trigger" data-preview-back hidden>← Back (dev)</button>
+  <button type="button" class="preview-next-trigger" data-preview-next hidden>Next (dev) →</button>
+</div>
+<main class="body">
+    <section id="account-type" class="screen account-type" data-screen="plans" aria-labelledby="account-type-title">
+      <div class="account-type-intro">
+        <h1 id="account-type-title" tabindex="-1">Plans &amp; Pricing</h1>
+        <p>Choose a plan based on how you work. Compare features and find the right fit for your business.</p>
+        <div class="billing-toggle" role="group" aria-label="Billing frequency">
+          <button type="button" data-billing="monthly" aria-pressed="true">Monthly</button>
+          <button type="button" data-billing="annual" aria-pressed="false">Annual</button>
+        </div>
+        <p class="annual-note">Save 15% annually</p>
+      </div>
+      <div class="plan-grid">
+        <article class="plan-card" data-plan-card="starter">
+          <h2>Starter</h2>
+          <p class="plan-description">For small projects getting started</p>
+          <p class="plan-price"><strong data-price-monthly="0" data-price-annual="0">Free</strong></p>
+          <p class="plan-annual">No payment required</p>
+          <ul class="plan-features">
+            <li>1 active campaign</li>
+            <li>1 Meta platform</li>
+            <li>3 posts per campaign each week</li>
+            <li>Bulk uploads and drag-and-drop scheduling</li>
+            <li>Campaign analytics</li>
+            <li>Guided company setup and Brand Brief</li>
+          </ul>
+          <div class="plan-action-wrap">
+            <button type="button" class="plan-action" data-plan="starter">Try for free</button>
+          </div>
+        </article>
+        <article class="plan-card popular" data-plan-card="creator">
+          <p class="popular-label">Featured plan</p>
+          <div class="plan-card-inner">
+            <h2>Creator</h2>
+            <p class="plan-description">For freelancers and startups</p>
+            <p class="plan-price"><strong data-price-monthly="29" data-price-annual="24.65">$29</strong><span>per user / month</span></p>
+            <p class="plan-annual" data-annual-total="creator" hidden></p>
+            <p class="plan-includes">Everything in Starter, plus</p>
+            <ul class="plan-features">
+              <li>2 active campaigns</li>
+              <li>2 weekly content categories</li>
+              <li>5 posts per campaign each week</li>
+              <li>All Meta platforms with a unified inbox</li>
+              <li>Automatic scheduling with drag-and-drop edits</li>
+              <li>AI writing tools</li>
+            </ul>
+            <div class="plan-action-wrap">
+              <button type="button" class="plan-action" data-plan="creator">Choose Creator</button>
+              <p class="plan-reassurance">Cancel anytime</p>
+            </div>
+          </div>
+        </article>
+        <article class="plan-card" data-plan-card="marketing-plus">
+          <h2>Marketing Plus</h2>
+          <p class="plan-description">For fast-growing businesses</p>
+          <p class="plan-price"><strong data-price-monthly="79" data-price-annual="67.15">$79</strong><span>per user / month</span></p>
+          <p class="plan-annual" data-annual-total="marketing-plus" hidden></p>
+          <p class="plan-includes">Everything in Creator, plus</p>
+          <ul class="plan-features">
+            <li>5 active campaigns</li>
+            <li>5 weekly content categories</li>
+            <li>7 posts per campaign each week</li>
+            <li>Automated inbox responses</li>
+            <li>Advanced AI tools</li>
+            <li>One time $5 credit for each ad platform</li>
+          </ul>
+          <div class="plan-action-wrap">
+            <button type="button" class="plan-action" data-plan="marketing-plus">Choose Marketing Plus</button>
+          </div>
+        </article>
+      </div>
+      <details class="plan-compare">
+        <summary>Compare plan features</summary>
+        <table role="table" aria-label="Plan features">
+          <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Feature</th><th role="columnheader" scope="col">Starter</th><th role="columnheader" scope="col">Creator</th><th role="columnheader" scope="col">Marketing Plus</th></tr></thead>
+          <tbody role="rowgroup">
+            <tr role="row" class="plan-category"><th role="rowheader" colspan="4" scope="rowgroup">Campaigns</th></tr>
+            <tr role="row"><th role="rowheader" scope="row">Active campaigns (up to 90 days each)</th><td role="cell">1</td><td role="cell">2</td><td role="cell">5</td></tr>
+            <tr role="row"><th role="rowheader" scope="row">Weekly categories (e.g. Monday tips)</th><td role="cell" aria-label="Not included">—</td><td role="cell">2</td><td role="cell">5</td></tr>
+          </tbody>
+          <tbody role="rowgroup">
+            <tr role="row" class="plan-category"><th role="rowheader" colspan="4" scope="rowgroup">Platforms &amp; access</th></tr>
+            <tr role="row"><th role="rowheader" scope="row">Meta platforms</th><td role="cell">1 platform</td><td role="cell">All</td><td role="cell">All</td></tr>
+            <tr role="row"><th role="rowheader" scope="row">Access to new features and platforms</th><td role="cell" aria-label="Not included">—</td><td role="cell">Standard</td><td role="cell">Early access during beta</td></tr>
+          </tbody>
+          <tbody role="rowgroup">
+            <tr role="row" class="plan-category"><th role="rowheader" colspan="4" scope="rowgroup">Scheduling &amp; posting</th></tr>
+            <tr role="row"><th role="rowheader" scope="row">Bulk uploads with drag-and-drop scheduling</th><td role="cell">Included</td><td role="cell">Included</td><td role="cell">Included</td></tr>
+            <tr role="row"><th role="rowheader" scope="row">Maximum posts per campaign per week</th><td role="cell">3</td><td role="cell">5</td><td role="cell">7</td></tr>
+            <tr role="row"><th role="rowheader" scope="row">Automatic scheduling with drag-and-drop edits</th><td role="cell" aria-label="Not included">—</td><td role="cell">Included</td><td role="cell">Included</td></tr>
+            <tr role="row"><th role="rowheader" scope="row">Best time to post</th><td role="cell" aria-label="Not included">—</td><td role="cell">Included</td><td role="cell">Included</td></tr>
+            <tr role="row"><th role="rowheader" scope="row">Evergreen post recycling</th><td role="cell" aria-label="Not included">—</td><td role="cell">Included</td><td role="cell">Included</td></tr>
+          </tbody>
+          <tbody role="rowgroup">
+            <tr role="row" class="plan-category"><th role="rowheader" colspan="4" scope="rowgroup">Inbox &amp; analytics</th></tr>
+            <tr role="row"><th role="rowheader" scope="row">Analytics</th><td role="cell">Included</td><td role="cell">Included</td><td role="cell">Included</td></tr>
+            <tr role="row"><th role="rowheader" scope="row">Unified inbox</th><td role="cell" aria-label="Not included">—</td><td role="cell">Included</td><td role="cell">Included</td></tr>
+            <tr role="row"><th role="rowheader" scope="row">Automated inbox responses</th><td role="cell" aria-label="Not included">—</td><td role="cell" aria-label="Not included">—</td><td role="cell">Included</td></tr>
+          </tbody>
+          <tbody role="rowgroup">
+            <tr role="row" class="plan-category"><th role="rowheader" colspan="4" scope="rowgroup">AI tools</th></tr>
+            <tr role="row"><th role="rowheader" scope="row">AI copywriter</th><td role="cell" aria-label="Not included">—</td><td role="cell">Core AI tools</td><td role="cell">Advanced AI tools</td></tr>
+            <tr role="row"><th role="rowheader" scope="row">AI image generation</th><td role="cell" aria-label="Not included">—</td><td role="cell">Core AI tools</td><td role="cell">Advanced AI tools</td></tr>
+            <tr role="row"><th role="rowheader" scope="row">AI video generation</th><td role="cell" aria-label="Not included">—</td><td role="cell">Core AI tools</td><td role="cell">Advanced AI tools</td></tr>
+          </tbody>
+          <tbody role="rowgroup">
+            <tr role="row" class="plan-category"><th role="rowheader" colspan="4" scope="rowgroup">Paid advertising</th></tr>
+            <tr role="row"><th role="rowheader" scope="row">Google Ads</th><td role="cell" aria-label="Not included">—</td><td role="cell">Paid</td><td role="cell">One time $5 credit. Additional paid</td></tr>
+            <tr role="row"><th role="rowheader" scope="row">Meta Ads</th><td role="cell" aria-label="Not included">—</td><td role="cell">Paid</td><td role="cell">One time $5 credit. Additional paid</td></tr>
+          </tbody>
+        </table>
+        <p class="plan-compare-note">Additional AI prompts and ad usage are paid. — means unavailable on that plan.</p>
+      </details>
+    </section>
+    <section id="account-registration" class="screen entry-screen" data-screen="account" aria-labelledby="account-registration-title" hidden>
+      <form id="preview-registration" class="registration-form" autocomplete="off">
+        <header class="registration-heading">
+          <img data-entry-logo alt="GoodMarketing" width="96" height="96" hidden>
+          <h1 id="account-registration-title" tabindex="-1">Account Registration</h1>
+          <p class="entry-note">Create your GoodMarketing account to continue.</p>
+        </header>
+        <div class="entry-card registration-card">
+          <label class="entry-field"><span>Email</span><input id="preview-email" type="email" placeholder="owner@example.com" aria-describedby="preview-email-error" required><small class="registration-error" id="preview-email-error" hidden></small></label>
+          <div class="registration-passwords">
+            <label class="entry-field"><span>Password</span><input id="preview-password" type="password" placeholder="••••••••" autocomplete="new-password" aria-describedby="preview-password-rules preview-password-error" required><small class="registration-error" id="preview-password-error" hidden></small></label>
+            <small id="preview-password-rules">Use at least one uppercase letter, lowercase letter, number, and special character.</small>
+            <label class="entry-field"><span>Retype password</span><input id="preview-password-confirmation" type="password" placeholder="••••••••" autocomplete="new-password" aria-describedby="preview-password-confirmation-error" required><small class="registration-error" id="preview-password-confirmation-error" hidden></small></label>
+          </div>
+          <div class="registration-consent">
+            <label class="entry-consent">
+              <input id="preview-consent" type="checkbox" aria-describedby="preview-consent-error" required>
+              <span>I agree to the Terms of Service and Privacy Policy.</span>
+            </label>
+            <small class="registration-error" id="preview-consent-error" hidden></small>
+          </div>
+        </div>
+        <div class="registration-actions">
+          <button class="entry-back" type="button" data-go="plans">Back to plans</button>
+          <button class="entry-action" type="submit">Register</button>
+        </div>
+      </form>
+    </section>
+    <section id="payment-details" class="screen entry-screen" data-screen="payment" aria-labelledby="payment-details-title" hidden>
+      <form id="preview-payment" class="registration-form" autocomplete="off">
+        <header class="registration-heading">
+          <img data-entry-logo alt="GoodMarketing" width="96" height="96" hidden>
+          <h1 id="payment-details-title" tabindex="-1">Payment Details</h1>
+          <p class="entry-note">Add a payment method for your selected plan. Review your billing details before confirming.</p>
+        </header>
+        <div class="entry-card registration-card">
+          <p id="payment-summary" class="entry-summary"></p>
+          <label class="entry-field"><span>Full name</span><input type="text" data-payment-field="holder" placeholder="María Rivera" required></label>
+          <label class="entry-field"><span>Credit card number</span><input type="text" data-payment-field="number" inputmode="numeric" placeholder="4242 4242 4242 4242" required></label>
+          <div class="entry-fields-pair">
+            <label class="entry-field"><span>Expiration date</span><input type="text" data-payment-field="expiry" inputmode="numeric" placeholder="12/30" required></label>
+            <label class="entry-field"><span>CVV</span><input type="password" data-payment-field="cvv" inputmode="numeric" placeholder="123" required></label>
+          </div>
+          <label class="entry-field"><span>ZIP or postal code</span><input type="text" data-payment-field="postal" placeholder="90210" required></label>
+          <div class="registration-consent">
+            <label class="entry-consent"><input type="checkbox" required><span>I authorize recurring charges for my selected plan.</span></label>
+          </div>
+        </div>
+        <div class="registration-actions">
+          <button class="entry-back" data-go="account" type="button">Back to account</button>
+          <button class="entry-action" type="submit">Confirm payment</button>
+        </div>
+      </form>
+    </section>
+  <section class="screen" data-screen="start" hidden>
+    <div class="intro center"><h1>How would you like to get started?</h1><p class="sub">Each option takes you through the same Company Setup.</p></div>
+    <div class="choices">
+      <button class="choice" type="button" data-go="social"><i data-lucide="globe" aria-hidden="true"></i><strong>Import brand details</strong><small>Start with your website and optional social links.</small></button>
+      <button class="choice" type="button" data-go="company"><i data-lucide="clipboard-list" aria-hidden="true"></i><strong>Fill it in myself</strong><small>Enter your company and brand details step by step.</small></button>
+      <button class="choice" type="button" data-go="assistant" disabled aria-disabled="true"><i data-lucide="message-circle" aria-hidden="true"></i><strong>Chat with the assistant</strong><small>Describe the business in your own words.</small><span class="coming-soon-badge">Coming soon</span></button>
+    </div>
+  </section>
+  <section class="screen" data-screen="social" hidden>
+    <div class="intro"><h2>Social Profiles</h2><p class="sub">Add your website and connect the marketing accounts your team uses across channels.</p></div>
+    <div class="panel inline-channels">
+      <header class="inline-channel-heading"><p>Channels</p><h3>Connect accounts</h3></header>
+      <p class="sub inline-channel-copy">Choose the channels that are part of your marketing mix.</p>
+      <div class="channel-card-stack">
+        <section class="panel inline-channels" aria-labelledby="import-website-title">
+          <header class="inline-channel-heading"><h3 id="import-website-title">Website</h3></header>
+          <div class="inline-channel-row inline-website-row">
+            <span class="inline-website-icon" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"></path></svg></span>
+            <div class="inline-website-info"><strong>Website URL</strong><small data-website-summary>Optional</small></div>
+            <button type="button" data-website-toggle aria-label="Add Website URL" aria-controls="website-editor" aria-expanded="false">Add</button>
+          </div>
+          <div class="website-editor" id="website-editor" data-website-editor hidden>
+            <label for="source-website">Website URL<input id="source-website" type="url" placeholder="https://example.com" inputmode="url"></label>
+            <div class="website-editor-actions">
+              <button type="button" class="primary" data-website-save>Save</button>
+              <button type="button" data-website-cancel>Cancel</button>
+            </div>
+          </div>
+        </section>
+        <section class="panel inline-channels" aria-labelledby="import-social-title">
+          <header class="inline-channel-heading"><h3 id="import-social-title">Social Media</h3></header>
+          <div aria-label="Marketing accounts" data-import-channel-rows>
+            <div class="inline-channel-row">
+              <img src="data:image/png;base64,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" alt="" width="32" height="32">
+              <div><strong>Facebook Page</strong><small data-channel-detail="facebook">Not connected</small></div>
+              <button type="button" data-channel-toggle="facebook" aria-label="Connect Facebook Page">Connect</button>
+            </div>
+            <div class="inline-channel-row">
+              <img src="data:image/png;base64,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" alt="" width="32" height="32">
+              <div><strong>Instagram professional account</strong><small data-channel-detail="instagram">Not connected</small></div>
+              <button type="button" data-channel-toggle="instagram" aria-label="Connect Instagram professional account">Connect</button>
+            </div>
+          </div>
+        </section>
+        <section class="panel inline-channels" aria-labelledby="import-coming-soon-title">
+          <header class="inline-channel-heading"><h3 id="import-coming-soon-title">Coming Soon</h3></header>
+          <div data-import-channel-rows>
+            <div class="inline-channel-row">
+              <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyOCAyOCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsbGVkYnk9ImxpbmtlZGluLXRpdGxlIj4KICA8dGl0bGUgaWQ9ImxpbmtlZGluLXRpdGxlIj5MaW5rZWRJbiBbaW5dIGxvZ288L3RpdGxlPgogIDwhLS0gR2VvbWV0cnkgZnJvbSBhMjg3ZTE0ZTY0ZDY4YTI2OTY5ZTFkNDg0NDZjZmJjNmMyZDhiMDJmOyB3aGl0ZSBsZXR0ZXJpbmcgZmlsbHMgaXRzIG9yaWdpbmFsIGN1dG91dHMuIC0tPgogIDxwYXRoIGZpbGw9IiMwYTY2YzIiIGQ9Im0yNS45IDBoLTIzLjhjLTEuMiAwLTIuMS45LTIuMSAydjI0YzAgMS4xLjkgMiAyLjEgMmgyMy45YzEuMSAwIDIuMS0uOSAyLjEtMnYtMjRjLS4xLTEuMS0xLTItMi4yLTJ6bS0xNy42IDIzLjloLTQuMXYtMTMuNGg0LjJ2MTMuNHptLTIuMS0xNS4yYy0xLjMgMC0yLjQtMS4xLTIuNC0yLjRzMS4xLTIuNCAyLjQtMi40IDIuNCAxLjEgMi40IDIuNC0xIDIuNC0yLjQgMi40em0xNy43IDE1LjJoLTQuMXYtNi41YzAtMS41IDAtMy41LTIuMi0zLjVzLTIuNSAxLjctMi41IDMuNHY2LjZoLTQuMXYtMTMuNGg0djEuOGguMWMuNi0xIDEuOS0yLjIgMy45LTIuMiA0LjIgMCA1IDIuOCA1IDYuNHY3LjR6Ii8+CiAgPHBhdGggZmlsbD0iI2ZmZiIgZD0ibTguMyAyMy45aC00LjF2LTEzLjRoNC4ydjEzLjR6Ii8+CiAgPHBhdGggZmlsbD0iI2ZmZiIgZD0ibTYuMiA4LjdjLTEuMyAwLTIuNC0xLjEtMi40LTIuNHMxLjEtMi40IDIuNC0yLjQgMi40IDEuMSAyLjQgMi40LTEgMi40LTIuNCAyLjR6Ii8+CiAgPHBhdGggZmlsbD0iI2ZmZiIgZD0ibTIzLjkgMjMuOWgtNC4xdi02LjVjMC0xLjUgMC0zLjUtMi4yLTMuNXMtMi41IDEuNy0yLjUgMy40djYuNmgtNC4xdi0xMy40aDR2MS44aC4xYy42LTEgMS45LTIuMiAzLjktMi4yIDQuMiAwIDUgMi44IDUgNi40djcuNHoiLz4KPC9zdmc+Cg==" alt="" width="32" height="32">
+              <div><strong>LinkedIn</strong><small data-channel-detail="linkedin">Company or creator profile</small></div>
+              <button type="button" disabled>Coming soon</button>
+            </div>
+            <div class="inline-channel-row">
+              <img src="data:image/png;base64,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" alt="" width="32" height="32">
+              <div><strong>YouTube</strong><small data-channel-detail="youtube">Video channel</small></div>
+              <button type="button" disabled>Coming soon</button>
+            </div>
+            <div class="inline-channel-row">
+              <img src="data:image/png;base64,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" alt="" width="32" height="32">
+              <div><strong>TikTok</strong><small data-channel-detail="tiktok">Short-form video channel</small></div>
+              <button type="button" disabled>Coming soon</button>
+            </div>
+          </div>
+        </section>
+      </div>
+      <p class="sub inline-channel-preview">Connect your marketing channels</p>
+    </div>
+    <div class="actions">
+      <button type="button" data-go="start">Back</button>
+      <button type="button" data-skip-sources>Fill it in myself</button>
+      <button class="primary" type="button" data-import="sources">Import details</button>
+    </div>
+  </section>
+  <section class="screen narrow" data-screen="assistant" hidden>
+    <div class="intro"><h2>Chat with the assistant</h2><p class="sub">What’s the name of your business, and what does it do?</p></div>
+    <form class="panel fields" data-assistant>
+      <label>Business name<input name="business" placeholder="e.g. Mar Studio" required></label>
+      <label>Your message<textarea name="message" rows="3" placeholder="Tell me what you offer" required></textarea></label>
+      <div class="actions"><button type="button" data-go="start">Back</button><button type="submit" class="primary">Use these answers</button></div>
+    </form>
+  </section>
+  <section class="screen" data-screen="setup" hidden>
+    <div class="setup-nav-band">
+    <nav class="steps setup-prism" data-retired-dock data-solid-backdrop aria-label="Company Setup sections">
+      <button type="button" data-go="company">Company</button>
+      <button type="button" data-go="brand">Brand Identity</button>
+      <button type="button" data-go="products">Products &amp; Services</button>
+      <button type="button" data-go="marketing">Marketing</button>
+      <button type="button" data-go="channels">Connected Channels</button>
+      <button type="button" data-go="media">Media &amp; Content</button>
+      <button type="button" data-go="review">Review</button>
+    </nav>
+    </div>
+    <section class="fields" data-step="company">
+      <div class="intro"><h2 id="company-basics-title">Company basics</h2><p class="sub">Tell us what you do and who you serve.</p></div>
+      <section class="panel company-basics" aria-labelledby="company-basics-title">
+        <div class="company-basics-grid">
+          <div class="fields">
+            <label>Business name<input data-field="name" autocomplete="organization" placeholder="e.g. Mar Studio"></label>
+            <div>
+              <label>
+                <span>What does your business do? <small aria-hidden="true">Required</small></span>
+                <textarea data-field="description" rows="3" required></textarea>
+              </label>
+              <p class="company-description-error" id="company-description-error" hidden>Describe what your business does.</p>
+            </div>
+          </div>
+          <div class="company-logo-upload">
+            <label>
+              <span>Logo <small id="company-logo-optional">Optional</small></span>
+              <span class="file-drop" data-company-logo-drop>
+                <input type="file" data-file="logo" accept="image/*" aria-label="Company logo" aria-describedby="company-logo-optional company-logo-hint company-logo-status">
+                <span id="company-logo-hint" data-logo-hint>Browse for a logo <small>or drop an image here</small></span>
+                <img class="file-drop-preview" data-company-logo-preview alt="Uploaded logo" hidden>
+                <small id="company-logo-replace" hidden>Replace logo</small>
+              </span>
+            </label>
+            <p class="sub" id="company-logo-status" data-file-drop-status role="status"></p>
+            <button type="button" data-company-logo-remove hidden>Remove logo</button>
+          </div>
+        </div>
+      </section>
+      <section class="panel" aria-labelledby="company-locations-title">
+        <div class="intro"><h2 id="company-locations-title">Location and Industry</h2><p class="sub">How do you serve customers?</p></div>
+        <div class="fields">
+          <fieldset class="company-service-model">
+            <legend>Service model</legend>
+            <label class="service-model-option company-toggle-tile">
+              <svg class="service-model-icon company-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.5 4 5.5 4 9s-1.4 6.5-4 9c-2.6-2.5-4-5.5-4-9s1.4-6.5 4-9z"/></svg>
+              <input type="checkbox" data-service-model value="online" aria-labelledby="service-model-online-title" aria-describedby="service-model-online-description">
+              <span class="service-model-title company-toggle-title" id="service-model-online-title">Online</span>
+              <span class="service-model-description company-toggle-description" id="service-model-online-description">Serve customers through digital channels.</span>
+            </label>
+            <label class="service-model-option company-toggle-tile">
+              <svg class="service-model-icon company-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h18v11H3zM2 10l3-6h14l3 6M8 21v-7h8v7M2 10c0 2 3 3 5 0 2 3 5 3 7 0 2 3 5 3 8 0"/></svg>
+              <input type="checkbox" data-service-model value="visit-us" aria-labelledby="service-model-visit-us-title" aria-describedby="service-model-visit-us-description">
+              <span class="service-model-title company-toggle-title" id="service-model-visit-us-title">Customers visit us</span>
+              <span class="service-model-description company-toggle-description" id="service-model-visit-us-description">Serve customers at your business location.</span>
+            </label>
+            <label class="service-model-option company-toggle-tile">
+              <svg class="service-model-icon company-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="2.5"/></svg>
+              <input type="checkbox" data-service-model value="visit-customers" aria-labelledby="service-model-visit-customers-title" aria-describedby="service-model-visit-customers-description">
+              <span class="service-model-title company-toggle-title" id="service-model-visit-customers-title">We visit customers</span>
+              <span class="service-model-description company-toggle-description" id="service-model-visit-customers-description">Travel to your customers’ locations.</span>
+            </label>
+            <label class="service-model-option company-toggle-tile">
+              <svg class="service-model-icon company-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>
+              <input type="checkbox" data-service-model value="other" aria-labelledby="service-model-other-title" aria-describedby="service-model-other-description">
+              <span class="service-model-title company-toggle-title" id="service-model-other-title">Other</span>
+              <span class="service-model-description company-toggle-description" id="service-model-other-description">Use a different service arrangement.</span>
+            </label>
+          </fieldset>
+          <label data-service-detail="visit-us" hidden><span>Street address</span><input data-field="address"></label>
+          <label data-service-detail="visit-customers" hidden><span>Service area</span><input data-field="service-area"></label>
+          <label>Primary geographic market
+            <select data-field="market-geography">
+              <option value="">Not established</option>
+              <option>Local</option>
+              <option>Regional</option>
+              <option>National</option>
+              <option>International</option>
+            </select>
+          </label>
+          <label>Industry<select data-field="industry"><option value="">Choose an industry</option><option>Retail &amp; e-commerce</option><option>Food &amp; hospitality</option><option>Professional services</option><option>Technology</option><option>Health &amp; wellness</option><option>Education</option><option>Real estate</option><option>Manufacturing</option><option>Creative &amp; media</option><option>Nonprofit</option><option>Other</option></select></label>
+          <label>Sub-industry<select data-field="sub-industry" disabled><option value="">Choose an industry first</option></select></label>
+          <label data-other-industry hidden>Specify your industry<input data-field="industry-other"></label>
+          <label data-other-sub-industry hidden>Specify your sub-industry<input data-field="sub-industry-other"></label>
+        </div>
+      </section>
+      <section class="panel" aria-labelledby="company-details-title">
+        <div class="intro">
+          <h2 id="company-details-title">Company details</h2>
+        </div>
+        <div class="fields">
+          <label><span>Mission statement <small>Optional</small></span><textarea data-field="mission" rows="2"></textarea></label>
+          <label><span>Year founded <small>Optional</small></span><input type="number" inputmode="numeric" min="1" step="1" data-field="founded-year"></label>
+          <div class="company-headcount">
+            <div class="headcount-selection">
+              <label for="company-employee-count">Number of employees</label>
+              <div class="headcount-readout">
+                <span class="headcount-value" data-headcount-value></span>
+                <div class="headcount-tier-line">
+                  <span class="headcount-tier" data-headcount-tier></span>
+                  <span class="sub" data-headcount-description></span>
+                </div>
+              </div>
+              <p class="sub" data-headcount-subtitle hidden></p>
+              <div class="headcount-slider">
+                <input type="range" id="company-employee-count" data-field="employee-count" min="0" max="9" step="1" value="1">
+                <div class="headcount-stops" role="group" aria-label="Employee brackets" data-headcount-stops></div>
+              </div>
+            </div>
+            <div class="operational-profile" role="group" aria-labelledby="operational-profile-title" aria-describedby="operational-profile-help">
+              <h3 id="operational-profile-title">Operational Profile</h3>
+              <p class="sub" id="operational-profile-help">Pre-selected based on your team size—adjust anything that doesn't fit.</p>
+              <div class="operational-options">
+                <label class="company-toggle-tile">
+                  <svg class="company-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2M9 15l3 4 3-4"/></svg>
+                  <input type="checkbox" name="operational-profile" value="founder_led" aria-labelledby="operational-founder_led-title" aria-describedby="operational-founder_led-description">
+                  <span class="company-toggle-title" id="operational-founder_led-title">Founder-led</span>
+                  <span class="company-toggle-description" id="operational-founder_led-description">Founders guide day-to-day decisions.</span>
+                </label>
+                <label class="company-toggle-tile">
+                  <svg class="company-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="3"/><circle cx="5" cy="10" r="2"/><circle cx="19" cy="10" r="2"/><path d="M6 21v-2a6 6 0 0 1 12 0v2M2 20v-2a4 4 0 0 1 4-4M22 20v-2a4 4 0 0 0-4-4"/></svg>
+                  <input type="checkbox" name="operational-profile" value="generalist_team" aria-labelledby="operational-generalist_team-title" aria-describedby="operational-generalist_team-description">
+                  <span class="company-toggle-title" id="operational-generalist_team-title">Generalist team</span>
+                  <span class="company-toggle-description" id="operational-generalist_team-description" data-operational-qualifier>(everyone wears multiple hats)</span>
+                </label>
+                <label class="company-toggle-tile">
+                  <svg class="company-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="7" height="7" rx="1"/><rect x="14" y="4" width="7" height="7" rx="1"/><rect x="3" y="15" width="7" height="6" rx="1"/><rect x="14" y="15" width="7" height="6" rx="1"/></svg>
+                  <input type="checkbox" name="operational-profile" value="functional_departments" aria-labelledby="operational-functional_departments-title" aria-describedby="operational-functional_departments-description">
+                  <span class="company-toggle-title" id="operational-functional_departments-title">Functional departments</span>
+                  <span class="company-toggle-description" id="operational-functional_departments-description" data-operational-qualifier>(sales, ops, finance)</span>
+                </label>
+                <label class="company-toggle-tile">
+                  <svg class="company-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="7" r="3.5"/><path d="M3 20v-2a7 7 0 0 1 14 0v2M17 11l2 2 4-4"/></svg>
+                  <input type="checkbox" name="operational-profile" value="dedicated_hr" aria-labelledby="operational-dedicated_hr-title" aria-describedby="operational-dedicated_hr-description">
+                  <span class="company-toggle-title" id="operational-dedicated_hr-title">Dedicated HR</span>
+                  <span class="company-toggle-description" id="operational-dedicated_hr-description">A dedicated human resources function.</span>
+                </label>
+                <label class="company-toggle-tile">
+                  <svg class="company-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="5" rx="1"/><path d="M12 8v5M5 16v-3h14v3"/><rect x="2" y="16" width="6" height="5" rx="1"/><rect x="16" y="16" width="6" height="5" rx="1"/></svg>
+                  <input type="checkbox" name="operational-profile" value="multi_layer_management" aria-labelledby="operational-multi_layer_management-title" aria-describedby="operational-multi_layer_management-description">
+                  <span class="company-toggle-title" id="operational-multi_layer_management-title">Multi-layer management</span>
+                  <span class="company-toggle-description" id="operational-multi_layer_management-description">Several levels of managers and team leads.</span>
+                </label>
+                <label class="company-toggle-tile">
+                  <svg class="company-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.5 4 5.5 4 9s-1.4 6.5-4 9c-2.6-2.5-4-5.5-4-9s1.4-6.5 4-9z"/></svg>
+                  <input type="checkbox" name="operational-profile" value="multi_site" aria-labelledby="operational-multi_site-title" aria-describedby="operational-multi_site-description">
+                  <span class="company-toggle-title" id="operational-multi_site-title">Multi-site or multinational</span>
+                  <span class="company-toggle-description" id="operational-multi_site-description">Operate across locations or countries.</span>
+                </label>
+                <label class="company-toggle-tile">
+                  <svg class="company-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V9l7-5 7 5v12M9 12h6M9 16h6M12 2v2"/><path d="M10 21v-2h4v2"/></svg>
+                  <input type="checkbox" name="operational-profile" value="enterprise_governance" aria-labelledby="operational-enterprise_governance-title" aria-describedby="operational-enterprise_governance-description">
+                  <span class="company-toggle-title" id="operational-enterprise_governance-title">Specialized divisions &amp; enterprise governance</span>
+                  <span class="company-toggle-description" id="operational-enterprise_governance-description">Distinct business units and formal oversight.</span>
+                </label>
+              </div>
+              <button type="button" data-reset-profile hidden>Reset to tier defaults</button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <div class="actions"><button type="button" data-company-back data-go="start">Back</button><button class="primary" type="button" data-next="brand">Continue</button></div>
+    </section>
+    <section data-step="brand" hidden>
+      <div class="intro"><h2>Brand Identity</h2><p class="sub">Choose how your brand sounds and looks.</p></div>
+      <div class="fields">
+        <div class="guided-workbench brand-workbench">
+        <section class="personality assessment-section guided-assessment" aria-labelledby="personality-title">
+          <div class="personality-heading">
+            <div><h3 id="personality-title">Brand personality</h3><p class="sub">Brand Bible · Verbal and visual identity</p></div>
+            <span data-guided-question-count role="status"></span>
+          </div>
+          <progress max="9" value="1" aria-labelledby="personality-title" data-guided-progress></progress>
+          <progress max="9" value="0" aria-labelledby="personality-title" data-personality-progress hidden></progress>
+          <div class="personality-grid guided-questions">
+            <div class="personality-scale" data-guided-question>
+              <div class="personality-scale-heading"><label for="personality-formality">Communication formality</label><span data-personality-value></span></div>
+              <input type="range" id="personality-formality" min="0" max="10" step="1" value="5" data-personality-scale aria-describedby="personality-formality-ends">
+              <div class="personality-ends" id="personality-formality-ends"><span>Casual</span><span data-liquid-quarter="low">Conversational</span><span data-liquid-midpoint>Professional and approachable</span><span data-liquid-quarter="high">Polished professional</span><span>Formal</span></div>
+            </div>
+            <div class="personality-scale" data-guided-question hidden>
+              <div class="personality-scale-heading"><label for="personality-risk">Creative risk tolerance</label><span data-personality-value></span></div>
+              <input type="range" id="personality-risk" min="0" max="10" step="1" value="5" data-personality-scale aria-describedby="personality-risk-ends">
+              <div class="personality-ends" id="personality-risk-ends"><span>Conservative</span><span data-liquid-quarter="low">Cautiously creative</span><span data-liquid-midpoint>Balanced experimentation</span><span data-liquid-quarter="high">Adventurous</span><span>Bold</span></div>
+            </div>
+            <div class="personality-scale" data-guided-question hidden>
+              <div class="personality-scale-heading"><label for="personality-presence">Brand presence</label><span data-personality-value></span></div>
+              <input type="range" id="personality-presence" min="0" max="10" step="1" value="5" data-personality-scale aria-describedby="personality-presence-ends">
+              <div class="personality-ends" id="personality-presence-ends"><span>Corporate</span><span data-liquid-quarter="low">Company-led</span><span data-liquid-midpoint>Company and people</span><span data-liquid-quarter="high">People-led</span><span>Personal</span></div>
+            </div>
+            <div class="personality-scale" data-guided-question hidden>
+              <div class="personality-scale-heading"><label for="personality-visual">Visual complexity</label><span data-personality-value></span></div>
+              <input type="range" id="personality-visual" min="0" max="10" step="1" value="5" data-personality-scale aria-describedby="personality-visual-ends">
+              <div class="personality-ends" id="personality-visual-ends"><span>Minimalist</span><span data-liquid-quarter="low">Simple</span><span data-liquid-midpoint>Balanced detail</span><span data-liquid-quarter="high">Richly detailed</span><span>Expressive</span></div>
+            </div>
+            <div class="personality-scale" data-guided-question hidden>
+              <div class="personality-scale-heading"><label for="personality-temperament">Communication temperament</label><span data-personality-value></span></div>
+              <input type="range" id="personality-temperament" min="0" max="10" step="1" value="5" data-personality-scale aria-describedby="personality-temperament-ends">
+              <div class="personality-ends" id="personality-temperament-ends"><span>Serious</span><span data-liquid-quarter="low">Reserved</span><span data-liquid-midpoint>Approachable</span><span data-liquid-quarter="high">Lighthearted</span><span>Playful</span></div>
+            </div>
+            <div class="personality-scale" data-guided-question hidden>
+              <div class="personality-scale-heading"><label for="personality-emotion">Emotional expression</label><span data-personality-value></span></div>
+              <input type="range" id="personality-emotion" min="0" max="10" step="1" value="5" data-personality-scale aria-describedby="personality-emotion-ends">
+              <div class="personality-ends" id="personality-emotion-ends"><span>Rational</span><span data-liquid-quarter="low">Evidence-led</span><span data-liquid-midpoint>Reason and emotion</span><span data-liquid-quarter="high">Warm and emotive</span><span>Emotional</span></div>
+            </div>
+            <div class="personality-scale" data-guided-question hidden>
+              <div class="personality-scale-heading"><label for="personality-language">Language complexity</label><span data-personality-value></span></div>
+              <input type="range" id="personality-language" min="0" max="10" step="1" value="5" data-personality-scale aria-describedby="personality-language-ends">
+              <div class="personality-ends" id="personality-language-ends"><span>Plain language</span><span data-liquid-quarter="low">Accessible terminology</span><span data-liquid-midpoint>Industry-aware language</span><span data-liquid-quarter="high">Specialist terminology</span><span>Highly technical</span></div>
+            </div>
+            <div class="personality-scale" data-guided-question hidden>
+              <div class="personality-scale-heading"><label for="personality-promotion">Promotional communication</label><span data-personality-value></span></div>
+              <input type="range" id="personality-promotion" min="0" max="10" step="1" value="5" data-personality-scale aria-describedby="personality-promotion-ends">
+              <div class="personality-ends" id="personality-promotion-ends"><span>Subtle</span><span data-liquid-quarter="low">Gentle persuasion</span><span data-liquid-midpoint>Balanced persuasion</span><span data-liquid-quarter="high">Direct promotion</span><span>Assertive</span></div>
+            </div>
+            <div class="personality-scale" data-guided-question hidden>
+              <div class="personality-scale-heading"><label for="personality-energy">Brand energy</label><span data-personality-value></span></div>
+              <input type="range" id="personality-energy" min="0" max="10" step="1" value="5" data-personality-scale aria-describedby="personality-energy-ends">
+              <div class="personality-ends" id="personality-energy-ends"><span>Calm and composed</span><span data-liquid-quarter="low">Steady</span><span data-liquid-midpoint>Balanced energy</span><span data-liquid-quarter="high">Lively</span><span>Dynamic and energetic</span></div>
+            </div>
+          </div>
+          <div class="guided-question-actions">
+            <button type="button" data-guided-question-prev disabled>← Previous question</button>
+            <button type="button" class="primary" data-guided-question-next>Next question →</button>
+          </div>
+          <div class="guided-assessed"><span data-personality-count role="status"></span></div>
+        </section>
+          <section class="brand-identity-sample setup-preview-card" data-brand-identity-sample aria-labelledby="brand-identity-preview-title">
+            <div class="live-preview-header">
+              <h3 id="brand-identity-preview-title">Live brand preview</h3>
+              <img class="live-preview-logo" data-live-preview-logo alt="Company logo" hidden>
+            </div>
+            <p data-sample-name></p>
+            <p data-sample-headline></p>
+            <p data-sample-body></p>
+            <span data-sample-action></span>
+          </section>
+        </div>
+        <div class="brand-preview-examples">
+          <section class="brand-palette-sample" aria-labelledby="brand-palette-sample-title">
+            <div class="brand-palette-heading">
+              <h3 id="brand-palette-sample-title">Color palette</h3>
+              <div class="brand-identity-colors">
+                <span role="img" data-brand-swatch="primary" data-color-label="Primary brand color"></span>
+                <span role="img" data-brand-swatch="accent" data-color-label="Secondary / accent"></span>
+                <span role="img" data-brand-swatch="canvas" data-color-label="Canvas"></span>
+                <span role="img" data-brand-swatch="surface" data-color-label="Surface"></span>
+                <span role="img" data-brand-swatch="text" data-color-label="Primary text"></span>
+                <span role="img" data-brand-swatch="muted" data-color-label="Muted text"></span>
+              </div>
+            </div>
+            <details data-brand-palette-editor>
+              <summary>Edit colors</summary>
+            </details>
+          </section>
+          <section class="brand-type-specimen" aria-labelledby="brand-type-title">
+            <h3 id="brand-type-title">Typography</h3>
+            <p class="brand-type-fonts"><span data-type-core-font></span><span data-type-heading-font hidden></span></p>
+            <dl class="brand-type-rows">
+              <dt>H1</dt><dd class="type-title">Campaign overview</dd>
+              <dt>H2</dt><dd class="type-subtitle">Spring launch performance</dd>
+              <dt>Body</dt><dd>Compare paid and organic results.</dd>
+              <dt>Caption</dt><dd class="type-caption">Impressions · Last 7 days</dd>
+              <dt>Metric</dt><dd class="type-metric" data-type-metric></dd>
+            </dl>
+            <details data-brand-font-editor>
+              <summary>Edit fonts</summary>
+            </details>
+          </section>
+        </div>
+      </div>
+      <div class="actions"><button type="button" data-go="company">Back</button><button class="primary" type="button" data-next="products">Continue</button></div>
+    </section>
+    <section class="panel" data-step="products" hidden>
+      <div class="intro"><h2>Products &amp; Services</h2><p class="sub">Add the products and services your business offers.</p></div>
+      <div class="fields" data-offering-controls>
+        <div class="offering-type-card">
+          <fieldset class="offering-types" data-offering-types>
+            <legend>What does your business offer?</legend>
+            <div class="offering-type-options">
+              <label><input type="radio" name="onboarding-offering-type" value="Products"><span>Products</span></label>
+              <label><input type="radio" name="onboarding-offering-type" value="Services"><span>Services</span></label>
+              <label><input type="radio" name="onboarding-offering-type" value="Products and services"><span>Products and services</span></label>
+            </div>
+          </fieldset>
+        </div>
+        <div class="offering-catalog-group">
+          <div class="offering-toolbar">
+            <h3 id="catalog-title">Your offerings</h3>
+            <div class="offering-row-actions">
+              <button type="button" data-add-offering="product" hidden>Add product</button>
+              <button type="button" data-add-offering="service" hidden>Add service</button>
+              <button type="button" data-open-offering-import aria-controls="offering-import" aria-expanded="false" hidden>Import CSV</button>
+            </div>
+          </div>
+          <p class="sub" data-offering-storage role="status"></p>
+          <div class="offering-undo" data-offering-undo hidden>
+            <p class="sub" data-offering-removal role="status"></p>
+            <button type="button" data-undo-offering>Undo</button>
+          </div>
+          <p class="sub" data-offering-count role="status"></p>
+          <p class="sub" data-offering-inactive hidden>Offerings outside this selection are saved and will reappear if you switch back.</p>
+          <p class="sub" data-paused-offering-edits role="status" hidden>Unfinished edits are kept. Select the offering’s type and choose Resume edit.</p>
+          <label data-offering-search-label hidden>Search offerings<input type="search" data-offering-search></label>
+          <ul class="offering-list" data-offering-list aria-labelledby="catalog-title" hidden></ul>
+        <section id="offering-import" class="offering-editor fields" data-offering-import aria-labelledby="offering-import-title" hidden>
+          <h3 id="offering-import-title">Import offerings</h3>
+          <p class="sub" data-offering-csv-help>Use a CSV with type, name, and description columns. Enter Product or Service for each type.</p>
+          <label>Choose a CSV file<input type="file" data-offering-csv-file accept=".csv,text/csv"></label>
+          <label>CSV contents<textarea data-offering-csv rows="5" spellcheck="false" placeholder="type,name,description"></textarea></label>
+          <div class="offering-editor-actions">
+            <button type="button" data-preview-offering-import>Preview import</button>
+            <button type="button" class="primary" data-commit-offering-import hidden>Import offerings</button>
+            <button type="button" data-close-offering-import>Close import</button>
+          </div>
+          <p class="sub" data-offering-import-status role="status" hidden></p>
+          <ul class="offering-list offering-review-details" data-offering-import-rows aria-label="CSV preview" hidden></ul>
+        </section>
+        <form class="offering-editor fields" data-offering-editor aria-labelledby="offering-editor-title" novalidate hidden>
+          <h3 id="offering-editor-title" data-offering-editor-title></h3>
+          <div class="offering-editor-actions"><button type="button" data-change-offering-type hidden>Change type</button></div>
+          <fieldset class="offering-types" data-editor-offering-types hidden>
+            <legend>Offering type</legend>
+            <div class="offering-type-options">
+              <label><input type="radio" name="editorOfferingType" value="product"><span>Product</span></label>
+              <label><input type="radio" name="editorOfferingType" value="service"><span>Service</span></label>
+            </div>
+          </fieldset>
+          <div class="offering-field">
+            <label><span data-offering-name-label></span><small>Required</small><input name="offeringName" aria-describedby="offering-name-error" required></label>
+            <p class="offering-error" id="offering-name-error" hidden>Enter a name.</p>
+          </div>
+          <div class="offering-field">
+            <label>Description<small>Required</small><textarea name="offeringDescription" rows="3" aria-describedby="offering-description-error" required></textarea></label>
+            <p class="offering-error" id="offering-description-error" hidden>Enter a description.</p>
+          </div>
+          <div class="pair">
+            <label>Photos <small>Recommended</small><input type="file" name="offeringPhotos" accept="image/*" multiple></label>
+            <label>Videos <small>Optional</small><input type="file" name="offeringVideos" accept="video/*" multiple></label>
+          </div>
+          <ul class="offering-list" data-offering-media aria-label="Attached media" hidden></ul>
+          <p class="sub" data-offering-media-status role="status" hidden></p>
+          <div class="offering-editor-actions">
+            <button class="primary" type="submit" data-save-offering></button>
+            <button type="button" data-cancel-offering>Discard draft</button>
+          </div>
+        </form>
+        </div>
+        <section id="offering-import" class="offering-editor fields" data-offering-import aria-labelledby="offering-import-title" hidden>
+          <h3 id="offering-import-title">Import offerings</h3>
+          <p class="sub" data-offering-csv-help>Use a CSV with type, name, and description columns. Enter Product or Service for each type.</p>
+          <label>Choose a CSV file<input type="file" data-offering-csv-file accept=".csv,text/csv"></label>
+          <label>CSV contents<textarea data-offering-csv rows="5" spellcheck="false" placeholder="type,name,description"></textarea></label>
+          <div class="offering-editor-actions">
+            <button type="button" data-preview-offering-import>Preview import</button>
+            <button type="button" class="primary" data-commit-offering-import hidden>Import offerings</button>
+            <button type="button" data-close-offering-import>Close import</button>
+          </div>
+          <p class="sub" data-offering-import-status role="status" hidden></p>
+          <ul class="offering-list offering-review-details" data-offering-import-rows aria-label="CSV preview" hidden></ul>
+        </section>
+        <form class="offering-editor fields" data-offering-editor aria-labelledby="offering-editor-title" novalidate hidden>
+          <h3 id="offering-editor-title" data-offering-editor-title></h3>
+          <div class="offering-editor-actions"><button type="button" data-change-offering-type hidden>Change type</button></div>
+          <fieldset class="offering-types" data-editor-offering-types hidden>
+            <legend>Offering type</legend>
+            <div class="offering-type-options">
+              <label><input type="radio" name="editorOfferingType" value="product"><span>Product</span></label>
+              <label><input type="radio" name="editorOfferingType" value="service"><span>Service</span></label>
+            </div>
+          </fieldset>
+          <div class="offering-field">
+            <label><span data-offering-name-label></span><small>Required</small><input name="offeringName" aria-describedby="offering-name-error" required></label>
+            <p class="offering-error" id="offering-name-error" hidden>Enter a name.</p>
+          </div>
+          <div class="offering-field">
+            <label>Description<small>Required</small><textarea name="offeringDescription" rows="3" aria-describedby="offering-description-error" required></textarea></label>
+            <p class="offering-error" id="offering-description-error" hidden>Enter a description.</p>
+          </div>
+          <div class="pair">
+            <label>Photos <small>Recommended</small><input type="file" name="offeringPhotos" accept="image/*" multiple></label>
+            <label>Videos <small>Optional</small><input type="file" name="offeringVideos" accept="video/*" multiple></label>
+          </div>
+          <ul class="offering-list" data-offering-media aria-label="Attached media" hidden></ul>
+          <p class="sub" data-offering-media-status role="status" hidden></p>
+          <div class="offering-editor-actions">
+            <button class="primary" type="submit" data-save-offering></button>
+            <button type="button" data-cancel-offering>Discard draft</button>
+          </div>
+        </form>
+      </div>
+      <p class="sub" data-offering-continue-note hidden>You can return to this draft from Products &amp; Services. Save it when it’s ready to include it in Review.</p>
+      <div class="actions"><button type="button" data-go="brand">Back</button><button class="primary" type="button" data-next="marketing" data-offering-continue>Continue to Marketing</button></div>
+    </section>
+    <section data-step="marketing" hidden>
+      <div class="intro"><h2>Marketing</h2><p class="sub">Shape how you reach and serve your customers.</p></div>
+      <div class="marketing-workbench guided-workbench">
+      <section class="personality assessment-section marketing-guided guided-assessment" aria-labelledby="market-positioning-title">
+        <div class="personality-heading">
+          <div><h3 id="market-positioning-title">Marketing profile</h3><p class="sub">Audience, goal and market positioning</p></div>
+          <span data-marketing-question-count data-guided-question-count role="status"></span>
+        </div>
+        <progress max="10" value="1" aria-labelledby="market-positioning-title" data-marketing-progress data-guided-progress></progress>
+        <progress max="8" value="0" aria-labelledby="market-positioning-title" data-personality-progress hidden></progress>
+        <div class="personality-grid marketing-questions guided-questions">
+        <div class="fields" data-marketing-question data-guided-question>
+          <label id="marketing-audience-label">Audience <small>Optional</small>
+            <select data-field="audience" hidden>
+              <option value="">Choose an audience</option>
+              <option>Consumers</option>
+              <option>Businesses</option>
+              <option>Consumers and businesses</option>
+              <option>Other</option>
+            </select>
+          </label>
+          <div class="marketing-choice-grid" data-marketing-choices="audience" role="group" aria-labelledby="marketing-audience-label"></div>
+          <label hidden>Specify your audience<input data-field="audience-other"></label>
+        </div>
+        <div class="fields" data-marketing-question data-guided-question hidden>
+          <label id="marketing-goal-label">Primary goal <small>Optional</small>
+            <select data-field="goal" hidden>
+              <option value="">Choose a goal</option>
+              <option>Build brand awareness</option>
+              <option>Grow my audience</option>
+              <option>Increase engagement</option>
+              <option>Generate leads</option>
+              <option>Increase sales</option>
+              <option>Retain customers</option>
+              <option>Other</option>
+            </select>
+          </label>
+          <div class="marketing-choice-grid" data-marketing-choices="goal" role="group" aria-labelledby="marketing-goal-label"></div>
+          <label hidden>Specify your primary goal<input data-field="goal-other"></label>
+        </div>
+            <div class="personality-scale" data-marketing-question data-guided-question hidden>
+              <div class="personality-scale-heading"><label for="market-price">Relative price positioning</label><span data-personality-value></span></div>
+              <input type="range" id="market-price" min="0" max="10" step="1" value="5" data-personality-scale aria-describedby="market-price-ends">
+              <div class="personality-ends" id="market-price-ends"><span>Budget / affordable</span><span data-liquid-quarter="low">Value-oriented</span><span data-liquid-midpoint>Mid-range pricing</span><span data-liquid-quarter="high">Upscale</span><span>Premium / luxury</span></div>
+            </div>
+            <div class="personality-scale" data-marketing-question data-guided-question hidden>
+              <div class="personality-scale-heading"><label for="market-breadth">Target market breadth</label><span data-personality-value></span></div>
+              <input type="range" id="market-breadth" min="0" max="10" step="1" value="5" data-personality-scale aria-describedby="market-breadth-ends">
+              <div class="personality-ends" id="market-breadth-ends"><span>Mass market</span><span data-liquid-quarter="low">Broad audience</span><span data-liquid-midpoint>Segmented market</span><span data-liquid-quarter="high">Focused audience</span><span>Specialized niche</span></div>
+            </div>
+            <div class="personality-scale" data-marketing-question data-guided-question hidden>
+              <div class="personality-scale-heading"><label for="market-access">Customer accessibility</label><span data-personality-value></span></div>
+              <input type="range" id="market-access" min="0" max="10" step="1" value="5" data-personality-scale aria-describedby="market-access-ends">
+              <div class="personality-ends" id="market-access-ends"><span>Open to everyone</span><span data-liquid-quarter="low">Broadly accessible</span><span data-liquid-midpoint>Moderately selective</span><span data-liquid-quarter="high">Selective access</span><span>Highly exclusive</span></div>
+            </div>
+            <div class="personality-scale" data-marketing-question data-guided-question hidden>
+              <div class="personality-scale-heading"><label for="market-industry">Approach to the industry</label><span data-personality-value></span></div>
+              <input type="range" id="market-industry" min="0" max="10" step="1" value="5" data-personality-scale aria-describedby="market-industry-ends">
+              <div class="personality-ends" id="market-industry-ends"><span>Traditional</span><span data-liquid-quarter="low">Incremental improvement</span><span data-liquid-midpoint>Proven methods with innovation</span><span data-liquid-quarter="high">Innovation-led</span><span>Pioneering</span></div>
+            </div>
+            <div class="personality-scale" data-marketing-question data-guided-question hidden>
+              <div class="personality-scale-heading"><label for="market-value">Primary value proposition</label><span data-personality-value></span></div>
+              <input type="range" id="market-value" min="0" max="10" step="1" value="5" data-personality-scale aria-describedby="market-value-ends">
+              <div class="personality-ends" id="market-value-ends"><span>Functional</span><span data-liquid-quarter="low">Primarily practical</span><span data-liquid-midpoint>Functional and aspirational</span><span data-liquid-quarter="high">Primarily aspirational</span><span>Aspirational</span></div>
+            </div>
+            <div class="personality-scale" data-marketing-question data-guided-question hidden>
+              <div class="personality-scale-heading"><label for="market-competition">Competitive approach</label><span data-personality-value></span></div>
+              <input type="range" id="market-competition" min="0" max="10" step="1" value="5" data-personality-scale aria-describedby="market-competition-ends">
+              <div class="personality-ends" id="market-competition-ends"><span>Established conventions</span><span data-liquid-quarter="low">Refined standards</span><span data-liquid-midpoint>Incremental differentiation</span><span data-liquid-quarter="high">Distinct positioning</span><span>Market differentiation</span></div>
+            </div>
+            <div class="personality-scale" data-marketing-question data-guided-question hidden>
+              <div class="personality-scale-heading"><label for="market-experience">Customer experience</label><span data-personality-value></span></div>
+              <input type="range" id="market-experience" min="0" max="10" step="1" value="5" data-personality-scale aria-describedby="market-experience-ends">
+              <div class="personality-ends" id="market-experience-ends"><span>Efficiency and convenience</span><span data-liquid-quarter="low">Streamlined service</span><span data-liquid-midpoint>Balanced service experience</span><span data-liquid-quarter="high">Tailored service</span><span>Personalized attention</span></div>
+            </div>
+            <div class="personality-scale" data-marketing-question data-guided-question hidden>
+              <div class="personality-scale-heading"><label for="market-relationship">Customer relationship</label><span data-personality-value></span></div>
+              <input type="range" id="market-relationship" min="0" max="10" step="1" value="5" data-personality-scale aria-describedby="market-relationship-ends">
+              <div class="personality-ends" id="market-relationship-ends"><span>Transactional</span><span data-liquid-quarter="low">Occasional repeat business</span><span data-liquid-midpoint>Ongoing relationship</span><span data-liquid-quarter="high">Loyal customers</span><span>Long-term partnership</span></div>
+            </div>
+        </div>
+        <div class="marketing-question-actions guided-question-actions">
+          <button type="button" data-marketing-question-prev data-guided-question-prev disabled>← Previous question</button>
+          <button type="button" class="primary" data-marketing-question-next data-guided-question-next>Next question →</button>
+        </div>
+      </section>
+      <section class="market-preview setup-preview-card" aria-labelledby="market-preview-title">
+        <div class="live-preview-header">
+          <h3 id="market-preview-title">Live marketing preview</h3>
+          <img class="live-preview-logo" data-live-preview-logo alt="Company logo" hidden>
+        </div>
+        <div class="market-preview-sample">
+          <p class="market-sample-meta" data-market-sample-meta></p>
+          <p class="market-sample-context" data-market-sample-context hidden></p>
+          <p class="market-sample-headline" data-market-sample-headline></p>
+          <p data-market-sample-approach></p>
+          <p class="sub" data-market-sample-experience></p>
+          <span data-market-sample-action></span>
+        </div>
+      </section>
+      </div>
+        <details class="personality-profile marketing-tools" data-marketing-tools>
+          <summary><span>Assessment tools</span><span data-personality-count role="status"></span></summary>
+          <div class="actions market-actions">
+            <button type="button" data-market-midpoint>Set unanswered to midpoint</button>
+            <button type="button" data-market-reset>Reset sliders</button>
+            <button type="button" class="primary" data-market-copy>Copy profile</button>
+          </div>
+          <p class="sub" data-market-status role="status"></p>
+        </details>
+      <div class="actions"><button type="button" data-go="products">Back</button><button class="primary" type="button" data-next="channels">Continue</button></div>
+    </section>
+    <section data-step="channels" hidden>
+      <div class="intro"><h2>Connected Channels</h2><p class="sub">Choose the channels that are part of your marketing mix.</p></div>
+      <div class="channel-card-stack setup-card">
+        <section class="channel-group" aria-labelledby="setup-website-title">
+          <header class="inline-channel-heading"><h3 id="setup-website-title">Website</h3></header>
+          <div data-setup-website></div>
+        </section>
+        <section class="channel-group" aria-labelledby="setup-social-title">
+          <header class="inline-channel-heading"><h3 id="setup-social-title">Social Media</h3></header>
+          <div data-setup-social-rows></div>
+        </section>
+        <section class="channel-group" aria-labelledby="setup-coming-soon-title">
+          <header class="inline-channel-heading"><h3 id="setup-coming-soon-title">Coming Soon</h3></header>
+          <div data-setup-upcoming-rows></div>
+        </section>
+      </div>
+      <div class="actions"><button type="button" data-go="marketing">Back</button><button class="primary" type="button" data-next="media">Continue</button></div>
+    </section>
+    <section class="fields" data-step="media" hidden>
+      <div class="intro"><h2>Media &amp; Content</h2></div>
+      <div class="fields">
+        <section class="panel media-uploads" aria-labelledby="media-uploads-title">
+          <header class="media-upload-header">
+            <h3 id="media-uploads-title">Media uploads <small>Optional</small></h3>
+            <p class="sub">Add images or videos by category. Video introduction accepts one video.</p>
+          </header>
+          <div data-media-upload>
+            <label>
+              <span class="media-upload-label" data-media-upload-title>Image gallery</span>
+              <span class="file-drop">
+                <input type="file" data-file="gallery" accept="image/*,video/*" multiple aria-label="Image gallery" aria-describedby="gallery-upload-hint">
+                <span id="gallery-upload-hint" data-media-upload-hint>Drop files here <small>or browse</small></span>
+                <img class="file-drop-preview" alt="" hidden>
+                <video class="file-drop-preview" muted playsinline preload="metadata" aria-hidden="true" hidden></video>
+                <span class="media-upload-selection" id="gallery-upload-selection" data-media-upload-selection hidden>
+                  <span data-media-upload-name></span><small>Replace files</small>
+                </span>
+              </span>
+            </label>
+            <p class="sub" data-file-drop-status role="status"></p>
+          </div>
+          <div data-media-upload>
+            <label>
+              <span class="media-upload-label">Video introduction</span>
+              <span class="file-drop">
+                <input type="file" data-file="intro-video" accept="video/*" aria-label="Video introduction" aria-describedby="intro-video-upload-hint">
+                <span id="intro-video-upload-hint" data-media-upload-hint>Drop a video here <small>or browse</small></span>
+                <video class="file-drop-preview" muted playsinline preload="metadata" aria-hidden="true" hidden></video>
+                <span class="media-upload-selection" id="intro-video-upload-selection" data-media-upload-selection hidden>
+                  <span data-media-upload-name></span><small>Replace video</small>
+                </span>
+              </span>
+            </label>
+            <p class="sub" data-file-drop-status role="status"></p>
+          </div>
+        </section>
+        <section class="panel" aria-labelledby="media-content-pillars-title">
+          <fieldset class="media-choices" data-media-choices="content-pillars">
+            <legend id="media-content-pillars-title">Content pillars <small>Optional</small></legend>
+            <div class="media-choice-options">
+              <label class="company-toggle-tile">
+                <svg class="company-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h6a3 3 0 0 1 3 3v13a3 3 0 0 0-3-3H3zM21 5h-6a3 3 0 0 0-3 3v13a3 3 0 0 1 3-3h6z"/></svg>
+                <input type="checkbox" aria-labelledby="media-content-pillars-education-title" aria-describedby="media-content-pillars-education-description">
+                <span class="company-toggle-title" id="media-content-pillars-education-title">Education and tips</span>
+                <span class="company-toggle-description" id="media-content-pillars-education-description">Share useful knowledge and practical advice.</span>
+              </label>
+              <label class="company-toggle-tile">
+                <svg class="company-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5zM3 8v9l9 5 9-5V8M12 13v9"/></svg>
+                <input type="checkbox" aria-labelledby="media-content-pillars-products-title" aria-describedby="media-content-pillars-products-description">
+                <span class="company-toggle-title" id="media-content-pillars-products-title">Products and services</span>
+                <span class="company-toggle-description" id="media-content-pillars-products-description">Showcase what your business offers.</span>
+              </label>
+              <label class="company-toggle-tile">
+                <svg class="company-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v13h-8l-5 4v-4H3zM7 8h4v5H7zM14 8h3v5h-3z"/></svg>
+                <input type="checkbox" aria-labelledby="media-content-pillars-stories-title" aria-describedby="media-content-pillars-stories-description">
+                <span class="company-toggle-title" id="media-content-pillars-stories-title">Customer stories</span>
+                <span class="company-toggle-description" id="media-content-pillars-stories-description">Share customer experiences and successes.</span>
+              </label>
+              <label class="company-toggle-tile">
+                <svg class="company-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M7 6l3 4M14 6l3 4"/></svg>
+                <input type="checkbox" aria-labelledby="media-content-pillars-behind-scenes-title" aria-describedby="media-content-pillars-behind-scenes-description">
+                <span class="company-toggle-title" id="media-content-pillars-behind-scenes-title">Behind the scenes</span>
+                <span class="company-toggle-description" id="media-content-pillars-behind-scenes-description">Show how your business works.</span>
+              </label>
+              <label class="company-toggle-tile">
+                <svg class="company-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h15v16H5a2 2 0 0 1-2-2V7h2v11M8 7h9M8 11h9M8 15h4"/></svg>
+                <input type="checkbox" aria-labelledby="media-content-pillars-news-title" aria-describedby="media-content-pillars-news-description">
+                <span class="company-toggle-title" id="media-content-pillars-news-title">News and updates</span>
+                <span class="company-toggle-description" id="media-content-pillars-news-description">Share announcements and milestones.</span>
+              </label>
+              <label class="company-toggle-tile">
+                <svg class="company-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="3"/><circle cx="5" cy="10" r="2"/><circle cx="19" cy="10" r="2"/><path d="M6 21v-2a6 6 0 0 1 12 0v2M2 20v-2a4 4 0 0 1 4-4M22 20v-2a4 4 0 0 0-4-4"/></svg>
+                <input type="checkbox" aria-labelledby="media-content-pillars-community-title" aria-describedby="media-content-pillars-community-description">
+                <span class="company-toggle-title" id="media-content-pillars-community-title">Community and events</span>
+                <span class="company-toggle-description" id="media-content-pillars-community-description">Highlight events and community activity.</span>
+              </label>
+              <label class="company-toggle-tile">
+                <svg class="company-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>
+                <input type="checkbox" value="other" aria-controls="content-pillars-other" aria-labelledby="media-content-pillars-other-title" aria-describedby="media-content-pillars-other-description">
+                <span class="company-toggle-title" id="media-content-pillars-other-title">Other</span>
+                <span class="company-toggle-description" id="media-content-pillars-other-description">Define another content pillar.</span>
+              </label>
+            </div>
+            <label id="content-pillars-other" data-media-other hidden>Other content pillars<input type="text"></label>
+          </fieldset>
+        </section>
+        <section class="panel" aria-labelledby="media-production-preferences-title">
+          <fieldset class="media-choices" data-media-choices="production-preferences">
+            <legend id="media-production-preferences-title">Production preferences <small>Optional</small></legend>
+            <div class="media-choice-options">
+              <label class="company-toggle-tile">
+                <svg class="company-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v14H3z"/><circle cx="12" cy="14" r="4"/></svg>
+                <input type="checkbox" aria-labelledby="media-production-preferences-photography-title" aria-describedby="media-production-preferences-photography-description">
+                <span class="company-toggle-title" id="media-production-preferences-photography-title">Photography</span>
+                <span class="company-toggle-description" id="media-production-preferences-photography-description">Create image-led content.</span>
+              </label>
+              <label class="company-toggle-tile">
+                <svg class="company-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="m10 8 5 4-5 4z"/></svg>
+                <input type="checkbox" aria-labelledby="media-production-preferences-short-video-title" aria-describedby="media-production-preferences-short-video-description">
+                <span class="company-toggle-title" id="media-production-preferences-short-video-title">Short-form video</span>
+                <span class="company-toggle-description" id="media-production-preferences-short-video-description">Produce brief, engaging video clips.</span>
+              </label>
+              <label class="company-toggle-tile">
+                <svg class="company-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m10 8 5 4-5 4z"/></svg>
+                <input type="checkbox" aria-labelledby="media-production-preferences-long-video-title" aria-describedby="media-production-preferences-long-video-description">
+                <span class="company-toggle-title" id="media-production-preferences-long-video-title">Long-form video</span>
+                <span class="company-toggle-description" id="media-production-preferences-long-video-description">Produce longer, in-depth videos.</span>
+              </label>
+              <label class="company-toggle-tile">
+                <svg class="company-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="14" height="14" rx="2"/><path d="M7 15l3-4 3 3 2-2M19 8h2v10M5 21h13"/></svg>
+                <input type="checkbox" aria-labelledby="media-production-preferences-graphics-title" aria-describedby="media-production-preferences-graphics-description">
+                <span class="company-toggle-title" id="media-production-preferences-graphics-title">Graphics and carousels</span>
+                <span class="company-toggle-description" id="media-production-preferences-graphics-description">Create designed visuals and multi-slide content.</span>
+              </label>
+              <label class="company-toggle-tile">
+                <svg class="company-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3h12l4 4v14H4zM16 3v5h4M7 11h10M7 15h10M7 18h6"/></svg>
+                <input type="checkbox" aria-labelledby="media-production-preferences-written-title" aria-describedby="media-production-preferences-written-description">
+                <span class="company-toggle-title" id="media-production-preferences-written-title">Written content</span>
+                <span class="company-toggle-description" id="media-production-preferences-written-description">Create articles, captions, and posts.</span>
+              </label>
+              <label class="company-toggle-tile">
+                <svg class="company-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>
+                <input type="checkbox" value="other" aria-controls="production-preferences-other" aria-labelledby="media-production-preferences-other-title" aria-describedby="media-production-preferences-other-description">
+                <span class="company-toggle-title" id="media-production-preferences-other-title">Other</span>
+                <span class="company-toggle-description" id="media-production-preferences-other-description">Specify another production format.</span>
+              </label>
+            </div>
+            <label id="production-preferences-other" data-media-other hidden>Other production preferences<input type="text"></label>
+          </fieldset>
+        </section>
+      </div>
+      <div class="actions media-actions"><button type="button" data-go="channels">Back</button><button class="primary" type="button" data-next="review">Continue to Review</button></div>
+    </section>
+    <section data-step="review" hidden>
+      <div class="intro">
+        <h2>Brand Review</h2><p class="sub">Check your details before opening Workspace.</p>
+        <!-- Development-only control for the local onboarding prototype. Remove before release. -->
+        <button type="button" class="preview-reset-trigger" data-preview-reset hidden>Reset all (development only)</button>
+      </div>
+      <dialog class="preview-reset-dialog" data-preview-reset-dialog aria-labelledby="preview-reset-title" aria-describedby="preview-reset-description">
+        <h3 id="preview-reset-title">Reset this onboarding session?</h3>
+        <p class="sub" id="preview-reset-description">This clears onboarding data in this tab and the catalog saved in this browser, then returns you to Plans &amp; Pricing.</p>
+        <form method="dialog" class="actions end">
+          <button value="cancel" autofocus>Cancel</button>
+          <button value="reset">Reset all</button>
+        </form>
+      </dialog>
+      <div class="strength-stack">
+        <article id="strength-overview" aria-labelledby="strength-heading-overview">
+          <div class="review-block overview-score-card">
+            <header><h3 id="strength-heading-overview"><span class="strength-title"><svg class="strength-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 12l4-4M5 12h1m6-7v1m6 6h1M8 18h8"/><circle cx="12" cy="12" r="1"/></svg><span>Overall Strength</span></span></h3></header>
+            <div class="strength-card-body">
+              <div class="strength-score" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-labelledby="strength-heading-overview" style="--strength-value:0%">
+                <strong aria-hidden="true" data-overview-score>0<span>%</span></strong>
+              </div>
+            </div>
+          </div>
+          <div class="accordion-gallery overview-sections" data-active="none">
+              <section class="ag-panel overview-section overview-logo" aria-labelledby="overview-logo-title">
+                <h4 id="overview-logo-title"><button type="button" class="overview-section-toggle" data-overview-section="logo" aria-pressed="false"><span>Logo</span><span class="overview-section-chevron" aria-hidden="true"></span></button></h4>
+                <div class="overview-logo-display">
+                  <img class="overview-logo-image" data-live-preview-logo data-overview-logo alt="Company logo" hidden>
+                  <button type="button" data-overview-add-logo data-edit="company"><span aria-hidden="true">+</span><span>Add a logo</span></button>
+                </div>
+              </section>
+              <section class="ag-panel overview-section overview-connected-accounts" aria-labelledby="overview-accounts-title">
+                <h4 id="overview-accounts-title"><button type="button" class="overview-section-toggle" data-overview-section="accounts" aria-pressed="false"><span>Connected accounts</span><span class="overview-section-chevron" aria-hidden="true"></span></button></h4>
+                <div class="overview-account-content">
+                <div class="overview-account-control" data-overview-account-control>
+                  <div class="overview-account-stack">
+                    <ul class="overview-accounts" aria-label="Connected accounts">
+                      <li data-overview-account="facebook" hidden><button type="button" class="overview-account-action" data-overview-open-source="facebook"><span class="overview-channel-mark" aria-hidden="true"></span><span class="overview-account-label">Facebook</span></button></li>
+                      <li data-overview-account="instagram" hidden><button type="button" class="overview-account-action" data-overview-open-source="instagram"><span class="overview-channel-mark" aria-hidden="true"></span><span class="overview-account-label">Instagram</span></button></li>
+                      <li data-overview-website hidden><button type="button" class="overview-account-action" data-overview-open-source="website"><span class="overview-channel-mark" aria-hidden="true"></span><span class="overview-account-label" data-overview-website-label>Website</span></button></li>
+                    </ul>
+                  </div>
+                </div>
+                <p class="overview-account-count" data-overview-account-count></p>
+                </div>
+              </section>
+              <section class="ag-panel overview-section" aria-labelledby="overview-palette-title">
+                <h4 id="overview-palette-title"><button type="button" class="overview-section-toggle" data-overview-section="palette" aria-pressed="false"><span>Color palette</span><span class="overview-section-chevron" aria-hidden="true"></span></button></h4>
+                <div class="overview-palette">
+                  <span role="img" data-brand-swatch="primary" data-color-label="Primary brand color"></span>
+                  <span role="img" data-brand-swatch="accent" data-color-label="Secondary / accent"></span>
+                  <span role="img" data-brand-swatch="canvas" data-color-label="Canvas"></span>
+                  <span role="img" data-brand-swatch="surface" data-color-label="Surface"></span>
+                  <span role="img" data-brand-swatch="text" data-color-label="Primary text"></span>
+                  <span role="img" data-brand-swatch="muted" data-color-label="Muted text"></span>
+                </div>
+              </section>
+              <section class="ag-panel overview-section" aria-labelledby="overview-typography-title">
+                <h4 id="overview-typography-title"><button type="button" class="overview-section-toggle" data-overview-section="typography" aria-pressed="false"><span>Typography</span><span class="overview-section-chevron" aria-hidden="true"></span></button></h4>
+                <div class="brand-type-specimen overview-type-specimen">
+                <div class="overview-type-compact" aria-label="Typography">
+                  <span class="type-title">H1</span>
+                  <span class="type-subtitle">H2</span>
+                  <span>Body</span>
+                  <span class="type-caption">Caption</span>
+                  <span class="type-metric">Metric</span>
+                </div>
+                <div class="overview-type-expanded">
+                <p class="brand-type-fonts"><span data-type-core-font></span><span data-type-heading-font hidden></span></p>
+                <dl class="brand-type-rows">
+                  <dt>H1</dt><dd class="type-title">Campaign overview</dd>
+                  <dt>H2</dt><dd class="type-subtitle">Spring launch performance</dd>
+                  <dt>Body</dt><dd>Compare paid and organic results.</dd>
+                  <dt>Caption</dt><dd class="type-caption">Impressions · Last 7 days</dd>
+                  <dt>Metric</dt><dd class="type-metric" data-type-metric></dd>
+                </dl>
+                </div>
+                </div>
+              </section>
+          </div>
+        </article>
+        <article class="review-block strength-card" id="strength-company" aria-labelledby="strength-heading-company">
+          <header>
+            <h3 id="strength-heading-company"><span class="strength-title"><svg class="strength-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21a8 8 0 0 0-16 0 M16 10a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z M23 12a11 11 0 1 1-22 0 11 11 0 0 1 22 0Z"/></svg><span>Company Profile</span></span></h3>
+            <button class="strength-improve" type="button" data-edit="company" hidden><span>Improve</span><span class="strength-chevron" aria-hidden="true"></span></button>
+          </header>
+          <div class="strength-card-body">
+            <div class="strength-score" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-labelledby="strength-heading-company" style="--strength-value:0%">
+              <strong aria-hidden="true" data-company-review-score>0<span>%</span></strong>
+            </div>
+            <div class="strength-next" id="strength-next-company" hidden>
+              <p class="sub review-section-description">Your business identity, location, industry and operations.</p>
+              <h4 class="company-review-next-heading">Next Steps</h4>
+              <ul data-company-review-next></ul>
+            </div>
+          </div>
+          <div class="strength-more" id="strength-more-company" hidden>
+            <div class="review-completeness">
+              <h4 data-company-review-progress></h4>
+              <p class="sub" data-company-review-count></p>
+            </div>
+            <div class="company-review-sources" data-company-review-sources hidden></div>
+            <div class="company-review-details" data-company-review-details></div>
+            <p class="strength-details" data-summary="company" hidden></p>
+          </div>
+          <div class="review-card-actions">
+            <button type="button" class="company-review-more" data-company-review-more aria-controls="strength-more-company" aria-expanded="false" hidden>View details</button>
+            <button type="button" class="review-card-expand" data-review-expand="company" aria-controls="strength-next-company" aria-expanded="false"><span>Expand</span><span class="strength-chevron" aria-hidden="true"></span></button>
+          </div>
+        </article>
+        <article class="review-block strength-card" id="strength-brand" aria-labelledby="strength-heading-brand">
+          <header>
+            <h3 id="strength-heading-brand"><span class="strength-title"><svg class="strength-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v14H3z M8 7V4h8v3 M3 13h18"/></svg><span>Brand Identity</span></span></h3>
+            <button class="strength-improve" type="button" data-edit="brand" hidden><span>Improve</span><span class="strength-chevron" aria-hidden="true"></span></button>
+          </header>
+          <div class="strength-card-body">
+            <div class="strength-score" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-labelledby="strength-heading-brand" style="--strength-value:0%">
+              <strong aria-hidden="true" data-brand-review-score>0<span>%</span></strong>
+            </div>
+            <div class="strength-next" id="strength-next-brand" hidden>
+              <p class="sub review-section-description">Your brand personality, colors and typography.</p>
+              <h4 class="company-review-next-heading">Next Steps</h4>
+              <ul data-brand-review-next></ul>
+            </div>
+          </div>
+          <div class="strength-more" id="strength-more-brand" hidden>
+            <div class="review-completeness">
+              <h4 data-brand-review-progress></h4>
+              <p class="sub" data-brand-review-count></p>
+            </div>
+            <div class="company-review-details" data-brand-review-details></div>
+            <p class="strength-details" data-summary="brand" hidden></p>
+            <section class="review-brand-recommendations fields" aria-labelledby="company-palette-title">
+              <h3 id="company-palette-title">Brand recommendations</h3>
+              <p class="sub" data-brand-source-summary role="status"></p>
+              <div class="fields" data-brand-source-actions>
+                <button type="button" data-edit="company" data-brand-source="logo">Add a logo</button>
+                <button type="button" data-edit="channels" data-brand-source="website">Add a website</button>
+                <button type="button" data-edit="channels" data-brand-source="social">Add social profiles</button>
+              </div>
+              <button type="button" data-show-brand-kit>Show editable recommendations</button>
+              <div class="fields" data-brand-recommendations hidden>
+                <div class="fields" data-core-palette>
+                  <h3>Core palette</h3>
+                  <p class="sub" data-brand-color-source></p>
+                  <div class="company-swatches">
+                    <div class="company-swatch">
+                      <label>Canvas<input type="color" data-company-color="canvas"></label>
+                      <input type="text" aria-label="Canvas hex code" maxlength="7" spellcheck="false">
+                    </div>
+                    <div class="company-swatch">
+                      <label>Surface<input type="color" data-company-color="surface"></label>
+                      <input type="text" aria-label="Surface hex code" maxlength="7" spellcheck="false">
+                    </div>
+                    <div class="company-swatch">
+                      <label>Primary brand color<input type="color" data-company-color="primary"></label>
+                      <input type="text" aria-label="Primary brand color hex code" maxlength="7" spellcheck="false">
+                    </div>
+                    <div class="company-swatch">
+                      <label>Secondary / accent<input type="color" data-company-color="accent"></label>
+                      <input type="text" aria-label="Secondary / accent hex code" maxlength="7" spellcheck="false">
+                    </div>
+                    <div class="company-swatch">
+                      <label>Primary text<input type="color" data-company-color="text"></label>
+                      <input type="text" aria-label="Primary text hex code" maxlength="7" spellcheck="false">
+                    </div>
+                    <div class="company-swatch">
+                      <label>Muted text<input type="color" data-company-color="muted"></label>
+                      <input type="text" aria-label="Muted text hex code" maxlength="7" spellcheck="false">
+                    </div>
+                  </div>
+                </div>
+                <div class="fields" data-font-options>
+                  <h3>Google Fonts</h3>
+                  <p class="sub">The core font covers headings and everyday text. Add a display font for marketing headlines or a monospace font for aligned technical text.</p>
+                  <p class="sub" data-brand-font-source></p>
+                  <div class="pair">
+                    <label>Core brand and UI font<select data-company-font="core"><option>Inter</option><option>Manrope</option><option>DM Sans</option><option>Source Sans 3</option><option>Nunito Sans</option></select></label>
+                    <label>Display font <small>Optional</small><select data-company-font="display"><option value="">Use core font</option><option>Manrope</option><option>DM Sans</option><option>Playfair Display</option><option>Space Grotesk</option></select></label>
+                  </div>
+                  <label>Monospace font <small>Technical screens only</small><select data-company-font="mono"><option value="">None</option><option>IBM Plex Mono</option><option>Space Mono</option></select></label>
+                </div>
+                <h3 id="company-brand-preview-title">Brand in use</h3>
+                <div class="company-brand-preview" data-company-brand-preview role="group" aria-labelledby="company-brand-preview-title">
+                  <h4>Make it yours</h4>
+                  <p>Your story, in your own words.</p>
+                  <span class="company-brand-preview-action">Learn more about us</span>
+                </div>
+                <p class="company-brand-tech" data-brand-tech hidden>API_KEY_01 · 000128</p>
+              </div>
+              <label class="brand-app-colors"><input type="checkbox" data-brand-app-colors>Building an app or dashboard</label>
+              <div data-brand-app-groups hidden>
+                <h3>App and dashboard color roles</h3>
+                <ul>
+                  <li>One border and divider color for dense interfaces.</li>
+                  <li>Four status colors for in-app feedback: green for success, yellow for warning, red for error, and blue for info.</li>
+                  <li>Four to six chart colors for multi-metric comparisons.</li>
+                </ul>
+              </div>
+              <details>
+                <summary>Color usage guidelines</summary>
+                <p class="sub">Test contrast in each supported theme and on photos. Use a single black or white version when print requires one color. Use official third-party colors only on the relevant partner controls.</p>
+              </details>
+            </section>
+          </div>
+          <div class="review-card-actions">
+            <button type="button" class="company-review-more" data-brand-review-more aria-controls="strength-more-brand" aria-expanded="false" hidden>View details</button>
+            <button type="button" class="review-card-expand" data-review-expand="brand" aria-controls="strength-next-brand" aria-expanded="false"><span>Expand</span><span class="strength-chevron" aria-hidden="true"></span></button>
+          </div>
+        </article>
+        <article class="review-block strength-card" id="strength-products" aria-labelledby="strength-heading-products">
+          <header>
+            <h3 id="strength-heading-products"><span class="strength-title"><svg class="strength-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10v4h4l11 5V5L7 10z M21 9a4 4 0 0 1 0 6"/></svg><span>Products &amp; Services</span></span></h3>
+            <button class="strength-improve" type="button" data-edit="products" hidden><span>Improve</span><span class="strength-chevron" aria-hidden="true"></span></button>
+          </header>
+          <div class="strength-card-body">
+            <div class="strength-score" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-labelledby="strength-heading-products" style="--strength-value:0%">
+              <strong aria-hidden="true" data-products-review-score>0<span>%</span></strong>
+            </div>
+            <div class="strength-next" id="strength-next-products" hidden>
+              <p class="sub review-section-description">Your offerings, their descriptions and supporting media.</p>
+              <h4 class="company-review-next-heading">Next Steps</h4>
+              <ul data-products-review-next></ul>
+            </div>
+          </div>
+          <p class="sub" data-review-offering-draft hidden>There’s an unfinished offering draft. Select Improve to return to it.</p>
+          <div class="strength-more" id="strength-more-products" hidden>
+            <div class="review-completeness">
+              <h4 data-products-review-progress></h4>
+              <p class="sub" data-products-review-count></p>
+            </div>
+            <div class="company-review-details" data-products-review-details data-review-offerings></div>
+            <p class="strength-details" data-summary="products" hidden></p>
+          </div>
+          <div class="review-card-actions">
+            <button type="button" class="company-review-more" data-products-review-more aria-controls="strength-more-products" aria-expanded="false" hidden>View details</button>
+            <button type="button" class="review-card-expand" data-review-expand="products" aria-controls="strength-next-products" aria-expanded="false"><span>Expand</span><span class="strength-chevron" aria-hidden="true"></span></button>
+          </div>
+        </article>
+        <article class="review-block strength-card" id="strength-marketing" aria-labelledby="strength-heading-marketing">
+          <header>
+            <h3 id="strength-heading-marketing"><span class="strength-title"><svg class="strength-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18 M6 16v-4 M12 16V8 M18 16V4"/></svg><span>Marketing &amp; Audience</span></span></h3>
+            <button class="strength-improve" type="button" data-edit="marketing" hidden><span>Improve</span><span class="strength-chevron" aria-hidden="true"></span></button>
+          </header>
+          <div class="strength-card-body">
+            <div class="strength-score" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-labelledby="strength-heading-marketing" style="--strength-value:0%">
+              <strong aria-hidden="true" data-marketing-review-score>0<span>%</span></strong>
+            </div>
+            <div class="strength-next" id="strength-next-marketing" hidden>
+              <p class="sub review-section-description">Your target audience, goals and market positioning.</p>
+              <h4 class="company-review-next-heading">Next Steps</h4>
+              <ul data-marketing-review-next></ul>
+            </div>
+          </div>
+          <div class="strength-more" id="strength-more-marketing" hidden>
+            <div class="review-completeness">
+              <h4 data-marketing-review-progress></h4>
+              <p class="sub" data-marketing-review-count></p>
+            </div>
+            <div class="company-review-details" data-marketing-review-details></div>
+            <p class="strength-details" data-summary="marketing" hidden></p>
+          </div>
+          <div class="review-card-actions">
+            <button type="button" class="company-review-more" data-marketing-review-more aria-controls="strength-more-marketing" aria-expanded="false" hidden>View details</button>
+            <button type="button" class="review-card-expand" data-review-expand="marketing" aria-controls="strength-next-marketing" aria-expanded="false"><span>Expand</span><span class="strength-chevron" aria-hidden="true"></span></button>
+          </div>
+        </article>
+        <article class="review-block strength-card" id="strength-channels" aria-labelledby="strength-heading-channels">
+          <header>
+            <h3 id="strength-heading-channels"><span class="strength-title"><svg class="strength-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-2 2 M14 11a4 4 0 0 0-6 0l-4 4a4 4 0 0 0 6 6l2-2"/></svg><span>Connected Channels</span></span></h3>
+            <button class="strength-improve" type="button" data-edit="channels" hidden><span>Improve</span><span class="strength-chevron" aria-hidden="true"></span></button>
+          </header>
+          <div class="strength-card-body">
+            <div class="strength-score" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-labelledby="strength-heading-channels" style="--strength-value:0%">
+              <strong aria-hidden="true" data-channels-review-score>0<span>%</span></strong>
+            </div>
+            <div class="strength-next" id="strength-next-channels" hidden>
+              <p class="sub review-section-description">Your website and social media presence.</p>
+              <h4 class="company-review-next-heading">Next Steps</h4>
+              <ul data-channels-review-next></ul>
+            </div>
+          </div>
+          <div class="strength-more" id="strength-more-channels" hidden>
+            <div class="review-completeness">
+              <h4 data-channels-review-progress></h4>
+              <p class="sub" data-channels-review-count></p>
+            </div>
+            <div class="company-review-details" data-channels-review-details></div>
+            <p class="strength-details" data-summary="channels" hidden></p>
+          </div>
+          <div class="review-card-actions">
+            <button type="button" class="company-review-more" data-channels-review-more aria-controls="strength-more-channels" aria-expanded="false" hidden>View details</button>
+            <button type="button" class="review-card-expand" data-review-expand="channels" aria-controls="strength-next-channels" aria-expanded="false"><span>Expand</span><span class="strength-chevron" aria-hidden="true"></span></button>
+          </div>
+        </article>
+        <article class="review-block strength-card" id="strength-media" aria-labelledby="strength-heading-media">
+          <header>
+            <h3 id="strength-heading-media"><span class="strength-title"><svg class="strength-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v16H3z M3 17l6-6 4 4 3-3 5 5 M16 8h.01"/></svg><span>Media &amp; Content</span></span></h3>
+            <button class="strength-improve" type="button" data-edit="media" hidden><span>Improve</span><span class="strength-chevron" aria-hidden="true"></span></button>
+          </header>
+          <div class="strength-card-body">
+            <div class="strength-score" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-labelledby="strength-heading-media" style="--strength-value:0%">
+              <strong aria-hidden="true" data-media-review-score>0<span>%</span></strong>
+            </div>
+            <div class="strength-next" id="strength-next-media" hidden>
+              <p class="sub review-section-description">Your media library, content pillars and production preferences.</p>
+              <h4 class="company-review-next-heading">Next Steps</h4>
+              <ul data-media-review-next></ul>
+            </div>
+          </div>
+          <div class="strength-more" id="strength-more-media" hidden>
+            <div class="review-completeness">
+              <h4 data-media-review-progress></h4>
+              <p class="sub" data-media-review-count></p>
+            </div>
+            <div class="company-review-details" data-media-review-details></div>
+            <p class="strength-details" data-summary="media" hidden></p>
+          </div>
+          <div class="review-card-actions">
+            <button type="button" class="company-review-more" data-media-review-more aria-controls="strength-more-media" aria-expanded="false" hidden>View details</button>
+            <button type="button" class="review-card-expand" data-review-expand="media" aria-controls="strength-next-media" aria-expanded="false"><span>Expand</span><span class="strength-chevron" aria-hidden="true"></span></button>
+          </div>
+        </article>
+      </div>
+      <p class="sub" data-required role="alert" hidden>Enter a business name before finishing setup.</p>
+      <div class="actions"><button type="button" data-go="media">Back</button><button type="button" class="primary" data-finish>Finish setup</button></div>
+    </section>
+  </section>
+  <section class="screen narrow" data-screen="importing" hidden>
+    <div class="panel"><h2 data-import-heading>Importing brand details</h2><p data-import-description>Preparing the information available from your selected sources.</p><progress class="onboarding-progress" aria-label="Import progress"></progress></div>
+  </section>
+  <section class="screen narrow" data-screen="resume" hidden>
+    <div class="panel"><h2 data-resume-heading>Progress saved</h2><p data-resume-description>Your company setup is ready to resume on this browser.</p><button type="button" class="primary" data-resume>Resume onboarding</button></div>
+  </section>
+  <section class="screen narrow" data-screen="workspace" hidden>
+    <div class="panel">
+      <div class="intro">
+        <h2>Workspace</h2>
+        <p class="sub" data-workspace-status>Open your GoodMarketing account to access your workspace.</p>
+      </div>
+      <a class="workspace-action" href="/workspace/" target="_blank" rel="noopener">Open Workspace</a>
+    </div>
+  </section>
+</main>
+</section>
+</body>
+</html>

@@ -5,6 +5,14 @@ Clean starting point for a general-purpose marketing automation platform.
 The repository keeps the Factory deployment shape: a frontend application, a
 backend API, and a private PostgreSQL resource managed outside Git.
 
+## Engineering handoff
+
+- [Current status](docs/STATUS.md) records the shared revision, preview, and verification gaps.
+- [Architecture](docs/ARCHITECTURE.md) and [decisions](docs/DECISIONS.md) describe current system boundaries and the reasons behind them.
+- [Customer flow](docs/user-flow.md) and [project UI rules](UI-UX-PROJECT.md) describe the approved onboarding target.
+- [Bible definitions and source index](docs/bibles.md) records source readiness and the evidence for collection and storage.
+- [Working rules](AGENTS.md), [DEV architecture evidence](docs/dev-architecture.md), and [release handoffs](docs/sol-luna-handoffs.md) describe how to work and verify changes.
+
 ## Social platform logos
 
 For future social platform logo changes, follow the [social platform logo usage guide](frontend/assets/brand/social/USAGE.md). Its scope excludes GoodMarketing's own logo and customer-uploaded company logos.
@@ -37,8 +45,9 @@ the deployed frontend origin. Staff can follow up using the contact details show
 
 ## Customer accounts
 
-Public registration starts at `/register/`, followed by email verification and
-creation of one owned workspace. Customers sign in at `/login/` and can request a
+Self-service registration starts at `/register/` when enabled. Email
+verification creates one owned workspace. Public signup is currently gated
+by the approved policy versions described in [status](docs/STATUS.md#open--unverified-in-dev). Customers sign in at `/login/` and can request a
 reset at `/forgot-password/`. The historical demo-request form remains at
 `/signup/`. See [the account runtime guide](docs/accounts.md) for configuration
 and release prerequisites.
